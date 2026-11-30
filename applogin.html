@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>터칭보이스 로그인</title>
+<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.6 -apple-system,system-ui,sans-serif;background:#F5EEE0;color:#43227D;text-align:center;padding:24px;box-sizing:border-box}@media (prefers-color-scheme:dark){body{background:#100C1A;color:#E8DDFB}}</style></head>
+<body><p id="m">로그인 창으로 이동하고 있어요…</p>
+<script type="module">
+/* 아이폰 앱 전용 로그인 다리(11/30): 앱 안 웹 화면에선 구글 로그인이 막혀서, 앱이 이 페이지를 사파리 로그인 창으로 연다.
+   구글(또는 Apple)에 다녀와 받은 로그인 표를 tvapp:// 주소(앱)로만 돌려주고, 이 창의 로그인은 바로 지운다. */
+const B="https://www.gstatic.com/firebasejs/12.18.0/",via=new URLSearchParams(location.search).get("via")==="apple"?"apple":"google",
+ done=q=>{document.getElementById("m").textContent="앱으로 돌아가는 중이에요…";location.replace("tvapp://login#"+new URLSearchParams(q))};
+try{const[app,a]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js")]);
+ const auth=a.getAuth(app.initializeApp({apiKey:"AIzaSyALL2p6zE5_AzS6V025MzPElXqjUUhhqp8",authDomain:"touchingvoice.app",projectId:"touchingvoice-d1b1b",appId:"1:548781546332:web:b5b60389e164858e627f99"},"applogin"));
+ await a.setPersistence(auth,a.browserSessionPersistence);
+ const r=await a.getRedirectResult(auth);
+ if(r){const c=via==="apple"?a.OAuthProvider.credentialFromResult(r):a.GoogleAuthProvider.credentialFromResult(r);await a.signOut(auth);
+  done(c&&c.idToken?{via,id:c.idToken,at:c.accessToken||"",nonce:c.nonce||""}:{err:"auth/internal-error"})}
+ else if(sessionStorage.getItem("tv_applogin")){sessionStorage.removeItem("tv_applogin");done({err:"auth/popup-closed-by-user"})}
+ else{sessionStorage.setItem("tv_applogin","1");let p;
+  if(via==="apple"){p=new a.OAuthProvider("apple.com");p.addScope("email");p.addScope("name")}else{p=new a.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"})}
+  await a.signInWithRedirect(auth,p)}}
+catch(e){sessionStorage.removeItem("tv_applogin");done({err:(e&&e.code)||"auth/internal-error"})}
+</script></body></html>
