@@ -2500,7 +2500,7 @@ $("ad-show").onclick=()=>{$("setsheet").hidden=true;openAd()};
 const SC=[0,2,4,5,7,5,4,2,0],SC_D=0.8,SC_GAP=0.8,SOL=LANG==="en"?["Do","Re","Mi","Fa","Sol"]:["도","레","미","파","솔"];
 const hzOf=x=>440*Math.pow(2,x/12);
 let scCtx=null,scRec=null,scRaf=0,SC_SHIFT=0;try{SC_SHIFT=+localStorage.getItem("tv_sc_shift")||0}catch(e){}
-const scEnsure=()=>{if(!scCtx)scCtx=new(window.AudioContext||window.webkitAudioContext)();if(scCtx.state==="suspended")scCtx.resume();return scCtx};
+const scEnsure=()=>{if(!scCtx)scCtx=new(window.AudioContext||window.webkitAudioContext)();if(scCtx.state==="suspended"||scCtx.state==="interrupted")scCtx.resume();return scCtx};
 function scStart(){const c=scEnsure();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return Promise.reject(new Error("no mic"));
  return micOpen().then(stream=>{const src=c.createMediaStreamSource(stream),an=c.createAnalyser();an.fftSize=2048;src.connect(an);scRec={stream,src,an,sr:c.sampleRate};return scRec})}
 function scStop(){if(!scRec)return;try{scRec.src.disconnect()}catch(e){}scRec.stream.getTracks().forEach(t=>t.stop()),micDone();scRec=null}
@@ -2557,14 +2557,15 @@ const SC_DN=[7,5,4,2,0,2,4,5,7];
 function rollPreview(cv,P){P=P||SC;drawRoll(cv,{now:-0.4,guide:P.map((x,i)=>({st:x,a:i*SC_D,b:(i+1)*SC_D})),notes:[],trail:[],cur:null})}
 
 let SC_STOP=null,SC_PEEK=null,SC_ABORT=null;
-function scaleRun(cv,o,onEnd){const c=scEnsure(),P=o.pat||SC,b=o.base!=null?o.base:scaleBase(),up=hzOf(b)<110?12:0,t0=c.currentTime+0.6,singAt=t0+P.length*SC_D+SC_GAP,end=singAt+P.length*SC_D+0.4;
+function scaleRun(cv,o,onEnd){
+ 
+ if(!o.demo&&!o.mic){SC_ABORT=()=>{o.cancel=1;SC_ABORT=null};scStart().then(()=>{if(o.cancel){scStop();return}scaleRun(cv,{...o,mic:1},onEnd)},()=>{if(!o.cancel)scaleRun(cv,{...o,demo:true,mic:-1},onEnd)});return}
+ const c=scEnsure(),P=o.pat||SC,b=o.base!=null?o.base:scaleBase(),up=hzOf(b)<110?12:0,t0=c.currentTime+0.6,singAt=t0+P.length*SC_D+SC_GAP,end=singAt+P.length*SC_D+0.4;
  const R={base:b,now:c.currentTime,guide:P.map((x,i)=>({st:x,a:t0+i*SC_D,b:t0+(i+1)*SC_D})),notes:P.map((x,i)=>({st:x,a:singAt+i*SC_D,b:singAt+(i+1)*SC_D,v:0,ok:0,lit:false})),trail:[],cur:null};
  P.forEach((x,i)=>tone(hzOf(b+x+up),t0+i*SC_D,SC_D*0.9));
  
  if(o.ping!==false)P.forEach((x,i)=>tone(hzOf(b+x+up),singAt+i*SC_D,0.3,.13));
- let demo=!!o.demo,buf=null,oct=null,cn=null,okN=0,jT=0,qT=0,brk=null,fin=false;
- if(!demo){const no=()=>{if(!demo){demo=true;o.msg("마이크를 쓸 수 없어 데모로 그려요")}};micOpen().then(st=>{st.getTracks().forEach(t=>t.stop()),micDone()}).catch(no);
-  setTimeout(()=>{if(!fin&&!demo)scStart().catch(no)},Math.max(0,(singAt-c.currentTime-0.9)*1000))}
+ let demo=!!o.demo,buf=null,oct=null,cn=null,okN=0,jT=0,qT=0,brk=null,fin=false;if(o.mic===-1)o.msg("마이크를 쓸 수 없어 데모로 그려요");
  const fold=x=>x-12*Math.round((x-3.5)/12),vw=o.vowel||scaleVowel()[0],at=()=>{const nt=R.notes.find(n=>R.now>=n.a&&R.now<n.b);return nt?b+nt.st+12*(oct||0):null};
  const done=(stopped,silent)=>{if(fin)return;fin=true;SC_STOP=SC_PEEK=SC_ABORT=null;cancelAnimationFrame(scRaf);scStop();const hits=R.notes.filter(n=>n.v>0&&n.ok/n.v>=0.45).length,cur=stopped?at():null;
   if(stopped){try{scCtx.close()}catch(e){}scCtx=null}
