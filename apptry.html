@@ -2382,6 +2382,7 @@ function saveUser(u){try{localStorage.setItem("tv_user",JSON.stringify(u))}catch
 function applyUser(u){if(!u)return;GOAL=u.goal||null;NOWP=u.now||null;if(Array.isArray(u.ints)&&u.ints.length){ints.clear();u.ints.forEach(t=>ints.add(t))}if(u.sex==="m"||u.sex==="f"||u.sex==="x"){$("sex").value=u.sex;SEX=u.sex}if(TYPES[u.cur])$("cur").value=u.cur;if(TYPES[u.tgt])$("tgt").value=u.tgt}
 const syncUser=w=>{const u={...(loadUser()||{}),sex:$("sex").value,cur:$("cur").value,tgt:$("tgt").value};u.now=fixSide(u.now||posOfCode(u.cur),u.cur);
  if(w==="tgt"||!u.goal||codeOfGoal(u.goal)!==u.tgt)u.goal=presetFor(u.tgt,u.now);saveUser(u);GOAL=u.goal;NOWP=u.now};
+function tryAuto(){const u={...(loadUser()||{})};let h=null;try{h=JSON.parse(localStorage.getItem("tv_handoff")||"null")}catch(e){}if(!h||!["m","f","x"].includes(h.sex))return false;u.sex=h.sex;u.ok=true;if(!tryHand(u))return false;OB={k:"result",u};$("sex").value=u.sex;SEX=u.sex;$("ob").hidden=false;document.body.style.overflow="hidden";renderOB();return true}
 function openOB(){OB={k:"hi",u:{...(loadUser()||{})}};$("ob").hidden=false;document.body.style.overflow="hidden";renderOB()}
 function obAuthed(me){if(!me||$("ob").hidden||!["hi","join"].includes(OB.k))return;const u=OB.u;u.via=me.via||"google";if(!u.name&&me.name)u.name=me.name.split(" ")[0].slice(0,20);
  if(OB.gate){closeOB();maybeAd()}else if(OB.login&&u.cur&&u.tgt)obFinish(false);else obGo("info")}
@@ -2427,13 +2428,13 @@ function renderOB(){const k=OB.k,u=OB.u,B=$("ob-body"),A=$("ob-act"),i=["join","
    catch(err){b.disabled=false;const el=$("ob-err");if(el)el.textContent=TVAuth.msg(err)}};return}
  if(k==="info"){B.innerHTML=`<div class="pm-kick">시작 전에</div><h2 class="ob-h2" id="ob-h">나에 대해 조금만 알려 주세요</h2>
   <div class="ed-l">${ke("성별","Voice range")} <small>${ke("목소리 높이를 같은 성별 기준으로 비교하고, 맞는 연습 트랙을 골라요","Is your speaking voice closer to the higher or the lower range? This only sets the pitch range we listen for. You can change it anytime.")}</small><div class="chips feel" id="ob-sex" role="group" aria-label="${ke("성별","Voice range")}">${(LANG==="en"?[["f","Higher"],["m","Lower"],["x","Not sure"]]:[["f","여"],["m","남"],["x","선택 안 함"]]).map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${u.sex===v}">${t}</button>`).join("")}</div></div>
-  <label class="ob-chk"><input type="checkbox" id="ob-ok"${u.ok?" checked":""}><span>${ke("만 14세 이상이에요.","I'm 13 or older.")}</span></label>
+  
   <p class="meta ob-priv">${ke("녹음은 이 폰에만 저장돼요. 목소리 분석도 이 폰 안에서 해요.","Your recordings stay on this device. Voice analysis runs on this device.")}</p>
   <details class="ob-more"><summary>${ke("자세히","Details")}</summary><p class="meta">${ke("목소리 분석은 이 폰 안에서 해요. 말을 글자로 알아듣는 '음성 인식'은 꺼져 있고, 직접 켤 때만 브라우저(구글·애플) 기능을 써요. 건강 진단이 아니라 목소리 인상과 연습을 위한 것이에요.","We never judge your accent. Feedback compares you with your own earlier reading: pace, pauses, pitch movement. This is practice, not a medical or health assessment. If your voice hurts or stays hoarse, see a doctor or a speech-language pathologist.")}</p></details>
   <p class="ob-err" id="ob-err"></p>`;
   A.innerHTML=obBtn("ob-next","next","다음",1);
-  $("ob-ok").onchange=()=>{$("ob-err").textContent=""};$("ob-sex").onclick=e=>{const b=e.target.closest("button");if(!b)return;u.sex=b.dataset.v;$("sex").value=u.sex;SEX=u.sex;$("ob-err").textContent="";[...$("ob-sex").children].forEach(x=>x.setAttribute("aria-pressed",x===b))};
-  $("ob-next").onclick=()=>{u.ok=$("ob-ok").checked;if(!u.sex){$("ob-err").textContent="성별을 골라 주세요";return}if(!u.ok){$("ob-err").textContent="확인란에 체크해 주세요";return}obGo(tryHand(u)?"result":"rec1")};return}
+  $("ob-sex").onclick=e=>{const b=e.target.closest("button");if(!b)return;u.sex=b.dataset.v;$("sex").value=u.sex;SEX=u.sex;$("ob-err").textContent="";[...$("ob-sex").children].forEach(x=>x.setAttribute("aria-pressed",x===b))};
+  $("ob-next").onclick=()=>{u.ok=true;if(!u.sex){$("ob-err").textContent="성별을 골라 주세요";return}if(!u.ok){$("ob-err").textContent="확인란에 체크해 주세요";return}obGo(tryHand(u)?"result":"rec1")};return}
  if(k==="rec1"||k==="rec2"){const one=k==="rec1",err=one&&OB.err;OB.err=null;OB.demo=false;
   B.innerHTML=one?`<div class="pm-kick">듣는 사람이 느끼는 내 목소리 · 녹음 1/2</div><h2 class="ob-h2" id="ob-h">평소 말하듯 읽어 주세요</h2><p class="ob-sent">${OB_SENT.replace(/(?<=[.?!])\s+/g,"<br>")}</p>${err?`<p class="ob-err">${esc(err)}</p>`:""}`
    :`<div class="pm-kick">듣는 사람이 느끼는 내 목소리 · 녹음 2/2</div><h2 class="ob-h2" id="ob-h">숨을 크게 채우고, 편한 높이로 '아~'</h2><p class="ob-sub">숨이 다할 때까지 한 음으로 길게 내 주세요.<br>힘들면 언제든 멈춰도 괜찮아요.</p>`;
@@ -4573,5 +4574,5 @@ if((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcu
 
 if(LANG==="en")["plan-mode","mem-x","cs-list","asr-pick","coach-nm","ints","b-photo"].forEach(i=>{const e=document.getElementById(i),b=e&&(e.closest(".ed-l")||e);if(b)b.hidden=true});
 if(LANG==="en"){document.documentElement.lang="en";document.title="TouchingVoice";I18_MO.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title","alt"]});i18n(document.body)}
-applyUser(loadUser());renderPlan();renderInts();renderToday();loadAll();(()=>{let ob=null,au=null;try{ob=localStorage.getItem("tv_ob");au=localStorage.getItem("tv_auth")}catch(e){}if(ob)maybeAd();else openOB()})();
+applyUser(loadUser());renderPlan();renderInts();renderToday();loadAll();(()=>{let ob=null,au=null;try{ob=localStorage.getItem("tv_ob");au=localStorage.getItem("tv_auth")}catch(e){}if(ob)maybeAd();else if(!tryAuto())openOB()})();
 </script>
