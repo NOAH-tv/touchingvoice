@@ -670,7 +670,7 @@ button svg,.ftag svg,.srch svg{flex:none}
 .tp.edit .tp-top>#tp-sp{display:flex;flex-basis:100%;box-sizing:border-box;padding:10px 12px;border-radius:14px;border:1px solid rgba(220,207,255,.3);background:rgba(255,255,255,.07)}
 #tp-sp>span{flex:none;color:#F4EEFF}#tp-sp .sp-x{color:rgba(244,238,255,.74)}
 #tp-sp button{background:rgba(220,207,255,.24);color:#F4EEFF;border:1px solid rgba(220,207,255,.6)}
-@media (orientation:landscape) and (max-height:520px){.tp.edit .tp-top,.tp.edit .tp-bar{position:static}.tp.edit .tp-view{position:relative;inset:auto}#tp-use{display:none}}
+@media (orientation:landscape) and (max-height:520px){.tp.edit .tp-top,.tp.edit .tp-bar{position:static}.tp.edit .tp-view{position:relative;inset:auto;min-height:70vh}#tp-use{display:none}.tp.edit{overflow-y:auto}.tp.edit>*{flex-shrink:0}}
 
 .line{font-size:calc(clamp(18px,0.6vw + 15px,21px)*var(--rs));line-height:calc(2*var(--rl))}
 .fortune .line{font-size:calc(clamp(20px,1.2vw + 16px,26px)*var(--rs));line-height:calc(1.95*var(--rl))}
@@ -2204,7 +2204,7 @@ function renderTrain(){if(typeof renderCoach==="function")setTimeout(renderCoach
  $("train").innerHTML=`<article class="d3card">${(()=>{const nx=all.find(t=>bestOf(t)<TRK_PASS),t=nx||all[all.length-1],b=TRK.best[trkKey(t)];
   return say(nx?`이어서 <b>${esc(t.name)}</b> 해 볼까요?`:"모든 단계를 끝냈어요! 한 번 더 해서 점수를 올려 봐요.",{size:"s",pop:false})+`<div class="d3-k">이어서 할 연습</div><button type="button" class="trk nx-go" data-trk="${t.id}" aria-label="${esc(t.name)} 시작"><span class="trk-ic">${ICON[TRK_G[t.g][2]]}</span><span><b>${esc(t.name)}</b><small>${TRK_G[t.g][0]} · ${nn(t)}단계${b?` · 최고 ${b.best}%`:""}</small></span><span class="nx-play">${ICON.play}</span></button>`})()}<p class="meta" style="margin:0">반주를 따라 불러요 · 약 2분</p></article>`+genCards()+
  G.map(g=>{const L=trkLevels(g),[nm,ds,ic]=TRK_G[g],n=L.length+(g==="power"?1:0),d=L.filter(t=>bestOf(t)>=TRK_PASS).length,nx=L.find(t=>bestOf(t)<TRK_PASS);
-  return`<article class="d3card trk-card"><div class="trk-h"><span class="trk-ic">${ICON[ic]}</span><div><b>${nm}${g==="power"?`<span> · <span class="vw">'${ke("끽","kkik")}'</span></span>`:""}</b></div></div>
+  return`<article class="d3card trk-card"><div class="trk-h"><span class="trk-ic">${ICON[ic]}</span><div><b>${nm}</b></div></div>
   <ol class="lv-list">${lvRow(nx||L[L.length-1],!!nx)}</ol><details class="lv-all"><summary>다른 단계 보기</summary><ol class="lv-list">${L.map(t=>lvRow(t,t===nx)).join("")}${g==="power"?`<li class="lv soon"><span class="lv-n">${String(L.length+1).padStart(2,"0")}.</span><div><b>다음 단계 준비 중</b><small>음악과 미디를 받으면 바로 넣어요</small></div></li>`:""}</ol></details></article>`}).join("");}
 function renderTracks(){if(!$("tracks"))return;const rows=["breath","scale","power"].map(g=>{const L=trkLevels(g),d=L.filter(t=>bestOf(t)>=TRK_PASS).length,nx=L.find(t=>bestOf(t)<TRK_PASS)||L[L.length-1];
   return`<button type="button" class="trk" data-gotrain><span class="trk-ic">${ICON[TRK_G[g][2]]}</span><span><b>${TRK_G[g][0]}</b><small>다음: ${nn(nx)}. ${esc(nx.name)}</small></span><em>${d}/${L.length}</em></button>`}).join("");
