@@ -294,6 +294,9 @@ body:not(.pro) [data-pro]::after{content:"구독";position:absolute;top:-7px;rig
 .pm.focus .pm-body{padding:6px 10px 8px;max-width:none;gap:8px}.pm.focus .pm-body>:not(.roll-card):not(.tr-hud){display:none}
 .pm.focus .pm-body>.roll-card{flex:1 1 auto;min-height:0;margin:0;border-radius:18px}.pm.focus .roll-card canvas{position:absolute;inset:0;width:100%;height:100%}
 .pm.focus .roll-msg{font-size:18px;top:14px}.pm.focus .pm-act{padding:8px 20px 14px}.pm.focus .pm-act>:not(.mic){display:none}
+
+@media (orientation:portrait){.pm.focus .pm-act{position:absolute;left:0;right:0;bottom:0;z-index:3;background:none;border:0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));transition:opacity .3s}
+ .pm.focus .pm-body{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}.pm.focus.calm .pm-act:has(.mic.rec){opacity:0;pointer-events:none}}
 .ob-hero{display:flex;justify-content:center;margin:6px 0 4px}.ob-hero img{width:clamp(66px,20vw,100px);aspect-ratio:1;border-radius:24px;object-fit:cover;margin-inline:-7px;border:3px solid var(--card);box-shadow:0 10px 26px rgba(0,0,0,.18)}.ob-hero img:nth-child(odd){transform:translateY(10px) rotate(-5deg)}.ob-hero img:nth-child(even){transform:rotate(4deg)}
 .ob-h{font-size:clamp(26px,7vw,34px);line-height:1.3;font-weight:800;margin:4px 0 0;text-align:center}.ob-h2{font-size:22px;line-height:1.4;font-weight:800;margin:0}
 .ob-sub{font-size:15.5px;line-height:1.75;color:var(--muted);margin:0}.ob-c{text-align:center}
@@ -2542,7 +2545,8 @@ function tone(hz,t,d,gn){const c=scEnsure(),out=c.createGain();out.gain.value=gn
 const CHICK=new Image();let LAST_ROLL=null;CHICK.onload=()=>{if(LAST_ROLL)drawRoll(LAST_ROLL[0],LAST_ROLL[1])};CHICK.src="voicetype_assets/stage/baby.webp";
 
 let ROLL_FIT=null;addEventListener("resize",()=>{if(ROLL_FIT)ROLL_FIT()});
-function rollFocus(ov,cv,on,redraw){$(ov).classList.toggle("focus",on);if(!cv){ROLL_FIT=null;return}
+function rollFocus(ov,cv,on,redraw){const P=$(ov);P.classList.toggle("focus",on);clearTimeout(P._ct);P.classList.remove("calm");if(P._wake){P.removeEventListener("pointerdown",P._wake,true);P._wake=null}
+ if(on){const calm=()=>{clearTimeout(P._ct);P._ct=setTimeout(()=>P.classList.add("calm"),2500)};P._wake=()=>{P.classList.remove("calm");calm()};P.addEventListener("pointerdown",P._wake,true);calm()}if(!cv){ROLL_FIT=null;return}
  if(on){ROLL_FIT=()=>{const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(3,window.devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cv.dataset.f=cv.width/Math.max(480,Math.min(900,r.width*1.4));if(redraw)redraw()};ROLL_FIT();return}
  ROLL_FIT=null;delete cv.dataset.f;cv.width=760;cv.height=cv.id==="roll"?560:520;if(redraw)redraw()}
 function drawRoll(cv,R){LAST_ROLL=[cv,R];const g=cv.getContext("2d"),f=+cv.dataset.f||1,W=cv.width/f,H=cv.height/f,now=R.now;g.setTransform(f,0,0,f,0,0);g.clearRect(0,0,W,H);
