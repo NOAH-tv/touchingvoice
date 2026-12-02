@@ -1970,8 +1970,8 @@ async function tpReport(then,mrP){const blob=mrP?await mrP:null,sr=TPR.sr,n=TPR.
  const card=rBars("프롬프터로 읽은 목소리",`${sec>=60?Math.floor(sec/60)+"분 ":""}${sec%60}초 녹음 · 되고 싶은 목소리 '${esc(TYPES[tgt]||"")}' 기준${n>=TPR.MAX*sr?" · 처음 2분으로 봤어요":""}`,
   [["rate","말 빠르기"],["melody","높낮이"],["crisp","또렷함"]].filter(([k])=>sc[k]!=null).map(([k,l])=>({l,v:sc[k],t:W(sc[k])})))
   +`<p class="meta" style="margin:6px 0 0">1초에 ${m.rate.toFixed(1)}글자 (목표 ${bd[0]}~${bd[1]}) · 쉼 ${m.pauses}번</p>`;
- if(typeof chatPush==="function"){chatPush("c",card+"프롬프터로 읽은 거 들어 봤어요! 결과는 이래요.");if(typeof renderCoach==="function")renderCoach()}
- $("sheet").innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="tr-h"><h2 class="sh-h" id="tr-h">방금 읽은 목소리</h2>${card}<p class="meta" style="margin:0">녹음은 이 기기의 <b>기록</b> 탭에 남겨 다시 들을 수 있어요 · 채팅에도 남겨 뒀어요</p>
+ 
+ $("sheet").innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="tr-h"><h2 class="sh-h" id="tr-h">방금 읽은 목소리</h2>${card}<p class="meta" style="margin:0">녹음은 이 기기의 <b>기록</b> 탭에 남겨 다시 들을 수 있어요</p>
   <div class="rrow"><button type="button" class="rb pri" id="tr-ok"><span class="c">${ICON.check}</span><span class="t">확인</span></button></div></div>`;
  $("tr-ok").onclick=()=>{$("sheet").hidden=true;then()}}
 function tpInfo(){const r=+$("tp-rate").value,v=$("tp-view"),room=v.scrollHeight-v.clientHeight,sec=Math.round(TPS/r*(TP_PG?1-Math.min(1,TP.pos/Math.max(1,TPH.length)):room>0?1-Math.min(1,v.scrollTop/room):1)),nb=$("tp-num");if(document.activeElement!==nb)nb.value=r.toFixed(1);
@@ -2318,8 +2318,8 @@ async function trkEnd(){if(TR.done)return;TR.done=true;trkProf();rollFocus("tr",
  $("tr-act").innerHTML=`<div class="rrow"><button type="button" class="rb" id="tr-again" aria-label="다시 하기"><span class="c">${ICON.again}</span><span class="t">다시</span></button>${nx?`<button type="button" class="rb pri" id="tr-next" aria-label="다음 단계"><span class="c">${ICON.next}</span><span class="t">${nn(nx)}. ${esc(nx.name)}</span></button>`:""}<button type="button" class="rb pri" id="tr-done" aria-label="완료"><span class="c">${ICON.check}</span><span class="t">완료</span></button></div>`;
  $("tr-again").onclick=()=>{TR.au.currentTime=0;trkReady()};if(nx)$("tr-next").onclick=()=>openTrk(nx);$("tr-done").onclick=trDone;if(TR.brk&&!TR.demo){const b=TR.brk;setTimeout(()=>brkOffer(b),400)}}
 
-function trPend(){if(typeof CHAT==="object"&&CHAT&&!CHAT.pend&&typeof coachSnap==="function"){CHAT.pend={mid:"train",snap:coachSnap()};chatSave()}}
-function trDone(){closeTrk();tab("coach");setTimeout(()=>{const l=$("chat-log");if(l&&l.lastElementChild)l.lastElementChild.scrollIntoView({block:"end",behavior:"smooth"})},700)}
+function trPend(){return;if(typeof CHAT==="object"&&CHAT&&!CHAT.pend&&typeof coachSnap==="function"){CHAT.pend={mid:"train",snap:coachSnap()};chatSave()}}
+function trDone(){closeTrk()}
 function closeTrkAudio(){cancelAnimationFrame(TR.raf);TR.run=false;if(TR.au){TR.au.pause();TR.au.onended=null}if(TR.url&&TR.t&&TR.t.my)URL.revokeObjectURL(TR.url);if(TR.mic){TR.mic.st.getTracks().forEach(x=>x.stop()),micDone();TR.mic.ac.close().catch(()=>{});TR.mic=null}}
 function closeTrk(){let pend=null;if(GEN){if(GEN.run&&SC_PEEK){pend=SC_PEEK().brk;GEN.quiet=true;if(SC_STOP)SC_STOP()}GEN=null}else if(TR.t&&!TR.demo&&!TR.done){pend=TR.brk||null;if(TR.notes.some(n=>n.lit)){TR.done=true;trkProf();const q=Math.round(TR.notes.filter(n=>n.lit).length/TR.notes.length*100),k=trkKey(TR.t),prev=TRK.best[k];
    trLog(TR.t.my?"내 트랙":TRK_G[TR.t.g][0]+" · "+nn(TR.t),q,false,true);dbPut("trk",{id:k,best:Math.max(q,prev?prev.best:0),plays:(prev?prev.plays:0)+1,hist:[...((prev&&prev.hist)||[]),q].slice(-8),last:Date.now(),demo:false}).then(loadTrk).then(()=>{renderTrain();renderTracks()})}}
@@ -3891,6 +3891,8 @@ function safeSay(x){const f=kbS(x);if(!f)return false;COACH.light=true;CHAT.ask=
 const CHIPS=["오늘 컨디션 어제랑 비교해 줘","내 목소리 미리 들어볼래","오늘 뭐 할까?","이번 주 어땠어?","목이 좀 쉬었어"];
 function coachReply(txt){const x=txt.replace(/\s+/g," ").trim();if(!x)return;chatPush("u",esc(x));
  if(safeSay(x))return;
+ 
+ {const kc=kbF(x),ask=LANG!=="en"&&AI_URL?`<div class="chs"><button type="button" data-ask="${esc(x)}">${kc?"더 궁금해요 · 상담사에게 묻기":"상담사에게 물어보기"}</button></div>`:"";chatPush("c",(kc?kbCardHtml(kc):"그 질문은 아직 지식 카드에 답이 없어요. <b>다른 말로</b> 물어보거나, 상담사에게 물어봐 주세요.<br><small>예: 고음에서 목이 조여요 · 목이 자주 쉬어요 · 발표 때 목소리가 떨려요</small>")+ask);renderCoach();return}
  {const i=CHAT.list.length-2,o=CHAT.list[i];if(o&&o.of&&!o.done){if(x.length<=15&&(YES.test(x)||NO.test(x))){offerYes(i,YES.test(x),1);return}o.done=true;o.of=null}}
  const last=[...CHAT.list].reverse().find(m=>m.mid);
  if(CHAT.ask==="name"&&(kbF(x)||/[?？]$/.test(x)))CHAT.ask=null;
@@ -3936,29 +3938,38 @@ function coachAsk(mid){{const s=SITU_M().find(q=>q.id===mid);if(s){if(mid==="rd"
  $("sheet").hidden=false;$("ca-x").onclick=()=>{$("sheet").hidden=true};
  $("ca-ok").onclick=()=>{$("sheet").hidden=true;CHAT.pend={mid,snap:coachSnap()};chatSave();m.go()}}
 
+let ASKS=[];try{ASKS=JSON.parse(localStorage.getItem("tv_ask")||"[]")||[]}catch(e){}
+const askSave=()=>{try{localStorage.setItem("tv_ask",JSON.stringify(ASKS))}catch(_){}};
+const askSeen=()=>{if(ASKS.some(a=>a.got&&!a.seen)){ASKS.forEach(a=>{if(a.got)a.seen=1});askSave();if(typeof renderSitGrid==="function")renderSitGrid()}};
+async function askHuman(q){if(ASKS.some(a=>a.q===q&&!a.got)){chatPush("c","이 질문은 이미 상담사에게 보냈어요. 답이 달리면 여기에서 알려 드릴게요.");renderCoach();return}
+ if(!await needConsent("ask"))return;
+ try{const j=await aiCall("ask",{q});ASKS.push({id:j.id,q});askSave();chatPush("c","질문을 상담사에게 보냈어요. 답이 달리면 <b>다음에 앱을 열 때</b> 여기에서 알려 드릴게요.")}
+ catch(x){chatPush("c",AI_ERR[x.message]||"지금은 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.")}renderCoach()}
+async function askCheck(){if(!AI_URL||!ASKS.some(a=>!a.got))return;try{const j=await aiCall("answers",{});let n=0;
+ (j.list||[]).forEach(r=>{const a=ASKS.find(x=>x.id===r.id);if(a&&!a.got){a.got=1;n++;chatPush("c",`<div class="qcard"><div class="qc-h"><b>상담사 답변이 왔어요</b><small>${esc(r.q)}</small></div><p>${esc(r.a).replace(/\n/g,"<br>")}</p></div>`)}});
+ if(n){askSave();renderCoach();if(typeof renderSitGrid==="function")renderSitGrid()}}catch(_){}}
+
 function renderCoach(){const e=$("coach");if(!e||!COACH)return;
  chatDay();
  if(!CHAT.list.length){const u=loadUser()||{},sk=streak();
   
-  if(aiCan()){chatPush("c",`${u.name?esc(u.name)+"님, ":""}안녕하세요!${sk>1?` ${sk}일 연속이에요.`:""} 오늘 무슨 일 있어요? 면접, 발표, 데이트, 영상 찍기… <b>뭐든 편하게 말해 주세요.</b>`);chatSave()}
-  else{const fm=flowMission();chatPush("c",`${u.name?esc(u.name)+"님, ":""}안녕하세요!${sk>1?` ${sk}일 연속이에요.`:""} <b>오늘 어디에 목소리를 쓰세요?</b> '오늘' 탭에서 상황을 골라 주세요.${fm?"<br>특별한 일이 없으면 이것부터 해요.":""}`,fm?fm.id:null);chatSave()}}
- if(!COACH.boot){COACH.boot=1;situBoot();memShow();const fm=aiCan()?null:flowMission(),lm=[...CHAT.list].reverse().find(m=>m.mid);if(fm&&!CHAT.pend&&!(CHAT.list.at(-1)||{}).of&&(!lm||lm.mid!==fm.id||CHAT.list.at(-1)!==lm))chatPush("c","다시 오셨네요! 이어서 해요.<br>"+fm.say,fm.id)}
+  chatPush("c",`${u.name?esc(u.name)+"님, ":""}안녕하세요! 목소리에 대해 <b>궁금한 걸 편하게 물어보세요.</b><br><small>예: 고음에서 목이 조여요 · 발표 전에 목소리가 떨려요 · 오후만 되면 목이 쉬어요</small>`);chatSave()}
+ if(!COACH.boot){COACH.boot=1;memShow();askCheck()}
  const D=chatOld(),v=COACH.view=Math.max(0,Math.min(COACH.view||0,D.length)),past=v?D[D.length-v]:null,list=past?past.list:CHAT.list,lastM=past?-1:CHAT.list.reduce((a,m,i)=>m.mid?i:a,-1),lastR=past?-1:CHAT.list.reduce((a,m,i)=>m.rec?i:a,-1),L=aiMissions();
  e.innerHTML=`${D.length?dayBar(v,past,D.length):""}<div class="chat" id="chat-log" aria-live="polite">${list.map((m,i)=>m.w==="u"?`<p class="msg me">${m.t}</p>`
   :`<div class="msg c">${i===0||list[i-1].w!=="c"?`<img class="say-img" src="${charSrc($("tgt").value)}" alt="">`:`<span class="say-img" style="visibility:hidden"></span>`}<div class="bubble">${i===0||list[i-1].w!=="c"?`<b class="msg-n">${esc(coachName())}</b>`:""}${m.x?`<div class="cx cx-top">${m.x}</div>`:""}<div class="mt${m.x?" mt-note":""}">${m.t}</div>${m.rec&&RECK[m.rec]&&i===lastR?recBtn(m.rec):""}${m.ch&&!m.done&&!past?`<div class="chs">${m.ch.map(([id,l])=>`<button type="button" data-ch="${id}" data-i="${i}">${l}</button>`).join("")}</div>`:""}${m.mid&&!past?(()=>{const x=L.find(q=>q.id===m.mid);return x?`<button type="button" class="mis${i===lastM?" now":""}" data-m="${m.mid}"><span class="c">${ICON[x.ico]||ICON.play}</span><span><b>${x.name}</b><small>약 ${x.min} · 누르면 시작</small></span></button>`:m.mid==="d3"?`<span class="mis done">${ICON.check} 했어요</span>`:""})():""}</div></div>`).join("")}</div>${past?`<button type="button" class="btn" data-dv="0" style="align-self:center">오늘 대화로 돌아가기</button>`:`
-  ${CHAT.list.length===1&&aiCan()?`<div class="chips sugg" role="group" aria-label="이렇게 말해 보세요">${[JOB_CHIP[myJobs()[0]]||"내일 면접이 있어요","중요한 대화 미리 연습할래요","오늘 데이트가 있어요","제 목소리 어때요?"].map(q=>`<button type="button" data-q="${q}">${q}</button>`).join("")}</div>`:""}
   
-  <div class="chat-dock${COACH.kb?" kb":""}" id="chat-dock"><button type="button" class="dock-kb" id="chat-kb" aria-label="${COACH.kb?"목소리로 말하기로":"글로 쓰기"}" aria-pressed="${!!COACH.kb}">${COACH.kb?ICON.wave:ICON.pen}</button>
-   <form class="chat-in" id="chat-in"><input id="chat-tx" enterkeyhint="send" autocomplete="off" placeholder="편하게 물어보세요" aria-label="선생님에게 물어보기"><button type="submit" class="chat-send" aria-label="보내기">${ICON.next}</button></form>
-   <button type="button" class="dock-hint" id="chat-say">눌러서 목소리를 들려주세요…</button>
-   <button type="button" class="chat-mic" id="chat-mic" aria-label="목소리 들려주기">${MIC}</button></div>`}`;
+  
+  <div class="chat-dock kb" id="chat-dock">
+   <form class="chat-in" id="chat-in"><input id="chat-tx" enterkeyhint="send" autocomplete="off" placeholder="목소리에 대해 궁금한 걸 물어보세요" aria-label="선생님에게 물어보기"><button type="submit" class="chat-send" aria-label="보내기">${ICON.next}</button></form>
+</div>`}`;
  const lg=$("chat-log");lg.scrollTop=lg.scrollHeight;{const k=list.length-1,lm=list[k];if(!past&&lm&&lm.ty){delete lm.ty;chatSave();const b=lg.lastElementChild&&lg.lastElementChild.querySelector(".bubble"),t=b&&b.querySelector(".mt");if(t){b.classList.add("typing");typeIn(t,()=>b.classList.remove("typing"))}}}requestAnimationFrame(()=>{const c=e.querySelector(".coach-when")||lg.lastElementChild;if(c&&!$("v-coach").hidden&&c.getBoundingClientRect().bottom>innerHeight-170)window.scrollTo(0,document.documentElement.scrollHeight)})}
 function dayBar(v,past,n){let t="오늘";if(past){const d=new Date(past.day+"T00:00"),y=new Date();y.setDate(y.getDate()-1);t=(dayKey(y)===past.day?"어제 · ":"")+`${d.getMonth()+1}/${d.getDate()} (${"일월화수목금토"[d.getDay()]})`}
  return`<div class="chat-day" role="group" aria-label="날짜별 대화"><button type="button" data-dv="1"${v>=n?" disabled":""} aria-label="이전 날 대화">${ICON.back}</button><span>${t}<small>${past?"지난 대화 · 보기만 돼요":"옆으로 밀면 지난 대화"}</small></span><button type="button" data-dv="-1"${v?"":" disabled"} aria-label="다음 날 대화">${ICON.back}</button></div>`}
 {let sx=0,sy=0;const c=$("coach");c.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
  c.addEventListener("touchend",e=>{if(!e.target.closest("#chat-log,.chat-day"))return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)<60||Math.abs(dx)<2*Math.abs(dy))return;
   const n=chatOld().length,v=COACH.view||0,w=dx>0?Math.min(v+1,n):Math.max(v-1,0);if(w!==v){COACH.view=w;renderCoach()}},{passive:true})}
-$("coach").addEventListener("click",e=>{{const dv=e.target.closest("[data-dv]");if(dv){const n=+dv.dataset.dv;COACH.view=n?(COACH.view||0)+n:0;renderCoach();return}}const c=e.target.closest("[data-ch]");if(c){if(/^fl-/.test(c.dataset.ch))feelAns(+c.dataset.i,c.dataset.ch.slice(3));else if(/^of[yn]$/.test(c.dataset.ch))offerYes(+c.dataset.i,c.dataset.ch==="ofy");else if(c.dataset.ch==="rhx"){CHAT.list[+c.dataset.i].done=true;coachReply("리허설 그만하고 정리해 줘")}else flowChoice(c.dataset.ch,c.textContent,+c.dataset.i);return}const m=e.target.closest("[data-m]");if(m){coachAsk(m.dataset.m);return}const q=e.target.closest("[data-q]");if(q){if(q.dataset.q==="지금 내 목소리 들어 봐"){chatPush("u",q.dataset.q);renderCoach();chatCheck()}else coachReply(q.dataset.q)}if(e.target.closest("[data-vchk]"))chatCheck();{const rb=e.target.closest("[data-rec]");if(rb){recAsk(rb.dataset.rec);return}}if(e.target.closest("#chat-mic,#chat-say"))voiceTalk();if(e.target.closest("#chat-file"))$("chat-fin").click();
+$("coach").addEventListener("click",e=>{{const a=e.target.closest("[data-ask]");if(a){askHuman(a.dataset.ask);return}}{const dv=e.target.closest("[data-dv]");if(dv){const n=+dv.dataset.dv;COACH.view=n?(COACH.view||0)+n:0;renderCoach();return}}const c=e.target.closest("[data-ch]");if(c){if(/^fl-/.test(c.dataset.ch))feelAns(+c.dataset.i,c.dataset.ch.slice(3));else if(/^of[yn]$/.test(c.dataset.ch))offerYes(+c.dataset.i,c.dataset.ch==="ofy");else if(c.dataset.ch==="rhx"){CHAT.list[+c.dataset.i].done=true;coachReply("리허설 그만하고 정리해 줘")}else flowChoice(c.dataset.ch,c.textContent,+c.dataset.i);return}const m=e.target.closest("[data-m]");if(m){coachAsk(m.dataset.m);return}const q=e.target.closest("[data-q]");if(q){if(q.dataset.q==="지금 내 목소리 들어 봐"){chatPush("u",q.dataset.q);renderCoach();chatCheck()}else coachReply(q.dataset.q)}if(e.target.closest("[data-vchk]"))chatCheck();{const rb=e.target.closest("[data-rec]");if(rb){recAsk(rb.dataset.rec);return}}if(e.target.closest("#chat-mic,#chat-say"))voiceTalk();if(e.target.closest("#chat-file"))$("chat-fin").click();
  {const g=e.target.closest("[data-cpgo]");if(g&&!g.onclick){const bar=g.closest(".pbar"),b=bar&&bar.previousElementSibling;if(b&&b.dataset.cplay){bar.querySelector("input").disabled=false;b.click()}return}}
  {const pb=e.target.closest("[data-cplay]");if(pb){const[s,id]=pb.dataset.cplay.split(":");dbAll(s==="v"?"vchk":"rec").then(L=>{const r=L.find(x=>x.id===+id),bl=r&&(s==="v"?r.w:r.w1);if(bl)playBlob(bl,pb);else pb.outerHTML="<small class=\"meta\">녹음이 지워졌어요</small>"})}}if(e.target.closest("#chat-kb")){COACH.kb=!COACH.kb;renderCoach();if(COACH.kb)$("chat-tx").focus()}});
 $("coach").addEventListener("change",e=>{if(e.target.id==="chat-fin"){const f=e.target.files&&e.target.files[0];e.target.value="";chatFile(f)}});
@@ -4341,7 +4352,7 @@ function sitPanel(t){return`<div class="sg-panel">
  <button type="button" class="big sg-go" data-sgo="1">${ke("시작","Start")}</button><button type="button" class="link sg-quiet" data-sgq>${ke("소리 내기 어려운 곳이면 · 소리 없이 30초","Can't talk right now? Quiet 30-second reset")}</button></div>`}
 function renderSitGrid(){const e=$("sitgrid");if(!e)return;
  let lk=null,nd=0;try{lk=localStorage.getItem("tv_sitlast");nd=JSON.parse(localStorage.getItem("tv_sitdays")||"[]").length}catch(x){}const lt=SIT_TILES.find(x=>x[0]===lk&&x[0]!=="bad");
- e.innerHTML=`${misHome()}${lt?`<button type="button" class="sg-resume" data-sgr="${lt[0]}"><span class="sg-ic">${SIT_IC[lt[0]]}</span><span class="sg-tx"><small>${ke("지난번에 한 연습","Last practice")}${nd>1?ke(` · ${nd}일째`,` · day ${nd}`):""}</small><b>${ke(lt[1]+" 한 번 더 · 1분","Again · "+lt[1]+" · 1 min")}</b></span><span class="sg-ch" aria-hidden="true">›</span></button>`:""}<h2 class="sg-h">${ke("오늘 어디에 목소리를 쓰세요?","Where are you speaking today?")}</h2><div class="sg-quick"><button type="button" data-sgmine>${ICON.note} ${ke("내 대본 읽기","My own text")}</button></div><div class="sg-list">${SIT_TILES.filter(t=>t[0]!=="bad"&&!(LANG==="en"&&t[0]==="bible")).map(t=>{const[k,n,sub]=t;return`<button type="button" class="sg-t${k===SITK?" on":""}${k==="bad"?" sg-bad":""}" data-sg="${k}"${k==="bad"?"":` aria-expanded="${k===SITK}"`}><span class="sg-ic">${SIT_IC[k]}</span><span class="sg-tx"><b>${n}</b><small>${sub}</small></span><span class="sg-ch" aria-hidden="true">${k===SITK?"⌃":"›"}</span></button>${k===SITK?sitPanel(t):""}`}).join("")}</div><button type="button" class="sg-ask" data-sgchk>${ICON.mic} ${ke("오늘 목소리 5초 체크","5-second voice check")}</button>${LANG==="en"?"":`<button type="button" class="sg-ask" data-sgask>${ICON.chat} 궁금한 건 AI 선생님에게 물어보기</button>`}`}
+ e.innerHTML=`${misHome()}${lt?`<button type="button" class="sg-resume" data-sgr="${lt[0]}"><span class="sg-ic">${SIT_IC[lt[0]]}</span><span class="sg-tx"><small>${ke("지난번에 한 연습","Last practice")}${nd>1?ke(` · ${nd}일째`,` · day ${nd}`):""}</small><b>${ke(lt[1]+" 한 번 더 · 1분","Again · "+lt[1]+" · 1 min")}</b></span><span class="sg-ch" aria-hidden="true">›</span></button>`:""}<h2 class="sg-h">${ke("오늘 어디에 목소리를 쓰세요?","Where are you speaking today?")}</h2><div class="sg-list">${SIT_TILES.filter(t=>t[0]!=="bad"&&!(LANG==="en"&&t[0]==="bible")).map(t=>{const[k,n,sub]=t;return`<button type="button" class="sg-t${k===SITK?" on":""}${k==="bad"?" sg-bad":""}" data-sg="${k}"${k==="bad"?"":` aria-expanded="${k===SITK}"`}><span class="sg-ic">${SIT_IC[k]}</span><span class="sg-tx"><b>${n}</b><small>${sub}</small></span><span class="sg-ch" aria-hidden="true">${k===SITK?"⌃":"›"}</span></button>${k===SITK?sitPanel(t):""}`}).join("")}</div><button type="button" class="sg-ask" data-sgchk>${ICON.mic} ${ke("오늘 목소리 5초 체크","5-second voice check")}</button>${LANG==="en"?"":`<button type="button" class="sg-ask" data-sgask>${ICON.chat} ${ASKS.some(a=>a.got&&!a.seen)?"<b>상담사 답변이 왔어요</b> · 보기":"궁금한 건 물어보기"}</button>`}`}
 function sitDone(){SITK=null;renderSitGrid();setTimeout(()=>{const lg=$("chat-log");if(lg&&lg.lastElementChild)lg.lastElementChild.scrollIntoView({block:"end",behavior:"smooth"})},350)}
 
 function sitRead(k){const t=SIT_TILES.find(x=>x[0]===k);let s=sitPick(k);if(!t||!s)return;s={...s};{const nm=String((loadUser()||{}).name||"").trim();if(LANG==="en"){if(s.job==="Any role")s.job="";const mm=s.t.match(/\b(?:I'm|This is|My name is|I am) ([A-Z][a-z]+)\b/),ex=mm&&mm[1];if(ex&&ex!==nm&&/^[A-Za-z][A-Za-z' -]{1,19}$/.test(nm)){const sw=x=>x.split(ex).join(nm),t2=sw(s.t);SYL_EN[t2.replace(/\s+/g," ").trim()]=(s.syl||sylOf(s.t))-Math.max(1,sylEn(ex))+Math.max(1,sylEn(nm));s.t=t2;s.tip=sw(s.tip);if(s.m)s.m=sw(s.m)}}else if(s.t.includes("김하늘")&&/^[가-힣]{2,4}$/.test(nm)){s.t=s.t.replace("김하늘",nm);if(s.m)s.m=s.m.replace("김하늘",nm)}}try{localStorage.setItem("tv_sitlast",k);const D=JSON.parse(localStorage.getItem("tv_sitdays")||"[]"),d=dayKey();if(!D.includes(d)){D.push(d);localStorage.setItem("tv_sitdays",JSON.stringify(D.slice(-60)))}}catch(e){}SITU.sit={text:s.m||s.t,src:s.ref?s.ref+" · 개역한글":t[1]+(s.job?" · "+s.job+ke(" 예시",""):""),tip:s.tip};openPractice({text:s.m||s.t,src:SITU.sit.src,sit:k})}
@@ -4350,7 +4361,7 @@ function sitStart(){const t=SIT_TILES.find(x=>x[0]===SITK);if(!t)return;
 {const e=$("sitgrid");if(e){e.addEventListener("click",ev=>{const g=ev.target.closest("[data-sg]");if(g){const k=g.dataset.sg;
   if(k==="bad"){COACH.light=true;openShort("sc-quiet");return}
   SITK=SITK===k?null:k;renderSitGrid();requestAnimationFrame(()=>{const p=$("sitgrid").querySelector(".sg-panel");if(p)p.scrollIntoView({block:"nearest",behavior:"smooth"})});return}
- if(ev.target.closest("[data-sgo]"))sitStart();if(ev.target.closest("[data-sgq]"))openShort("sc-quiet");{const m=ev.target.closest("[data-mis]");if(m){misGo(m.dataset.mis);return}if(ev.target.closest("[data-shop]")){openShop();return}}{const r=ev.target.closest("[data-sgr]");if(r)sitRead(r.dataset.sgr)}if(ev.target.closest("[data-sgask]"))tab("coach");if(ev.target.closest("[data-sgmine]"))tab("mine");if(ev.target.closest("[data-sgchk]")&&typeof openD3==="function"){if(typeof openVC==="function")openVC("평소");else{openD3(1);F.only=true}}});renderSitGrid()}}
+ if(ev.target.closest("[data-sgo]"))sitStart();if(ev.target.closest("[data-sgq]"))openShort("sc-quiet");{const m=ev.target.closest("[data-mis]");if(m){misGo(m.dataset.mis);return}if(ev.target.closest("[data-shop]")){openShop();return}}{const r=ev.target.closest("[data-sgr]");if(r)sitRead(r.dataset.sgr)}if(ev.target.closest("[data-sgask]"))tab("coach");if(ev.target.closest("[data-sgchk]")&&typeof openD3==="function"){if(typeof openVC==="function")openVC("평소");else{openD3(1);F.only=true}}});renderSitGrid()}}
 
 
 var MIS_PT={chk:2,sit:3,trk:3},MIS_ORDER=["chk","sit","trk"];
@@ -4418,7 +4429,7 @@ const spM=spAttach($("mtext"),$("m-sp"));
 document.querySelectorAll(".ico").forEach(e=>{e.outerHTML=ICON[e.dataset.i]||""});
 
 const TABS={today:"오늘",coach:"선생님",mine:"내 문장",train:"훈련",rec:"기록"};
-function tab(v){if(v==="coach"&&LANG==="en")v="today";if(v==="coach"&&typeof renderCoach==="function")renderCoach();$("hd-title").textContent=TABS[v];for(const k in TABS){$("t-"+k).setAttribute("aria-pressed",k===v);$("v-"+k).hidden=k!==v}if(v==="rec")renderVoice();if(v!=="coach")window.scrollTo(0,0)}
+function tab(v){if(v==="coach"&&LANG==="en")v="today";if(v==="coach"&&typeof renderCoach==="function"){renderCoach();askSeen()}$("hd-title").textContent=TABS[v];for(const k in TABS){$("t-"+k).setAttribute("aria-pressed",k===v);$("v-"+k).hidden=k!==v}if(v==="rec")renderVoice();if(v!=="coach")window.scrollTo(0,0)}
 for(const k in TABS)$("t-"+k).onclick=()=>tab(k);$("coach-back").onclick=()=>tab("today");
 $("hd-date").textContent=new Date().toLocaleDateString(SPK(),{month:"long",day:"numeric",weekday:"long"});
 const setClose=()=>{$("setsheet").hidden=true};$("t-set").onclick=()=>{renderSetChars();renderMicFx();$("setsheet").hidden=false;try{$("set-ok").focus({preventScroll:true})}catch(e){}const sc=$("setsheet").firstElementChild;if(sc)sc.scrollTop=0};$("set-ok").onclick=setClose;
@@ -4458,6 +4469,7 @@ const renderAsr=()=>{};
 const CS_V="2026-11-15",CS={
  backup:{t:"기록 백업",soon:1,need:"이 기능을 쓰려면 꼭 필요해요",what:"연습 녹음 · 목소리 측정값(음높이·맑음 등) · 연습 기록",why:"폰을 바꾸거나 앱을 지워도 내 기록을 이어 쓰기 위해",keep:"동의를 끄거나 탈퇴할 때까지 · 끄면 30일 안에 서버에서 지워요",no:"기록이 이 기기에만 남아요. 다른 기능은 모두 그대로 쓸 수 있어요."},
  ai:{t:"AI 선생님 대화",soon:!AI_URL,need:"이 기능을 쓰려면 꼭 필요해요",what:"채팅에서 말한 녹음과 글 · 글자를 읽을 사진 · 오늘 목소리 상태 · 고른 목소리 유형과 연습 요약 (이름·이메일은 AI에 보내지 않아요)",why:"녹음과 사진을 글자로 바꾸고 AI 선생님이 대답을 만들기 위해. 미국 AI 회사 서버를 거쳐 처리되고, 그 회사의 AI 학습에는 쓰지 않는 방식으로 연결해요",keep:"대답을 만든 뒤 바로 지워요 · AI 회사는 오용 감시를 위해 최대 30일 보관한 뒤 지워요",no:"채팅 선생님은 지금처럼 이 기기 안의 규칙으로 대답해요."},
+ ask:{t:"상담사에게 묻기",need:"이 기능을 쓰려면 꼭 필요해요",what:"상담사에게 묻기를 누른 질문 글 (이름·이메일은 보내지 않아요)",why:"터칭보이스 상담사가 읽고 답을 달기 위해. 답은 다음에 앱을 열 때 채팅에 보여 드려요",keep:"답을 단 뒤 1년 · 그 뒤 지워요",no:"지식 카드 답은 그대로 볼 수 있어요. 상담사에게만 보내지 않아요."},
  research:{t:"목소리 연구 참여",need:"선택이에요 · 안 해도 불이익이 없어요",what:"'아~' 5초 녹음 · 목소리 측정값 · 성별 (이름·이메일은 보내지 않아요)",why:"더 정확한 목소리 분석을 만드는 연구·개발",keep:"3년 · 동의를 끄면 30일 안에 지워요",no:"아무 불이익 없이 모든 기능을 그대로 써요.",gift:"함께해 주시면 정식 출시 때 프리미엄 리포트를 먼저 열어 드려요."}};
 let CSO={};try{CSO=JSON.parse(localStorage.getItem("tv_consent")||"{}")||{}}catch(e){}
 const csOn=k=>!!(CSO[k]&&CSO[k].on&&CSO[k].v===CS_V);
