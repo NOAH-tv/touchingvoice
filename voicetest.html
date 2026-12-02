@@ -869,13 +869,15 @@ const POT_ART={m:900,f:1050,x:975};
 const potOf=()=>{const q=Object.values(potParts(S.m)).filter(v=>v!=null);return Math.max(5,Math.round(q.reduce((a,b)=>a+b,0)/q.length))};
 const POT_NM={breath:["숨 길이","숨을 길게 쓰는 힘"],clear:["소리 맑음","숨이 새지 않는 깨끗한 소리"],tune:["오르내림","높낮이를 넓게 쓰는 힘"],steady:["고른 크기","크기를 고르게 유지하는 힘"],art:["발음 벌어짐","입을 크게 벌려 또렷하게 말하는 힘"]};
 /* 11/25 대표: 한 흐름 — ① 결과 → ② 가능성 → ③ 달라질 목소리 듣기 → ④ 앱 예약 → ⑤ 결과 공유 */
-function wlHTML(J){if(S.demo)return"";const p=potOf();return`<section class="card"><div class="kicker">④ 앱 예약</div><h2>남은 ${100-p}%, 하루 3분씩 채워 가요</h2>
- ${S.waitlisted?`<div class="target"><span>앱 대기예약</span><b>완료했어요 ✓ 앱이 나오면 알려 드릴게요</b></div>`:`<button class="btn ${PRESENT?"":"pri "}block shine" id="wlPot">출시 알림 받기 (1분)</button>`}${PRESENT?`<button class="btn pri block shine" id="toApp" style="margin-top:10px">앱으로 바로 이어 하기 →</button>`:""}<div class="tv-sign"><span>Find Your True Voice</span><img src="voicetype_assets/tv_logo_ivory.png" alt="터칭보이스 TOUCHING VOICE" width="160" height="51"></div></section>`}
+function wlHTML(J){if(S.demo)return"";const p=potOf();return`<section class="card"><div class="kicker">④ ${TRY?"앱 체험":"앱 예약"}</div><h2>남은 ${100-p}%, 하루 3분씩 채워 가요</h2>
+ ${S.waitlisted?`<div class="target"><span>앱 대기예약</span><b>완료했어요 ✓ 앱이 나오면 알려 드릴게요</b></div>`:`<button class="btn ${PRESENT||TRY?"":"pri "}block shine" id="wlPot">출시 알림 받기 (1분)</button>`}${PRESENT||TRY?`<button class="btn pri block shine" id="toApp" style="margin-top:10px">${TRY?"앱 체험판으로 이어 하기 →":"앱으로 바로 이어 하기 →"}</button>`:""}<div class="tv-sign"><span>Find Your True Voice</span><img src="voicetype_assets/tv_logo_ivory.png" alt="터칭보이스 TOUCHING VOICE" width="160" height="51"></div></section>`}
 /* 11/25 대표: 발표용(present.html 안, ?present) — 검사 결과를 같은 도메인 기기 저장(tv_handoff)에 남기고 앱으로 넘어간다. 앱이 10분 안에 한 번 읽고 지운다 */
 const PRESENT=Q.has("present");
+/* 12/3 대표: 발표장 체험판 — voicetest.html?try 로 열면 ④에서 로그인 없는 앱 체험판(apptry.html)으로 이어 간다 */
+const TRY=Q.has("try");
 function toApp(){const q=potParts(S.m),lo=Object.keys(q).filter(k=>q[k]!=null).sort((a,b)=>q[a]-q[b])[0],pk=document.querySelector(".rt.mph.pick");
  try{localStorage.setItem("tv_handoff",JSON.stringify({at:Date.now(),code:S.J.code,target:pk?pk.dataset.c:S.J.code,pot:potOf(),lo:POT_NM[lo][0],name:S.name||"",sex:S.sex||"",age:S.age||null,m:{f0:S.m.s.f0,rate:S.m.s.rate,range:S.m.s.rangeSt,hnr:S.m.v.hnr}}))}catch(e){}
- (window.top||window).location.href="apptest.html?from=test"}
+ (window.top||window).location.href=(TRY?"apptry.html":"apptest.html")+"?from=test"}
 const shareHTML=()=>`<section class="card"><div class="kicker">${S.demo?"내 결과 알리기":"⑤ 결과 공유"}</div><h2>너는 어떤 목소리야?</h2>${shareRow()}</section>`;
 function potHTML(J){const p=potOf(),sc=potParts(S.m),ks=Object.keys(POT_NM).filter(k=>sc[k]!=null),lo=ks.slice().sort((a,b)=>(sc[a]||0)-(sc[b]||0))[0];
  return`<section class="card"><div class="kicker">${S.demo?"":"② "}내 목소리 가능성</div><div class="pot-big"><b>${p}%</b><span>사용 중</span></div><div class="pot-bar"><i style="width:${p}%"></i></div>
