@@ -423,6 +423,8 @@ mark{background:color-mix(in oklab,var(--gold) 38%,transparent);color:inherit;bo
 .vc-item small{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}.lvb{--c:var(--good);display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:var(--ink);background:color-mix(in oklab,var(--c) 16%,transparent);border-radius:99px;padding:3px 11px 3px 8px;white-space:nowrap;vertical-align:middle}.lvb svg{width:15px;height:15px;color:var(--c);flex:none}.lvb.l1{--c:var(--gold)}.lvb.l2{--c:var(--bad)}
 .lv-row{display:flex;justify-content:center}.lv-row .lvb{font-size:15px;padding:5px 14px 5px 10px}.lv-row .lvb svg{width:18px;height:18px}
 .care{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}.care li{display:flex;gap:9px;align-items:flex-start;font-size:15.5px;line-height:1.55}.care svg{width:18px;height:18px;flex:none;color:var(--brand);margin-top:3px}
+
+.tp.run:not(.peek) .tp-top,.tp.run:not(.peek) .tp-bar{display:none}.tp.run.mrec:not(.peek)::after{content:"";position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;width:10px;height:10px;border-radius:50%;background:#FF5A5A;box-shadow:0 0 8px #FF5A5A;z-index:5;pointer-events:none}
 .tp-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.34;z-index:0;pointer-events:none}.tp-top,.tp-view,.tp-bar{position:relative;z-index:1}
 #tp-cam[aria-pressed="true"]{color:#FFB4B4}#tp-cam[aria-pressed="true"] .c{background:rgba(255,90,90,.22);border-color:rgba(255,90,90,.6)}
 #tp-vw[aria-pressed="true"]{background:rgba(220,207,255,.2);border-color:rgba(220,207,255,.55);color:#DCCFFF}#tp-vw[aria-pressed="false"]{opacity:.5}
@@ -2006,7 +2008,7 @@ function tpInfo(){const r=+$("tp-rate").value,v=$("tp-view"),room=v.scrollHeight
 function tpBtn(){$("tp-go").innerHTML=`<span class="c">${TP.run?ICON.pause:ICON.play}</span><span class="t">${TP.run?"● 녹음 중":"시작 · 녹음"}</span>`;$("tp-go").setAttribute("aria-label",TP.run?"멈춤 (녹음 중)":"시작 (녹음돼요)");$("tp").classList.toggle("run",TP.run)}
 function tpMode(m){tpStop();TP.mode=m;$("tp-auto").setAttribute("aria-pressed",m==="auto");$("tp-voice").setAttribute("aria-pressed",m==="voice");$("tp-speed").hidden=m!=="auto";tpInfo()}
 function tpStop(){if(TPR.mr&&TPR.mr.state==="recording")try{TPR.mr.pause()}catch(e){}if(TPV.mr&&TPV.mr.state==="recording")try{TPV.mr.pause()}catch(e){}if(TP.run&&TPR.p0!=null){const p1=TPR.cap!=null?TPR.cap:tpProg();if(p1>TPR.p0)TPR.seg.push([TPR.p0,p1]);TPR.p0=null}if(TP.t0){TP.ms+=Date.now()-TP.t0;TP.t0=0}TP.run=false;cancelAnimationFrame(TP.raf);if(TP.rec){const r=TP.rec;TP.rec=null;r.onend=null;try{r.stop()}catch(e){}}tpBtn()}
-function tpStart(){const v=$("tp-view");TP.used=true;
+function tpStart(){const v=$("tp-view");TP.used=true;clearTimeout(TP.pk);$("tp").classList.remove("peek");
  if(TP.mode==="auto"&&TP_PG){TP.run=true;let last=performance.now(),i=0;
   const step=t=>{if(!TP.run)return;const dt=Math.min(.1,(t-last)/1000);last=t;const acc=TP.pos=TP.pos+ +$("tp-rate").value*dt*TPH.length/Math.max(1,TPS);
    while(i>0&&+TPW[i-1].dataset.h>acc){i--;TPW[i].classList.remove("read")}while(i<TPW.length&&+TPW[i].dataset.h<=acc){TPW[i].classList.add("read");i++}
@@ -2068,7 +2070,9 @@ $("tp-ebar").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id
  tpLookDraw();tpTaFit()};
 $("tp-ecancel").onclick=()=>tpEditDone(false);$("tp-eok").onclick=()=>tpEditDone(true);
 $("tp-edit").onclick=tpEdit;
-$("tp-view").onclick=e=>{if(TP_PG&&!TP.edit){const r=$("tp-view").getBoundingClientRect();tpFlip(e.clientX-r.left>r.width*.4?1:-1);return}const w=e.target.closest(".tw");if(TP.mode==="voice"&&w){TP.pos=+w.dataset.h-hangul(w.textContent).length;tpShow()}else if(TP.mode==="auto"&&TP.run){tpStop();tpInfo()}};
+function tpPeek(){const t=$("tp");t.classList.add("peek");clearTimeout(TP.pk);TP.pk=setTimeout(()=>{if(TP.run)t.classList.remove("peek")},4000)}
+$("tp").addEventListener("pointerdown",e=>{if(TP.run&&e.target.closest(".tp-bar,.tp-top"))tpPeek()});
+$("tp-view").onclick=e=>{if(TP.run)tpPeek();if(TP_PG&&!TP.edit){const r=$("tp-view").getBoundingClientRect();tpFlip(e.clientX-r.left>r.width*.4?1:-1);return}const w=e.target.closest(".tw");if(TP.mode==="voice"&&w){TP.pos=+w.dataset.h-hangul(w.textContent).length;tpShow()}else if(TP.mode==="auto"&&TP.run){tpStop();tpInfo()}};
 
 document.addEventListener("keydown",e=>{if($("tp").hidden||!$("sheet").hidden)return;const k=e.key,t=e.target,v=$("tp-view");if(k==="Escape"){TP.edit?tpEditDone(false):closeTP();return}
  if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
