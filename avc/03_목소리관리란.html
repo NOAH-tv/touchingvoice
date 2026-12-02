@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>목소리 관리란</title>
+<!-- 대본 v9 3장(1:45~2:35): 두 사람 → 대표 육성(왼쪽: 작고 떨리는 목소리 / 오른쪽: 낮고 단단한 목소리) → 신뢰 질문 → 정의.
+     단계: 0 두 사람 · 1 왼쪽 불 · 2 오른쪽 불 · 3 질문 · 4 정의. 그림 = 보령 세미나(12/1) 3번 장 이미지 -->
+<link rel="stylesheet" href="deck.css">
+<style>
+.slide{padding-bottom:3.6em}
+.body{display:grid;grid-template-columns:46em 1fr;gap:3em;margin-top:1.5em;flex:1;min-height:0}
+.ppl{display:grid;grid-template-columns:1fr 1fr;gap:1.4em;min-height:0}
+.p{position:relative;border-radius:1.2em;overflow:hidden;background:#1b1426;box-shadow:0 1em 2.4em rgba(43,22,80,.22);transition:filter .6s,box-shadow .6s,transform .6s}
+.p img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.p .say{position:absolute;left:0;right:0;bottom:0;padding:3em 1.2em 1.1em;color:#fff;background:linear-gradient(transparent,rgba(27,20,38,.85));opacity:0;transition:opacity .6s}
+.p .say b{display:block;font-size:1.05em;font-weight:700;color:#F3E3B6}
+.p .say q{display:block;font-size:1.12em;font-weight:500;margin-top:.3em;quotes:"“" "”";line-height:1.4}
+body[data-step="1"] .pb,body[data-step="2"] .pa{filter:brightness(.35) saturate(.5)}
+body[data-step="1"] .pa,body[data-step="2"] .pb{box-shadow:0 0 0 .3em #F3E3B6,0 1.4em 3em rgba(67,34,125,.45);transform:scale(1.02)}
+body[data-step="1"] .pa .say,body[data-step="2"] .pb .say,body[data-step="3"] .say,body[data-step="4"] .say{opacity:1}
+.side{display:flex;flex-direction:column;justify-content:center;gap:1.4em;min-height:0}
+.ask{font-size:2.7em;font-weight:700;color:var(--plum);line-height:1.3;letter-spacing:-.015em}
+.ask small{display:block;font-size:.45em;color:var(--mute);font-weight:500;margin-top:.6em;letter-spacing:0}
+.def{padding:1.4em 1.6em}
+.def .k{font-size:.9em;font-weight:700;color:var(--gold);letter-spacing:.06em}
+.def p{font-size:1.35em;font-weight:700;line-height:1.45;margin-top:.4em}
+.def p em{font-style:normal;color:var(--plum)}
+.def .s{font-size:1.02em;font-weight:500;color:var(--ink);margin-top:.9em;line-height:1.5}
+.chips{display:flex;gap:.5em;margin-top:.8em;flex-wrap:wrap}
+.chips span{font-size:1.02em;font-weight:700;color:#fff;background:var(--plum);border-radius:99em;padding:.35em 1em}
+</style>
+<link rel="stylesheet" href="bg.css">
+</head>
+<body>
+<section class="slide" aria-label="목소리 관리란, 왜 필요한가">
+  <div class="kicker">목소리 관리란 · 왜 필요한가</div>
+  <h1>'목소리 관리', 왜 필요할까요?</h1>
+  <div class="body">
+    <div class="ppl">
+      <div class="p pa"><img src="img/s03/man_a.jpg" alt="정장 입은 남성(예시 이미지)"><div class="say"><b>작고, 떨리고, 숨이 새는 목소리</b><q>안녕하세요.... 오늘 발표를 맡은...... 천우경입니다.....</q></div></div>
+      <div class="p pb"><img src="img/s03/man_b.jpg" alt="안경 쓴 남성(예시 이미지)"><div class="say"><b>낮고, 단단하고, 또렷한 목소리</b><q>안녕하세요. 오늘 발표를 맡은 천우경입니다.</q></div></div>
+    </div>
+    <div class="side">
+      <p class="ask" data-b="3">두 분 중 어느 분께<br>더 신뢰가 가세요?<small data-b="4">첫인상은 얼굴이 만들어도, 신뢰는 목소리 한 마디가 바꿉니다</small></p>
+      <div class="def glass" data-b="4">
+        <div class="k">터칭보이스가 보는 목소리</div>
+        <p>살아온 언어 환경이 오래 쌓여 만들어진<br><em>그 사람만의 성격적 지문</em></p>
+        <p class="s">그래서 말의 내용이 아니라, 목소리에 실리는<br><b>비언어적인 부분</b>을 관리합니다.</p>
+        <div class="chips"><span>높이</span><span>울림</span><span>빠르기</span><span>떨림</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">미국 상장사 남성 CEO 792명 연구 — 목소리가 낮을수록 더 큰 회사를 이끌고 더 많은 보수를 받았다 (Mayew, Parsons &amp; Venkatachalam, Evolution and Human Behavior 34(4), 2013)<br>사진: 보령 발성세미나(12.1) 강의 자료의 예시 이미지 · 성격적 지문 = 목소리로 성격을 판정한다는 뜻이 아님</div>
+  <div class="tvq"><span>Find Your True Voice<small>로그인 없이 1분 · touchingvoice.app</small></span><img src="qr.svg" alt="목소리 검사 QR"></div>
+</section>
+<script>window.SND={1:"audio/s03_a.m4a",2:"audio/s03_b.m4a"}/* 노아가 줄 두 목소리 녹음 — 파일을 넣으면 그 단계에서 자동 재생 */</script>
+<script src="deck.js"></script>
+</body>
+</html>

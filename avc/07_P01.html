@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잃어버린 목소리를 찾는 기쁨</title>
+<!-- 대본 v9 7장(4:15~6:00): P01 선생님(실명 없이). 단계: 0 누구인가 · 1 시편 재생판 · 2 시편 숫자 · 3 노래 재생판 · 4 노래 숫자 · 5 기쁨.
+     소리: audio/p01_psalm.m4a(26.8초, 1회→쉼→7회, 13.4초에서 나뉨) · audio/p01_song.m4a(27.0초, 13.1초에서 나뉨) · 크기 맞춤 없음.
+     12/3: 클리커만으로 진행 — 1단계에서 시편, 3단계에서 노래가 자동 재생(onStep), 뒤로 가면 멈춤. 재생 단추·키보드 P(시편)·S(노래)는 예비. 재생하는 쪽(1회/7회)이 밝아진다 -->
+<link rel="stylesheet" href="deck.css">
+<style>
+.slide{padding-bottom:6.6em}
+.body{display:grid;grid-template-columns:25em 1fr;gap:2em;margin-top:1.4em;flex:1;min-height:0}
+.who{padding:1.8em 1.7em;display:flex;flex-direction:column}
+.who svg{width:6.6em;height:6.6em;display:block}
+.st0{margin-top:.9em;font-size:.9em;font-weight:500;line-height:1.5;color:var(--ink);background:rgba(67,34,125,.07);border-radius:.8em;padding:.7em .9em}
+.st0 b{color:var(--plum)}.st0 .t{display:block;font-size:.85em;font-weight:700;color:var(--gold);letter-spacing:.06em;margin-bottom:.15em}
+.who .id{font-size:.95em;font-weight:700;color:var(--gold);letter-spacing:.08em;margin-top:1.1em}
+.who ul{list-style:none;padding:0;margin-top:.6em}
+.who li{font-size:1.18em;font-weight:500;line-height:1.45;padding:.55em 0;border-top:.08em solid rgba(67,34,125,.12)}
+.who li b{color:var(--plum)}
+.joy{margin-top:auto;font-size:1.02em;font-weight:500;line-height:1.5;color:var(--ink);background:rgba(168,146,90,.14);border-radius:.8em;padding:.8em 1em}
+.joy b{color:var(--plum)}
+.rows{display:grid;grid-template-rows:1fr 1fr;gap:1.4em;min-height:0}
+.pl{display:grid;grid-template-columns:1fr 20em;gap:1.4em;min-height:0}
+.pp{padding:1.1em 1.3em 1.2em;display:flex;flex-direction:column;min-height:0}
+.hd{display:flex;align-items:center;gap:.9em}
+.go{font-size:inherit;flex:none;width:2.6em;height:2.6em;border-radius:50%;border:0;background:var(--plum);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 .4em 1em rgba(67,34,125,.3)}
+.go svg{width:1.3em;height:1.3em;fill:#fff}
+.go .ps{display:none}.playing .go .pl1{display:none}.playing .go .ps{display:block}
+.hd b{font-size:1.4em;font-weight:700;color:var(--plum)}
+.hd small{display:block;font-size:.62em;font-weight:500;color:var(--mute);margin-top:.1em}
+.sp{position:relative;flex:1;min-height:0;margin-top:.8em;border-radius:.7em;overflow:hidden;background:#1b1426}
+.sp img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;clip-path:inset(0 calc(100% - var(--r,100%)) 0 0)}
+.sp .half{position:absolute;top:0;bottom:0;transition:background .4s}
+.sp .h1{left:0;width:var(--sp)}.sp .h2{left:var(--sp);right:0}
+.sp .lab{position:absolute;top:.5em;font-size:.82em;font-weight:700;color:#fff;background:rgba(27,20,38,.6);border-radius:99em;padding:.2em .8em;transition:background .4s,color .4s}
+.sp .h1 .lab{left:.6em}.sp .h2 .lab{left:.6em}
+.sp .head{position:absolute;top:0;bottom:0;width:.15em;background:#F3E3B6;left:var(--r,0%);opacity:0;box-shadow:0 0 .6em #F3E3B6}
+.playing .sp .head{opacity:1}
+.on1 .h2,.on2 .h1{background:rgba(27,20,38,.62)}
+.on1 .h1 .lab,.on2 .h2 .lab{background:#F3E3B6;color:var(--plum)}
+.cards{display:flex;flex-direction:column;gap:.7em;justify-content:center;min-height:0}
+.cd{padding:.8em 1.1em}
+.cd .k{font-size:.82em;font-weight:700;color:var(--gold);letter-spacing:.04em}
+.cd .v{font-size:1.85em;font-weight:700;color:var(--plum);letter-spacing:-.01em;line-height:1.15;margin-top:.1em;white-space:nowrap}
+.cd .v span{color:var(--mute);font-weight:500;font-size:.7em;margin:0 .15em}
+.cd .v.sm{font-size:1.5em}
+.one{font-size:.9em;font-weight:500;color:var(--ink);line-height:1.45;margin-top:.1em}
+</style>
+<link rel="stylesheet" href="bg.css">
+</head>
+<body>
+<section class="slide" aria-label="잃어버린 목소리를 찾는 기쁨">
+  <div class="kicker">잃어버린 목소리를 찾는 기쁨</div>
+  <h1>7주 동안, 같은 마이크 · 같은 조건으로 남긴 관찰 기록</h1>
+  <div class="body">
+    <div class="who glass">
+      <svg viewBox="0 0 90 90" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5BB0"/><stop offset="1" stop-color="#43227D"/></linearGradient></defs><circle cx="45" cy="45" r="45" fill="#E6DDF3"/><circle cx="45" cy="34" r="15" fill="url(#g)"/><path d="M14 82c3-17 15-27 31-27s28 10 31 27" fill="url(#g)"/></svg>
+      <div class="id">P01 선생님</div>
+      <ul>
+        <li><b>30대 중학교 교사</b></li>
+        <li><b>희귀질환</b>으로 성대 마비,<br>초등학생 때 <b>성대 절제 수술</b></li>
+        <li><b>20년 넘게</b> 음성 재활 없이 지냄</li>
+        <li>앱 데모 버전으로 <b>7주 훈련</b><br>같은 조건 관찰 기록</li>
+      </ul>
+      <p class="st0"><span class="t">더 어려운 출발점</span>첫날 맑기 <b>5.02</b> — 연구에서 쓰는 '목소리 장애' 참고 경계 <b>9.33</b>보다 한참 아래에서 시작했습니다.<br>이 세 조건에서 같은 장비로 7회를 남긴 공개 사례는 찾지 못했습니다.</p>
+      <p class="joy" data-b="5">가족들이 <b>"잡음이 줄었다"</b>고 했고, 지금은 동료 선생님께 <b>추천</b>까지 하십니다.</p>
+    </div>
+    <div class="rows">
+      <div class="pl" data-b="1">
+        <div class="pp glass" id="P" style="--sp:49.96%">
+          <div class="hd"><button class="go" aria-label="시편 듣기"><svg class="pl1" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><svg class="ps" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+            <div><b>책 읽는 목소리</b><small>시편 23편 4절 · 1회 → 쉼 → 7회 · 27초 · 크기 맞춤 없음</small></div></div>
+          <div class="sp"><img src="img/spec_psalm.jpg" alt="시편 낭독 1회와 7회 스펙트로그램"><div class="half h1"><span class="lab">1회 · 10월 12일</span></div><div class="half h2"><span class="lab">7회 · 12월 1일</span></div><i class="head"></i></div>
+          <audio src="audio/p01_psalm.m4a" preload="auto"></audio>
+        </div>
+        <div class="cards" data-b="2">
+          <div class="cd glass"><div class="k">맑기 (CPPS)</div><div class="v">5.02<span>→</span>6.15</div><div class="one">큰 변화는 1→2회 · 아직 참고 경계(9.33) 아래</div></div>
+          <div class="cd glass"><div class="k">같은 장비에서</div><div class="v">+9 dB<span></span></div><div class="one">더 맑게, 더 크게</div></div>
+        </div>
+      </div>
+      <div class="pl" data-b="3">
+        <div class="pp glass" id="S" style="--sp:48.61%">
+          <div class="hd"><button class="go" aria-label="노래 듣기"><svg class="pl1" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><svg class="ps" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+            <div><b>노래하는 목소리</b><small>'다행이다' 후렴 첫 소절 · 1회 → 쉼 → 7회 · 27초 · 크기 맞춤 없음</small></div></div>
+          <div class="sp"><img src="img/spec_song.jpg" alt="노래 1회와 7회 스펙트로그램"><div class="half h1"><span class="lab">1회</span></div><div class="half h2"><span class="lab">7회</span></div><i class="head"></i></div>
+          <audio src="audio/p01_song.m4a" preload="auto"></audio>
+        </div>
+        <div class="cards" data-b="4">
+          <div class="cd glass"><div class="k">높은 배음 (약 1.67kHz)</div><div class="v">+14 dB</div></div>
+          <div class="cd glass"><div class="k">전체 크기 · 목 안쪽 잡음 비율</div><div class="v sm">−7 dB<span>·</span>85%<span>→</span>48%</div><div class="one">덜 밀었는데 울림은 커졌습니다</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">한 사람의 관찰 기록 · 같은 녹음 장비 안의 비교 · 진단이나 치료 효과가 아닙니다<br>수치: P01 음향 사례 보고서 3.0(노래) · 시편 7회 3번 낭독은 같은 Praat 방법으로 재측정 · 7주 동안 레슨과 앱 데모 버전 훈련을 함께 함 · 참고 경계 9.33: Murton·Hillman·Mehta 2020(영어 문단 낭독 기준이라 참고로만) · 공개 사례 = 우리가 찾은 범위</div>
+  <div class="tvq"><span>Find Your True Voice<small>로그인 없이 1분 · touchingvoice.app</small></span><img src="qr.svg" alt="목소리 검사 QR"></div>
+</section>
+<script src="deck.js"></script>
+<script>
+(()=>{const still=new URLSearchParams(location.search).has("still");
+const P=[...document.querySelectorAll(".pp")];
+function paint(pp){const a=pp.querySelector("audio"),sp=parseFloat(pp.style.getPropertyValue("--sp"))/100,d=a.duration||1,f=a.currentTime/d;
+ const started=a.currentTime>0;pp.style.setProperty("--r",(started?f*100:100)+"%");
+ pp.classList.toggle("on1",!a.paused&&f<sp);pp.classList.toggle("on2",!a.paused&&f>=sp);pp.classList.toggle("playing",!a.paused)}
+function stopAll(x){P.forEach(pp=>{const a=pp.querySelector("audio");if(pp!==x&&!a.paused){a.pause()}})}
+P.forEach(pp=>{const a=pp.querySelector("audio");
+ pp.querySelector(".go").addEventListener("click",()=>{if(a.paused){stopAll(pp);if(a.ended)a.currentTime=0;a.play().catch(()=>{})}else a.pause()});
+ ["timeupdate","play","pause","ended","loadedmetadata"].forEach(ev=>a.addEventListener(ev,()=>paint(pp)));
+ a.addEventListener("ended",()=>{a.currentTime=0;pp.style.setProperty("--r","100%");paint(pp)});
+ let raf;a.addEventListener("play",function loop(){paint(pp);if(!a.paused)raf=requestAnimationFrame(loop)});
+ paint(pp)});
+/* 키보드: P = 시편, S = 노래 (발표.html 안에서는 발표.html이 같은 글자를 보내 준다) */
+function key(k){k=(k||"").toLowerCase();if(k==="p"||k==="1")P[0].querySelector(".go").click();else if(k==="s"||k==="2")P[1].querySelector(".go").click()}
+addEventListener("keydown",e=>{if(window.parent===window)key(e.code==="KeyP"?"p":e.code==="KeyS"?"s":e.key)});
+addEventListener("message",e=>{const m=e.data;if(m&&m.tv==="play")key(m.key)});
+/* 클리커만으로 진행(12/3 노아): 1단계(시편 카드)에 들어오면 시편, 3단계(노래 카드)에 들어오면 노래가 처음부터 자동 재생(앞 소리는 멈춤).
+   뒤로 가면 모든 소리를 멈춘다. ?still·?end로 열 때와 처음 그릴 때는 재생하지 않는다. P/S 키·▶ 단추는 예비 */
+function start(i){const pp=P[i],a=pp.querySelector("audio");stopAll(pp);a.currentTime=0;a.play().catch(()=>{})}
+let last=+document.body.dataset.step||0;
+window.onStep=s=>{if(still){last=s;return}
+ if(s<last)P.forEach(pp=>pp.querySelector("audio").pause());
+ else if(s>last){if(s>=1&&last<1&&s<3)start(0);if(s>=3&&last<3)start(1)}
+ last=s};
+})();
+</script>
+</body>
+</html>

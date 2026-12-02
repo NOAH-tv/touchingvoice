@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>터칭보이스 · 회사 정의</title>
+<!-- 대본 v9 1장(0:00~0:15): 회사 정의 → 바로 총장님 부르기. 화면 = 앱 첫 화면 크게 -->
+<link rel="stylesheet" href="deck.css">
+<style>
+.slide{display:grid;grid-template-columns:1fr 40em;gap:3em;padding:3.4em 4.4em 3em}
+.l{display:flex;flex-direction:column;justify-content:center;min-height:0}
+.logo{font-size:1.05em;letter-spacing:.16em;color:var(--gold);font-weight:700}
+.name{font-size:6.4em;font-weight:700;color:var(--plum);letter-spacing:-.03em;line-height:1.05;margin-top:.2em}
+.def{font-size:2.35em;font-weight:700;line-height:1.38;margin-top:.6em;letter-spacing:-.01em}
+.def em{font-style:normal;color:var(--plum);background:linear-gradient(transparent 62%,rgba(168,146,90,.28) 62%)}
+.fyv{margin-top:1.3em;font-size:2.1em;font-weight:700;color:var(--gold);letter-spacing:-.005em}
+.who{margin-top:2.2em;font-size:1.05em;color:var(--mute);font-weight:500}
+.who b{color:var(--ink);font-weight:700}
+.r{position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
+.r .phone{height:44em}
+.r .p1{transform:translateX(-7.5em) rotate(-4deg);z-index:1}
+.r .p2{position:absolute;transform:translateX(8.5em) translateY(1.6em) rotate(3deg);height:40em;z-index:2}
+.tag{position:absolute;z-index:3;font-size:.95em;font-weight:700;color:var(--plum);background:rgba(255,255,255,.8);border-radius:99em;padding:.4em 1em;box-shadow:0 .4em 1.2em rgba(67,34,125,.15)}
+.t1{left:1.5em;top:2.4em}.t2{right:.2em;top:4.2em}
+</style>
+<link rel="stylesheet" href="bg.css">
+</head>
+<body>
+<section class="slide" aria-label="터칭보이스 회사 정의">
+  <div class="l">
+    <div class="logo">TOUCHING VOICE · 어!벤처스 2026</div>
+    <div class="name">터칭보이스</div>
+    <p class="def">목소리의 모든 가능성을 열어 주는<br><em>목소리 관리 서비스</em></p>
+    <div class="fyv">Find Your True Voice</div>
+    <p class="who"><b>대표 천우경</b> · 보컬 디렉터 · K-POP Producer</p>
+  </div>
+  <div class="r">
+    <div class="phone p1" data-b="1"><div class="scr"><img src="img/demo/vt_landing.jpg" alt="목소리 검사 첫 화면"></div></div>
+    <div class="phone p2" data-b="2"><div class="scr"><img src="img/demo/m_home.jpg" alt="앱 오늘 화면 · 오늘의 미션"></div></div>
+    <span class="tag t1" data-b="1">① 문장 한 줄로 검사</span>
+    <span class="tag t2" data-b="2">② 매일 관리하는 앱</span>
+  </div>
+  <div class="tvq"><span>지금 검사해 보기<small>로그인 없이 1분 · touchingvoice.app</small></span><img src="qr.svg" alt="목소리 검사 QR"></div>
+</section>
+<script src="deck.js"></script>
+</body>
+</html>

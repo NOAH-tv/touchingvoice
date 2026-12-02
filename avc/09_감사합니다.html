@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>감사합니다</title>
+<!-- 12/3 노아: 질문 장(Q_질문) 대신 마무리. 발표 전체 요약 + 터칭보이스 한 줄.
+     단계: 0 제목 · 1 다섯 줄 요약 · 2 감사합니다 띠(Find Your True Voice · QR) -->
+<link rel="stylesheet" href="deck.css">
+<style>
+.lead{margin-top:.35em}
+.sum{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2em;margin:1.8em 0 1.8em;flex:1;min-height:0}
+.c{padding:1.6em 1.5em;display:flex;flex-direction:column;justify-content:center}
+.c .n{font-size:1em;font-weight:700;color:var(--gold);letter-spacing:.1em}
+.c b{display:block;font-size:1.75em;font-weight:700;color:var(--plum);line-height:1.3;margin-top:.45em}
+.c p{font-size:1.15em;font-weight:500;line-height:1.55;margin-top:.8em;color:var(--ink)}
+.c p em{white-space:nowrap;font-style:normal;color:var(--plum);font-weight:700}
+.thx{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2.4em;padding:1.5em 2.2em;border-radius:1.4em;
+  background:linear-gradient(120deg,#43227D 0%,#5B3A96 60%,#7A5BB0 100%);color:#fff;box-shadow:0 1em 2.6em rgba(43,22,80,.28)}
+.thx .ty{font-size:4.4em;font-weight:700;letter-spacing:-.02em;line-height:1}
+.thx .fy b{display:block;font-size:2em;font-weight:700;color:#E3CF98;letter-spacing:-.01em}
+.thx .fy span{display:block;font-size:1.08em;font-weight:500;color:#E6DDF3;margin-top:.35em;line-height:1.5}
+.thx .q{display:flex;align-items:center;gap:1em}
+.thx .q img{width:7.4em;height:7.4em;background:#fff;border-radius:.9em;padding:.45em;display:block}
+.thx .q small{font-size:.92em;font-weight:500;color:#E6DDF3;line-height:1.55;text-align:right}
+.thx .q small b{display:block;font-size:1.15em;color:#fff}
+</style>
+<link rel="stylesheet" href="bg.css">
+</head>
+<body>
+<section class="slide" aria-label="감사합니다">
+  <div class="kicker">마무리 · 터칭보이스 한눈에</div>
+  <h1>터칭보이스는 목소리의 모든 가능성을 열어 드립니다</h1>
+  <p class="lead">문장 한 줄 검사에서 시작해 <b>매일 관리로 이어지는 목소리 관리 서비스</b></p>
+
+  <div class="sum" data-b="1">
+    <div class="c glass"><div class="n">01 · 무엇을</div><b>문장 한 줄 검사<br>→ 매일 3분 앱</b><p>숨은 가능성을 보고,<br><em>매일 조금씩 열어 갑니다</em></p></div>
+    <div class="c glass"><div class="n">02 · 왜</div><b>신뢰는 목소리<br>한 마디가 바꿉니다</b><p>미팅 · 계약 · 면접 · 소개팅,<br><em>삶과 일의 능률</em>이 달라집니다</p></div>
+    <div class="c glass"><div class="n">03 · 누구에게</div><b>하루 종일<br>말하는 사람</b><p>한국 <em>573만 명</em><br>세계 교사·상담원만 <em>1억 900만 명</em></p></div>
+    <div class="c glass"><div class="n">04 · 어떻게</div><b>무료로 시작<br>→ 월 9,900원</b><p>심화 분석 · 훈련 트랙 · 프롬프터<br>→ <em>교육 · 코칭 · 음성 서비스</em></p></div>
+    <div class="c glass"><div class="n">05 · 기록</div><b>P01 선생님<br>7주 관찰</b><p>맑기 <em>5.02 → 6.15</em><br>노래 높은 배음 <em>+14 dB</em></p></div>
+  </div>
+
+  <div class="thx" data-b="2">
+    <div class="ty">감사합니다</div>
+    <div class="fy"><b>Find Your True Voice</b><span>매일 아침 얼굴을 가꾸고 관리하는 것처럼,<br>인격의 창인 목소리를 관리합니다</span></div>
+    <div class="q"><small><b>터칭보이스 · 대표 천우경</b>로그인 없이 1분 목소리 검사<br>touchingvoice.app</small><img src="qr.svg" alt="목소리 검사 QR"></div>
+  </div>
+</section>
+<script src="deck.js"></script>
+</body>
+</html>

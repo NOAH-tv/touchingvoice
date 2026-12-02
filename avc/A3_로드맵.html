@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로드맵</title>
+<!-- 부록 A3-2(12/3 노아): 3개월·6개월·1년·3년·5년 로드맵 + 단계마다 '이 숫자가 나오면 다음 단계로' 관문.
+     관문 앞 셋 = 11/28 성장 플랜(7일 재방문 25% · 결제율 3% · 유료 100명), 뒤 = A3-1(미국 VC 5년 가정)의 개수. 전부 목표·가정. 단계: 0 제목 · 1~5 한 칸씩 -->
+<link rel="stylesheet" href="deck.css">
+<style>
+.road{display:grid;grid-template-columns:repeat(5,1fr);gap:1em;margin:auto 0;position:relative}
+.road::before{content:"";position:absolute;left:1em;right:1em;top:2.05em;height:.25em;border-radius:1em;background:linear-gradient(90deg,var(--plum),var(--plum2) 55%,var(--gold))}
+.s{display:flex;flex-direction:column;min-height:0}
+.s .dot{width:1.3em;height:1.3em;border-radius:50%;background:#fff;border:.32em solid var(--plum);margin:1.5em 0 0 1em;position:relative;z-index:1}
+.s:nth-child(3) .dot{border-color:var(--plum2)}.s:nth-child(4) .dot,.s:nth-child(5) .dot{border-color:var(--gold)}
+.card{margin-top:1em;padding:1.3em 1.3em;display:flex;flex-direction:column;flex:1;min-height:21em}
+.card .w{font-size:.9em;font-weight:700;color:var(--gold);letter-spacing:.06em}
+.card .w em{font-style:normal;color:var(--mute);font-weight:500;margin-left:.3em}
+.card h2{font-size:1.7em;font-weight:700;color:var(--plum);margin-top:.2em;line-height:1.25}
+.card ul{list-style:none;padding:0;margin-top:.7em;display:flex;flex-direction:column;gap:.4em}
+.card li{font-size:1.15em;font-weight:500;line-height:1.4;padding-left:.9em;position:relative}
+.card li::before{content:"";position:absolute;left:0;top:.55em;width:.38em;height:.38em;border-radius:50%;background:var(--plum2)}
+.card .rev{margin-top:.8em;font-size:1.35em;font-weight:700;color:var(--plum)}
+.gate{margin-top:auto;border-radius:.7em;padding:.75em .9em;background:rgba(168,146,90,.16);font-size:1.08em;font-weight:500;line-height:1.4}
+.gate b{display:block;font-size:.82em;color:#7a6534;letter-spacing:.04em;margin-bottom:.1em}
+.gate.end{background:var(--plum);color:#fff}.gate.end b{color:#E9D9A6}
+</style>
+<link rel="stylesheet" href="bg.css">
+</head>
+<body>
+<section class="slide" aria-label="부록: 로드맵">
+  <div class="kicker">부록 · 로드맵 (가정)</div>
+  <h1>숫자가 나오면, 다음 단계로 갑니다</h1>
+
+  <div class="road">
+    <div class="s" data-b="1"><div class="dot"></div><div class="card glass">
+      <div class="w">3개월<em>2027.3</em></div><h2>현장에서 써 보게</h2>
+      <ul><li>12월 세미나 7곳 · 학교 · 센터에서 QR 검사 → 앱 체험</li><li>개인정보 처리방침 · 결제 준비</li></ul>
+      <div class="gate"><b>다음 단계로</b>7일 안에 다시 쓰는 사람 25%</div></div></div>
+    <div class="s" data-b="2"><div class="dot"></div><div class="card glass">
+      <div class="w">6개월<em>2027.6</em></div><h2>돈을 내게</h2>
+      <ul><li>월 9,900원 구독 시작 · 현장 결제 먼저</li><li>지도사 · 트레이너용 코치 좌석</li></ul>
+      <div class="gate"><b>다음 단계로</b>결제율 3% · 유료 100명</div></div></div>
+    <div class="s" data-b="3"><div class="dot"></div><div class="card glass">
+      <div class="w">1년<em>2027.12</em></div><h2>한국에서 증명</h2>
+      <ul><li>코치 150명 · 기관 5곳</li><li>앱 유료 1,000명 · 측정·코칭 2,000회</li></ul>
+      <div class="rev">약 9.4억 원</div>
+      <div class="gate"><b>해외로 가는 관문</b>2년 차 유료 1만 명 · 코치 600명</div></div></div>
+    <div class="s" data-b="4"><div class="dot"></div><div class="card glass">
+      <div class="w">3년<em>2029</em></div><h2>해외 진입</h2>
+      <ul><li>영어판(이미 라이브)으로 미국 한인 · 필리핀 등</li><li>기관 60곳 · 앱 유료 5만 명</li></ul>
+      <div class="rev">약 203억 원</div>
+      <div class="gate"><b>세계로 가는 관문</b>앱 유료 5만 명 · 기관 60곳</div></div></div>
+    <div class="s" data-b="5"><div class="dot"></div><div class="card glass">
+      <div class="w">5년<em>2031</em></div><h2>세계 음성 시장</h2>
+      <ul><li>앱 유료 30만 명 · 코치 1만 명 · 기관 300곳</li><li>동의받은 숫자 데이터 라이선스</li></ul>
+      <div class="rev">약 1,306억 원</div>
+      <div class="gate end"><b>목표</b>목소리 관리의 세계 공통 기준</div></div></div>
+  </div>
+
+  <div class="foot">전부 목표·가정 · 1달러=1,400원 · 지난 매출 아님 · 3개월·6개월 관문 = 터칭보이스 성장 플랜(2026.11.28) · 1년 이후 개수·매출 = 미국 VC 검토용 덱(2026.11)의 5년 가정(부록 3-1)</div>
+  <div class="tvq"><span>Find Your True Voice<small>로그인 없이 1분 · touchingvoice.app</small></span><img src="qr.svg" alt="목소리 검사 QR"></div>
+</section>
+<script src="deck.js"></script>
+</body>
+</html>

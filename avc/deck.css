@@ -1,0 +1,27 @@
+/* 12/3 새 장표(01·03·04·05·07·08·Q) 공통 — 기존 02·06·A1·A2와 같은 틀. 1em = 장표 너비의 1/100. bg.css를 이 파일 뒤에 읽는다 */
+@font-face{font-family:Paperlogy;src:url(font/Paperlogy-4Regular.ttf);font-weight:400}
+@font-face{font-family:Paperlogy;src:url(font/Paperlogy-5Medium.ttf);font-weight:500}
+@font-face{font-family:Paperlogy;src:url(font/Paperlogy-7Bold.ttf);font-weight:700}
+:root{--plum:#43227D;--plum2:#7A5BB0;--cream:#F5EEE0;--gold:#A8925A;--gold2:#CDB98A;--ink:#2a1f3a;--mute:#7d7190}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#1b1426}
+body{display:grid;place-items:center;word-break:keep-all;font-family:Paperlogy,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.slide{width:min(100vw,177.78vh);aspect-ratio:16/9;font-size:calc(min(100vw,177.78vh)/100);background:var(--cream);color:var(--ink);
+  padding:2.9em 3.6em 2.6em;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.kicker{font-size:1em;letter-spacing:.12em;color:var(--gold);font-weight:500}
+h1{font-size:2.6em;font-weight:700;color:var(--plum);margin-top:.25em;letter-spacing:-.015em;line-height:1.22}
+.lead{font-size:1.3em;font-weight:500;margin-top:.5em;line-height:1.5}
+.lead b{color:var(--plum)}
+.glass{background:rgba(255,255,255,.56);-webkit-backdrop-filter:blur(1.4em) saturate(160%);backdrop-filter:blur(1.4em) saturate(160%);border:.1em solid rgba(255,255,255,.85);border-radius:1.2em;box-shadow:inset 0 .06em 0 rgba(255,255,255,.95),0 .6em 1.8em rgba(67,34,125,.10)}
+.foot{position:absolute;left:3.6em;right:16em;bottom:.85em;font-size:.68em;color:var(--mute);line-height:1.45}
+/* 오른쪽 아래: QR + 띠 (대본 v9: 모든 화면) */
+.tvq{position:absolute;right:1.6em;bottom:1.1em;display:flex;align-items:center;gap:.7em;background:rgba(255,255,255,.62);border:.1em solid rgba(255,255,255,.9);border-radius:99em;padding:.35em .45em .35em 1.1em;box-shadow:0 .4em 1.2em rgba(67,34,125,.12)}
+.tvq span{font-size:.92em;font-weight:700;color:var(--plum);letter-spacing:.01em;white-space:nowrap}
+.tvq span small{display:block;font-size:.66em;font-weight:500;color:var(--mute);letter-spacing:0}
+.tvq img{width:4.2em;height:4.2em;background:#fff;border-radius:.7em;padding:.3em;display:block}
+/* 한 단계씩 나타나기(data-b) */
+[data-b]{transition:opacity .6s ease,transform .6s ease}
+[data-b]:not(.in){opacity:0;transform:translateY(.6em);pointer-events:none}
+.phone{aspect-ratio:406/860;border-radius:3.2em;padding:.75em;background:#140b26;box-shadow:0 2.4em 4.4em rgba(43,22,80,.38),inset 0 0 0 .14em rgba(255,255,255,.12);position:relative;flex:none}
+.phone .scr{position:absolute;inset:.75em;border-radius:2.5em;overflow:hidden;background:#F5EEE0}
+.phone .scr img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}

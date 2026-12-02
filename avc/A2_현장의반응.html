@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 현장의 반응</title>
+<style>
+@font-face{font-family:Paperlogy;src:url(font/Paperlogy-4Regular.ttf);font-weight:400}
+@font-face{font-family:Paperlogy;src:url(font/Paperlogy-5Medium.ttf);font-weight:500}
+@font-face{font-family:Paperlogy;src:url(font/Paperlogy-7Bold.ttf);font-weight:700}
+:root{--plum:#43227D;--plum2:#7A5BB0;--cream:#F5EEE0;--gold:#A8925A;--gold2:#CDB98A;--ink:#2a1f3a;--mute:#8a7f95;--paper:#FBF7EF;--line:#e6dcc8}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#1b1426}
+body{display:grid;place-items:center;font-family:Paperlogy,"Apple SD Gothic Neo",sans-serif}
+/* 16:9 장표 · 1em = 장표 너비의 1/100 */
+.slide{width:min(100vw,177.78vh);aspect-ratio:16/9;font-size:calc(min(100vw,177.78vh)/100);background:var(--cream);color:var(--ink);
+  padding:2.9em 3.6em 2.6em;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.kicker{font-size:1em;letter-spacing:.12em;color:var(--gold);font-weight:500}
+h1{font-size:2.6em;font-weight:700;color:var(--plum);margin-top:.25em;letter-spacing:-.015em}
+.lead{font-size:1.25em;font-weight:500;color:var(--ink);margin-top:.45em}
+.lead b{color:var(--plum)}
+
+.body{display:grid;grid-template-columns:1.62fr 1fr;gap:2.2em;margin-top:1.4em;flex:1;min-height:0}
+
+/* 사진: 한 장씩 통째로(자르지 않음) 바뀌는 슬라이드 — 빈 곳은 같은 사진을 흐리게 깔아 채움 */
+.ph{display:flex;flex-direction:column;gap:.7em;min-height:0}
+.stage{position:relative;flex:1;min-height:0;border-radius:1.1em;overflow:hidden;background:#1b1426;box-shadow:0 1em 2.6em rgba(43,22,80,.22)}
+.stage .f{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
+.stage .f.on{opacity:1}
+.stage .bg{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:blur(2.2em) brightness(.55) saturate(1.2)}
+.stage .f img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cap2{position:absolute;left:0;right:0;bottom:0;padding:3em 1.4em 1.1em;color:#fff;background:linear-gradient(transparent,rgba(27,20,38,.78));pointer-events:none}
+.cap2 b{display:block;font-size:1.5em;font-weight:700;letter-spacing:-.01em}
+.cap2 span{display:block;font-size:1em;font-weight:500;opacity:.92;margin-top:.15em}
+.cnt{position:absolute;top:.9em;right:1em;font-size:.85em;font-weight:700;color:#fff;background:rgba(27,20,38,.45);border-radius:99em;padding:.25em .8em}
+.months{display:flex;gap:.35em;align-items:center;flex-wrap:nowrap}
+.months button{font:inherit;font-size:.82em;font-weight:700;color:var(--plum);background:rgba(255,255,255,.55);border:.1em solid rgba(67,34,125,.16);border-radius:99em;padding:.3em .85em;cursor:pointer;transition:background .3s,color .3s}
+.months button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.months small{margin-left:auto;font-size:.72em;color:var(--mute)}
+
+/* 반응 숫자 */
+.rx{display:flex;flex-direction:column;gap:.7em;min-height:0}
+.grp{flex:1;background:var(--paper);border:.1em solid var(--line);border-radius:.9em;padding:.8em 1.2em;display:flex;flex-direction:column;justify-content:center}
+.grp h3{font-size:1.2em;font-weight:700;color:var(--gold);display:flex;align-items:center;gap:.55em;letter-spacing:.02em}
+.grp h3::after{content:"";flex:1;height:.1em;background:var(--line)}
+.m{display:grid;grid-template-columns:8em 1fr;gap:1em;align-items:center;margin-top:.7em}
+.m .n{font-size:2.3em;font-weight:700;color:var(--plum);letter-spacing:-.02em;text-align:right;white-space:nowrap;line-height:1}
+.m .n small{font-size:.5em;font-weight:500;margin-left:.1em}
+.m .t b{display:block;font-size:1.08em;font-weight:700;line-height:1.25}
+.m .t span{display:block;font-size:.84em;color:var(--mute);font-weight:500;line-height:1.35;margin-top:.1em}
+
+.foot{position:absolute;left:3.6em;right:3.6em;bottom:.85em;font-size:.68em;color:var(--mute);display:flex;justify-content:space-between}
+[data-b]{transition:opacity .6s ease,transform .6s ease}[data-b]:not(.in){opacity:0;transform:translateY(.6em);pointer-events:none}
+</style>
+<link rel="stylesheet" href="bg.css">
+</head>
+<body>
+<section class="slide" aria-label="부록: 2026년 현장의 반응">
+  <div class="kicker">부록 · 2026년 현장의 반응</div>
+  <h1>목소리 관리, 사람들은 정말 궁금해합니다</h1>
+  <p class="lead">듣고 끝나지 않습니다. <b>그 자리에서 검사하고, 녹음하고, 더 배우겠다고 합니다.</b></p>
+
+  <div class="body">
+    <div class="ph">
+      <div class="stage" id="stage" data-click><div class="cap2" id="cap2"><b></b><span></span></div><div class="cnt" id="cnt"></div></div>
+      <div class="months" id="months"><small>사진을 누르면 멈춤</small></div>
+    </div>
+
+    <div class="rx">
+      <div class="grp" data-b="1">
+        <h3>그 자리에서 직접 해 봅니다</h3>
+        <div class="m"><div class="n">66<small>%</small></div><div class="t"><b>강당 약 700명 중 464명이 바로 검사</b><span>정신여중 진로콘서트 · 5.14 · 성격검사</span></div></div>
+        <div class="m"><div class="n">261<small>명</small></div><div class="t"><b>이틀 동안 부스에서 직접 노래 녹음</b><span>서리풀뮤직페스티벌 · 9/19 116명 → 9/20 145명 · 녹음 289건</span></div></div>
+      </div>
+      <div class="grp" data-b="2">
+        <h3>더 배우고, 더 원합니다</h3>
+        <div class="m"><div class="n">2<small>분</small> 9<small>명</small></div><div class="t"><b>강의 끝 QR 안내 2분 안에 2급 과정 예약</b><span>기독교사대회 · 검사한 교사 26명 중 · 결제 전</span></div></div>
+        <div class="m"><div class="n">37<small>건</small></div><div class="t"><b>"이런 앱이 있으면" 아이디어를 직접 적어 줌</b><span>레슨 고객 설문 93명 · 자유 서술 53건 중<br>'컨디션 체크·목소리 주치의'가 가장 많음</span></div></div>
+      </div>
+      <div class="grp" data-b="3">
+        <h3>추천하고, 다시 부릅니다</h3>
+        <div class="m"><div class="n">4.7<small>/5</small></div><div class="t"><b>추천 의향 · 8명이 1:1 코칭 희망</b><span>목회자 보컬세미나 · 응답 10명</span></div></div>
+        <div class="m"><div class="n">7<small>곳</small></div><div class="t"><b>12월 발성세미나</b><span>보령(12/1) · 천안 · 세종 · 파주 · 서산 · 광명 · 인천</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>2026년 기록만 · 예약 신청은 결제 전 숫자 · 만족도는 응답자 기준 · 사진: 터칭보이스 현장 기록(촬영일 확인) · 내부 발표용</span><span>성격검사 시트 실측 · 축제·세미나는 2026.8~10 집계</span></div>
+</section>
+<script>
+/* [파일, 행사, 설명, 월] — img/a2s/ · 촬영일(EXIF) 순 */
+const PH=[
+ ["acad_05","좋은교사 아카데미","2026.1 · 교사들과 발성 강의",1],
+ ["jamsil_05","정신여중 진로콘서트","2026.5 · 강당 약 700명",5],
+ ["jamsil_08","정신여중 진로콘서트","2026.5 · 강연이 끝나고",5],
+ ["sindo_03","신도중 직업체험","2026.5 · 체육관 가득 학생들",5],
+ ["yongsan_00","용산 직업박람회","2026.5 · 부스 체험",5],
+ ["yongsan_02","용산 직업박람회","2026.5 · 체험 뒤 한 컷",5],
+ ["pastor_01","목회자 보컬세미나","2026.7 · 강의",7],
+ ["pastor_05","목회자 보컬세미나","2026.7 · 짝 실습",7],
+ ["pastor_12","목회자 보컬세미나","2026.7 · 귀 기울이는 참가자",7],
+ ["goodt_04","기독교사대회","2026.8 · 교사 30명",8],
+ ["goodt_06","기독교사대회","2026.8 · 따라 하며 배우는 교사들",8],
+ ["seocho_03","서초스마트유스센터","2026.8 · 청소년 프로그램",8],
+ ["srp_02","서리풀뮤직페스티벌 부스","2026.9 · 헤드폰 쓰고 직접 녹음",9],
+ ["srp_07","서리풀뮤직페스티벌 부스","2026.9 · AI 목소리 부스",9],
+ ["srp_06","서리풀뮤직페스티벌 부스","2026.9 · 이틀 261명",9],
+ ["hoseo_10","서울호서실용전문학교","2026.11 · 강의 뒤 단체 사진",11]
+];
+const st=document.getElementById("stage"),cap=document.getElementById("cap2"),cnt=document.getElementById("cnt"),mo=document.getElementById("months");
+const F=PH.map(([k,t,d])=>{const f=document.createElement("div");f.className="f";f.innerHTML=`<div class="bg" style="background-image:url(img/a2s/${k}.jpg)"></div><img src="img/a2s/${k}.jpg" alt="${t} ${d}">`;st.insertBefore(f,cap);return f});
+const MS=[...new Set(PH.map(p=>p[3]))],MB=MS.map(m=>{const b=document.createElement("button");b.type="button";b.textContent=m+"월";b.onclick=()=>show(PH.findIndex(p=>p[3]===m));mo.insertBefore(b,mo.lastElementChild);return b});
+const Q=new URLSearchParams(location.search);let i=Math.min(+Q.get("p")||0,PH.length-1),run=!Q.has("still"),tm=null;
+function show(n){i=(n+PH.length)%PH.length;F.forEach((f,j)=>f.classList.toggle("on",j===i));const [,t,d,m]=PH[i];
+ cap.firstChild.textContent=t;cap.lastChild.textContent=d;cnt.textContent=`${i+1} / ${PH.length}`;MB.forEach((b,j)=>b.classList.toggle("on",MS[j]===m));
+ clearTimeout(tm);if(run)tm=setTimeout(()=>show(i+1),3800)}
+st.onclick=()=>{run=!run;show(i)};
+/* 12/3: ←/→는 발표 단계 넘기기로 씀(사진은 저절로 넘어가고, 사진을 누르면 멈춤) */
+show(i);
+</script>
+<script src="deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5년 매출 목표</title>
+<!-- 부록 A3-1(12/3 노아: "한국에서 시작해서 글로벌 음성시장으로 진출한다고 시나리오를 짜고 미국 VC 숫자를 가져와줘").
+     숫자 = 02_IR Deck·투자/TV IR DECK(작업폴더)/_목소리인바디덱_생성기/us_market.py (COACH·INSTN·APPU·MEAS·DATA, REV_T 0.67/3.47/14.51/41.7/93.3 $M) 그대로, 1달러=1,400원.
+     줄 이름만 이번 이야기로 바꿈. 전부 목표·가정 · 지난 매출 아님. 단계: 0 제목 · 1 그래프 · 2 실행 전략 · 3 개수 표 -->
+<link rel="stylesheet" href="deck.css">
+<style>
+.top{display:grid;grid-template-columns:1.25fr 1fr;gap:1.6em;margin-top:1.3em}
+.chart{padding:1.3em 1.6em 1em;display:flex;flex-direction:column}
+.bars{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4em;align-items:end;height:17em;border-bottom:.12em solid rgba(67,34,125,.25)}
+.bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar .v{font-size:1.25em;font-weight:700;color:var(--plum);white-space:nowrap;margin-bottom:.25em}
+.bar .v small{display:block;font-size:.62em;font-weight:500;color:var(--mute);text-align:center}
+.bar .stk{width:100%;display:flex;flex-direction:column-reverse;border-radius:.35em .35em 0 0;overflow:hidden;min-height:.2em}
+.bar .stk i{display:block}
+.yrs{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4em;margin-top:.45em;text-align:center}
+.yrs b{display:block;font-size:1em;font-weight:700}
+.yrs span{display:inline-block;font-size:.82em;font-weight:700;border-radius:99em;padding:.12em .7em;margin-top:.25em;color:#fff;background:var(--plum)}
+.yrs span.o{background:var(--plum2)}.yrs span.g{background:var(--gold)}
+.lg{display:flex;flex-wrap:wrap;gap:.3em 1.1em;margin-top:.8em;font-size:.86em;font-weight:500}
+.lg i{display:inline-block;width:.8em;height:.8em;border-radius:.2em;margin-right:.35em;vertical-align:-.05em}
+.plan{display:flex;flex-direction:column;gap:.7em}
+.ph{padding:.95em 1.2em}
+.ph .t{font-size:.88em;font-weight:700;color:var(--gold);letter-spacing:.06em}
+.ph b{display:block;font-size:1.35em;font-weight:700;color:var(--plum);margin-top:.1em}
+.ph p{font-size:.98em;font-weight:500;line-height:1.45;margin-top:.25em}
+table{width:100%;border-collapse:collapse;margin-top:1.2em;font-size:.98em}
+th,td{padding:.32em .6em;text-align:right;white-space:nowrap;border-bottom:.08em solid rgba(67,34,125,.12)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.88em;color:var(--mute);font-weight:700}
+td:first-child{font-weight:700;color:var(--ink)}
+td:first-child small{font-weight:500;color:var(--mute);margin-left:.4em;font-size:.86em}
+tr.sum td{color:var(--plum);font-weight:700;background:rgba(67,34,125,.07);border-bottom:0}
+</style>
+<link rel="stylesheet" href="bg.css">
+</head>
+<body>
+<section class="slide" aria-label="부록: 5년 매출 목표">
+  <div class="kicker">부록 · 5년 매출 목표 (가정)</div>
+  <h1>한국에서 시작해, 세계 음성 시장으로</h1>
+
+  <div class="top">
+    <div class="chart glass" data-b="1">
+      <div class="bars" id="bars"></div>
+      <div class="yrs" id="yrs"></div>
+      <div class="lg" id="lg"></div>
+    </div>
+    <div class="plan" data-b="2">
+      <div class="ph glass"><div class="t">1~2년 차 · 한국</div><b>현장에서 만나 앱으로</b><p>세미나·학교·센터에서 QR 검사 → 앱 구독(월 9,900원)<br>발성심리지도사·트레이너가 쓰는 코치 좌석</p></div>
+      <div class="ph glass"><div class="t">3년 차 · 해외 진입</div><b>영어판으로 첫 해외 고객</b><p>영어판 앱은 이미 라이브 → 미국 한인·필리핀 등 영어권<br>학교·센터·기획사 기관 계약 60곳</p></div>
+      <div class="ph glass"><div class="t">4~5년 차 · 세계</div><b>세계 음성 시장</b><p>앱 유료 30만 명 · 코치 1만 명 · 기관 300곳<br>동의받은 숫자 데이터 라이선스(5년 차부터)</p></div>
+    </div>
+  </div>
+
+  <table data-b="3">
+    <tr><th>연차별로 무엇을 몇 개</th><th>1년 차 2027</th><th>2년 차</th><th>3년 차</th><th>4년 차</th><th>5년 차 2031</th></tr>
+    <tr><td>코치·강사 좌석<small>연 $1,680 · 약 235만 원</small></td><td>150명</td><td>600명</td><td>2,000명</td><td>5,000명</td><td>1만 명</td></tr>
+    <tr><td>기관 계약<small>학교·센터·기업·기획사</small></td><td>5곳</td><td>20곳</td><td>60곳</td><td>150곳</td><td>300곳</td></tr>
+    <tr><td>앱 유료 구독<small>1명당 연 $100 → $150</small></td><td>1,000명</td><td>1만 명</td><td>5만 명</td><td>15만 명</td><td>30만 명</td></tr>
+    <tr><td>정밀 측정·코칭<small>회당 $110 · 약 15만 원</small></td><td>2,000회</td><td>6,000회</td><td>1.5만 회</td><td>3만 회</td><td>5만 회</td></tr>
+    <tr><td>데이터 라이선스<small>동의받은 숫자 데이터</small></td><td>-</td><td>-</td><td>-</td><td>-</td><td>약 70억 원</td></tr>
+    <tr class="sum"><td>합계 (목표)</td><td>약 9.4억 원</td><td>약 48.6억 원</td><td>약 203억 원</td><td>약 584억 원</td><td>약 1,306억 원</td></tr>
+  </table>
+
+  <div class="foot">전부 목표·가정 · 1달러=1,400원 · 지난 매출 아님 · 숫자는 미국 VC 검토용 덱(2026.11)의 5년 가정 그대로($0.67M → $3.47M → $14.51M → $41.7M → $93.3M), 줄 이름만 이번 이야기로 · 기관 평균 연 $2만 → $7만</div>
+  <div class="tvq"><span>Find Your True Voice<small>로그인 없이 1분 · touchingvoice.app</small></span><img src="qr.svg" alt="목소리 검사 QR"></div>
+</section>
+<script>
+/* 억 원 · 1달러=1,400원 · us_market.py 줄별 값(반올림 전)에서 계산 */
+const CAT=[["코치·강사 좌석","#43227D"],["기관","#7F68B5"],["앱 구독","#B9A5E0"],["정밀 측정·코칭","#D9CBEA"],["데이터 라이선스","#A8925A"]];
+const Y=[
+ ["1년 차","2027","한국","",[3.528,1.4,1.4,3.08,0],"9.4억","$0.67M"],
+ ["2년 차","2028","한국","",[14.112,8.4,16.8,9.24,0],"48.6억","$3.47M"],
+ ["3년 차","2029","해외 진입","o",[47.04,42,91,23.1,0],"203억","$14.51M"],
+ ["4년 차","2030","세계","g",[117.6,126,294,46.2,0],"584억","$41.7M"],
+ ["5년 차","2031","세계","g",[235.2,294,630,77,70],"1,306억","$93.3M"]];
+const MAX=1306.2;
+document.getElementById("bars").innerHTML=Y.map(y=>{const t=y[4].reduce((a,b)=>a+b,0);
+ return `<div class="bar"><div class="v">${y[5]}<small>${y[6]}</small></div><div class="stk" style="height:${Math.max(t/MAX*82,.6)}%">${y[4].map((v,j)=>v?`<i style="flex:${v};background:${CAT[j][1]}"></i>`:"").join("")}</div></div>`}).join("");
+document.getElementById("yrs").innerHTML=Y.map(y=>`<div><b>${y[0]} · ${y[1]}</b><span class="${y[3]}">${y[2]}</span></div>`).join("");
+document.getElementById("lg").innerHTML=CAT.map(c=>`<span><i style="background:${c[1]}"></i>${c[0]}</span>`).join("");
+</script>
+<script src="deck.js"></script>
+</body>
+</html>

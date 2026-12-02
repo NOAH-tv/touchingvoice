@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시장 규모</title>
+<!-- 12/3 노아 요청: 앱 중심 덱(11/19, build_avc_app.py 14번 장)을 부록으로. 단계: 0 제목 · 1 넓은 공감 · 2 첫 고객 · 3 다음 시장.
+     계산: 사람 수 × 11만 8,800원(월 9,900원 × 12). 573만 × = 6,807억 / KOSIS 원값(약 572.6만) × = 6,803억 → 둘 다 '약 6,800억'으로 표기.
+     204만 × = 2,424억 · 1,790만 × = 2조 1,265억. 573만은 05장과 같은 출처(KOSIS 2025 하반기, 취업자의 19.7%) -->
+<link rel="stylesheet" href="deck.css">
+<style>
+.rows{display:flex;flex-direction:column;gap:1.1em;margin-top:1.8em;margin-bottom:5.6em;flex:1;justify-content:center}
+.r,.hd{display:grid;grid-template-columns:8.6em 1fr 11em 19em;align-items:center;gap:1.6em;padding:1.9em 2.2em}
+.hd{padding:0 2.2em;font-size:.95em;font-weight:700;color:var(--gold);letter-spacing:.06em}
+.hd span{text-align:right}
+.r .t{justify-self:start;font-size:1.05em;font-weight:700;color:#fff;background:var(--plum2);border-radius:99em;padding:.35em 1em;white-space:nowrap}
+.r.first .t{background:var(--plum)}.r.next .t{background:var(--gold)}
+.r .w b{display:block;font-size:1.7em;font-weight:700;color:var(--plum);letter-spacing:-.01em}
+.r .w span{display:block;font-size:1.12em;font-weight:500;color:var(--mute);line-height:1.4;margin-top:.25em}
+.r .p,.r .m{font-size:2.9em;font-weight:700;color:var(--plum);letter-spacing:-.025em;text-align:right;white-space:nowrap;line-height:1}
+.r .m{color:var(--ink)}
+.r .p small,.r .m small{font-size:.45em;font-weight:500;letter-spacing:0;margin-left:.1em}
+.r.first{background:rgba(67,34,125,.08);border-color:rgba(67,34,125,.25)}
+</style>
+<link rel="stylesheet" href="bg.css">
+</head>
+<body>
+<section class="slide" aria-label="부록: 시장 규모">
+  <div class="kicker">부록 · 시장 규모</div>
+  <h1>목소리로 일하는 사람 573만 명,<br>한국에서만 한 해 약 6,800억 원 시장입니다</h1>
+  <p class="lead">사람 수 × <b>월 9,900원 구독(연 11만 8,800원)</b>으로만 계산한 전체 시장의 크기입니다.</p>
+
+  <div class="rows">
+    <div class="hd" data-b="1"><span></span><span></span><span>사람 수</span><span>한 해 시장</span></div>
+    <div class="r glass" data-b="1">
+      <div class="t">넓은 공감</div>
+      <div class="w"><b>한국 · 목소리로 일하는 사람</b><span>말이 곧 일인 8개 직업 + 영업 · 판매 · 간호 · 공연 · 안내 등 10개 직업</span></div>
+      <div class="p">573<small>만 명</small></div>
+      <div class="m">약 6,800<small>억 원</small></div>
+    </div>
+    <div class="r glass first" data-b="2">
+      <div class="t">첫 고객</div>
+      <div class="w"><b>하루 종일 말하는 사람</b><span>교사 · 학원 강사 · 보육교사 · 목회자 · 대학 강사 · 상담원 · 텔레마케터</span></div>
+      <div class="p">204<small>만 명</small></div>
+      <div class="m">약 2,424<small>억 원</small></div>
+    </div>
+    <div class="r glass next" data-b="3">
+      <div class="t">다음 시장</div>
+      <div class="w"><b>미국 · 한 해 목소리 문제를 겪는 성인</b><span>성인의 7.6% · 병원을 찾는 사람은 그중 10% · 같은 요금으로 계산</span></div>
+      <div class="p">1,790<small>만 명</small></div>
+      <div class="m">약 2조 1,265<small>억 원</small></div>
+    </div>
+  </div>
+
+  <div class="foot">KOSIS 지역별고용조사 2025 하반기 직업 소분류(묶음은 터칭보이스 정의 · 573만 = 취업자의 19.7%, 204만 = 7.0%) · Bhattacharyya, Laryngoscope 2014;124:2359 · 기관 구독 · 코칭 매출은 넣지 않은 계산 · 모두가 결제한다는 뜻이 아닌 시장의 크기</div>
+  <div class="tvq"><span>Find Your True Voice<small>로그인 없이 1분 · touchingvoice.app</small></span><img src="qr.svg" alt="목소리 검사 QR"></div>
+</section>
+<script src="deck.js"></script>
+</body>
+</html>

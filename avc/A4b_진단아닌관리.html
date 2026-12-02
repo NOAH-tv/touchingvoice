@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>진단이 아닌 관리</title>
+<!-- 12/3 노아 요청: 앱 중심 덱(11/19, build_avc_app.py 부록 04)을 A4 뒤로. 단계: 0 제목 · 1 폰 화면 · 2~5 원칙 하나씩(클리커 한 번에 하나).
+     A4와 맞춤: 원본 '소리 분석은 폰과 우리 서버에서' → 소리 분석은 폰 안, AI 상담·받아쓰기 때만 서버(_coach.js stt·chat 실측).
+     '원음은 내 폰 안에' → 기본은 기기 안, 서버 보관·연구는 따로 동의(대본 v9 예상 질문 답과 같은 말). 화면 속 이름(하늘·소리쌤)은 예시 -->
+<link rel="stylesheet" href="deck.css">
+<style>
+.body{display:grid;grid-template-columns:auto 1fr;gap:3.2em;margin-top:1.6em;flex:1;min-height:0;margin-bottom:5em;align-items:center}
+.ph{display:flex;flex-direction:column;align-items:center;gap:.6em}
+.ph .phone{height:34em}
+.ph small{font-size:.85em;color:var(--mute);font-weight:500}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:1.2em}
+.ru{padding:1.5em 1.7em}
+.ru .n{font-size:.9em;font-weight:700;color:var(--gold);letter-spacing:.08em}
+.ru b{display:block;font-size:1.75em;font-weight:700;color:var(--plum);margin-top:.2em;letter-spacing:-.01em}
+.ru p{font-size:1.15em;font-weight:500;line-height:1.5;margin-top:.5em}
+.ru p em{font-style:normal;font-weight:700;color:var(--plum)}
+.ru.key{background:var(--plum);border-color:var(--plum)}
+.ru.key .n{color:#E9D9A6}.ru.key b,.ru.key p,.ru.key p em{color:#fff}
+</style>
+<link rel="stylesheet" href="bg.css">
+</head>
+<body>
+<section class="slide" aria-label="부록: 진단이 아닌 관리">
+  <div class="kicker">부록 · Q. 진단이나 의료기기 아닌가요?</div>
+  <h1>진단하지 않고, 필요할 때는 병원으로 안내합니다</h1>
+
+  <div class="body">
+    <div class="ph" data-b="1">
+      <div class="phone"><div class="scr"><img src="img/avc/17_coach_safety.jpg" alt="앱 화면: 쉰 목소리가 오래가면 병원 진료를 먼저 안내하는 대화"></div></div>
+      <small>앱 화면 · 안전 안내 (이름은 예시)</small>
+    </div>
+    <div class="rules">
+      <div class="ru glass key" data-b="2">
+        <div class="n">01</div><b>진단이 아니라 관리</b>
+        <p>결과는 <em>'평소 같아요 · 조금 달라요 · 많이 달라요'</em>로만 말합니다. 병명을 말하지 않습니다.</p>
+      </div>
+      <div class="ru glass" data-b="3">
+        <div class="n">02</div><b>4주가 기준</b>
+        <p>쉰 목소리가 <em>4주 넘게</em> 가거나 아프면 이비인후과 진료를 먼저 안내합니다 (미국 이비인후과학회 기준).</p>
+      </div>
+      <div class="ru glass" data-b="4">
+        <div class="n">03</div><b>녹음은 내 폰 안에</b>
+        <p>녹음과 측정값은 <em>기본으로 기기 안</em>에 저장합니다. 서버 보관과 연구 활용은 따로 동의한 경우에만 합니다.</p>
+      </div>
+      <div class="ru glass" data-b="5">
+        <div class="n">04</div><b>AI는 필요할 때만</b>
+        <p>안전 안내 → 검수한 지식 카드 → AI 순서로 답합니다. <em>소리 분석은 폰 안에서</em> 하고, AI 상담 · 받아쓰기 때만 서버를 거칩니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">TouchingVoice App 서비스 명세 v1.0(2026-11-16) · AAO-HNS 쉰 목소리 진료 지침 · 공개 지식 카드는 전문가 검수 전 초안 · 앱은 진단하지 않습니다(웰니스)</div>
+  <div class="tvq"><span>Find Your True Voice<small>로그인 없이 1분 · touchingvoice.app</small></span><img src="qr.svg" alt="목소리 검사 QR"></div>
+</section>
+<script src="deck.js"></script>
+</body>
+</html>

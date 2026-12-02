@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>음성 데이터</title>
+<!-- 부록 A4(12/2 노아 요청 ②): 원음은 쌓지 않고 숫자로 배운다 · 훈련은 터칭보이스, 진단은 전문의 · 데이터 가치는 희소성으로.
+     단계: 0 제목 · 1 다루는 법 · 2 역할 나눔 · 3 희소성. 숫자는 A1과 같은 값만. 협업 기관은 이름 없이(12/3 노아 확정) -->
+<link rel="stylesheet" href="deck.css">
+<style>
+.cols{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:1.5em;margin-top:1.8em;flex:1;min-height:0;margin-bottom:4.6em}
+.c{padding:1.6em 1.8em;display:flex;flex-direction:column;min-height:0}
+.c .n{font-size:.95em;font-weight:700;color:var(--gold);letter-spacing:.08em}
+.c h2{font-size:1.75em;font-weight:700;color:var(--plum);line-height:1.3;margin-top:.3em;letter-spacing:-.01em}
+.flow{display:flex;flex-direction:column;gap:.45em;margin-top:1.1em}
+.flow div{display:flex;align-items:center;gap:.7em;font-size:1.12em;font-weight:500;line-height:1.35}
+.flow i{flex:none;width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.9em;color:#fff;background:var(--plum2)}
+.flow div.x i{background:var(--gold)}
+.flow small{display:block;font-size:.82em;color:var(--mute)}
+.badge{margin-top:auto;background:var(--plum);color:#fff;border-radius:.8em;padding:.8em 1em;font-size:1.15em;font-weight:700;line-height:1.4}
+.badge small{display:block;font-size:.76em;font-weight:500;color:#E9D9A6;margin-top:.25em}
+.role{display:grid;grid-template-columns:1fr 1fr;gap:.7em;margin-top:1.1em}
+.role div{border-radius:.8em;padding:.9em 1em;background:rgba(67,34,125,.07)}
+.role div.dr{background:rgba(168,146,90,.14)}
+.role b{display:block;font-size:1.3em;color:var(--plum)}
+.role div.dr b{color:#7a6534}
+.role span{display:block;font-size:1em;font-weight:500;margin-top:.2em;line-height:1.4}
+.c p{font-size:1.08em;font-weight:500;line-height:1.5;margin-top:1em}
+.c p b{color:var(--plum)}
+.irb{margin-top:auto;font-size:1em;font-weight:700;color:var(--plum);border-top:.1em solid rgba(67,34,125,.14);padding-top:.8em;line-height:1.45}
+.layers{display:flex;flex-direction:column;gap:.4em;margin-top:1.1em}
+.layers div{border-radius:.7em;padding:.55em .9em;font-size:1.1em;font-weight:700;color:#fff;background:var(--plum)}
+.layers div:nth-child(2){background:var(--plum2)}.layers div:nth-child(3){background:var(--gold)}
+.layers small{font-weight:500;opacity:.85;margin-left:.3em;font-size:.86em}
+.now{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:.35em .8em}
+.now div{font-size:.95em;font-weight:500;color:var(--ink)}
+.now b{font-size:1.5em;color:var(--plum);margin-right:.15em}
+.now .t{grid-column:1/-1;font-size:.9em;font-weight:700;color:var(--gold);letter-spacing:.06em}
+</style>
+<link rel="stylesheet" href="bg.css">
+</head>
+<body>
+<section class="slide" aria-label="부록: 음성 데이터">
+  <div class="kicker">부록 · 음성 데이터</div>
+  <h1>원음은 쌓지 않고, 숫자로 배웁니다</h1>
+
+  <div class="cols">
+    <div class="c glass" data-b="1">
+      <div class="n">01 · 다루는 법</div>
+      <h2>목소리를 숫자로 바꾸고<br>원음은 남기지 않습니다</h2>
+      <div class="flow">
+        <div><i>1</i><span>폰에서 녹음<small>기본은 내 기기 안에서만</small></span></div>
+        <div><i>2</i><span>주파수에서 숫자만 뽑기<small>높이 · 맑기 · 울림 · 떨림 같은 요약 숫자</small></span></div>
+        <div class="x"><i>3</i><span>숫자만 배우기<small>원음을 학습에 쓰지 않음 → 누구 목소리인지 추적·복제 불가</small></span></div>
+      </div>
+      <div class="badge">규제 부담을 크게 줄였습니다<small>원음으로 AI를 만들었다가 성우들에게 소송을 당한 회사도 있습니다</small></div>
+    </div>
+
+    <div class="c glass" data-b="2">
+      <div class="n">02 · 역할 나눔</div>
+      <h2>훈련은 터칭보이스,<br>진단은 전문의</h2>
+      <div class="role">
+        <div><b>터칭보이스</b><span>음성 분석과<br>개선 훈련에 집중</span></div>
+        <div class="dr"><b>전문의</b><span>정신건강의학과 ·<br>이비인후과 진단</span></div>
+      </div>
+      <p>앞으로 병원과 함께 <b>목소리 · 성격 · 해부학</b>이 연결된 터칭보이스만의 데이터셋을 만듭니다.</p>
+      <p style="margin-top:.6em">협업 논의 중 · <b>정신건강의학과 의원 원장 · 대학 R&amp;D팀</b></p>
+      <div class="irb">병원과 함께 모으는 데이터는<br>연구윤리 심의(IRB) 승인을 받고 진행합니다</div>
+    </div>
+
+    <div class="c glass" data-b="3">
+      <div class="n">03 · 데이터의 가치</div>
+      <h2>한 사람에게 세 가지가<br>함께 묶인 데이터는 드뭅니다</h2>
+      <div class="layers">
+        <div>훈련 전후의 변화<small>같은 사람 · 시간 순서대로</small></div>
+        <div>성격검사<small>목소리와 같은 사람</small></div>
+        <div>해부학적 발성 지표<small>호흡 · 성대 · 공명</small></div>
+      </div>
+      <div class="now">
+        <div class="t">지금 쌓인 것 (부록 1)</div>
+        <div><b>925</b>건 성격검사</div>
+        <div><b>484</b>건 목소리 기록</div>
+        <div><b>60</b>명+ 성격·목소리 함께</div>
+        <div><b>7</b>회 P01 같은 조건 관찰</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">소송 사례: 미국 성우 2명 v. LOVO(뉴욕 연방법원, 2024.5 제기 · 2025.7 일부 청구 진행 결정) · 생체인식정보: 개인정보 보호법 시행령 제18조 — 특정 개인을 알아볼 목적으로 처리하는 신체·행동 특징 정보 · 앱은 진단하지 않습니다(웰니스)</div>
+  <div class="tvq"><span>Find Your True Voice<small>로그인 없이 1분 · touchingvoice.app</small></span><img src="qr.svg" alt="목소리 검사 QR"></div>
+</section>
+<script src="deck.js"></script>
+</body>
+</html>

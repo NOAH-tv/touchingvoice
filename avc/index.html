@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>터칭보이스 · 어!벤처스 최종 발표</title>
+<!-- 장표를 차례로 띄우는 발표 화면. 클리커(PageDown/PageUp)·화살표·스페이스로 넘김. ? = 도움말, F = 전체 화면, ?s=번호 = 그 장부터.
+     새 장표(deck.js)는 한 단계씩 나타나고, 끝나면 다음 장으로. 12/3부터 모든 장이 같은 규칙: 클리커·스페이스·→ = 다음 요소, ← = 이전.
+     로컬 서버(http)로 여는 것을 권장 — file://로 열면 02·A2 장면 넘기기는 화면 단추로 -->
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#1b1426;overflow:hidden;font-family:Paperlogy,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@font-face{font-family:Paperlogy;src:url(font/Paperlogy-5Medium.ttf);font-weight:500}
+@font-face{font-family:Paperlogy;src:url(font/Paperlogy-7Bold.ttf);font-weight:700}
+#f{position:fixed;inset:0;width:100%;height:100%;border:0;background:#1b1426}
+#kb{position:fixed;width:1px;height:1px;opacity:0;outline:0}
+#bar{position:fixed;top:.8rem;right:.8rem;display:flex;gap:.4rem;align-items:center;z-index:5;opacity:0;transition:opacity .4s}
+#bar.show,#bar:hover{opacity:1}
+#bar button,#bar span{font:500 13px/1 Paperlogy,sans-serif;color:#fff;background:rgba(27,20,38,.72);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:.5rem .8rem;cursor:pointer}
+#bar span{cursor:default}
+#black{position:fixed;inset:0;background:#000;z-index:8;display:none}
+#help{position:fixed;inset:0;z-index:9;background:rgba(13,7,25,.86);display:none;place-items:center;color:#EDE6F5}
+#help.on,#black.on{display:grid}
+#help .box{width:min(760px,92vw);max-height:90vh;overflow:auto;background:#241838;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:28px 32px}
+#help h2{font-size:20px;font-weight:700;color:#D9C38C}
+#help table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+#help td{padding:7px 0;border-top:1px solid rgba(255,255,255,.08);vertical-align:top}
+#help td:first-child{width:42%;color:#fff;font-weight:700}
+#help kbd{display:inline-block;font:700 12px/1 ui-monospace,Menlo,monospace;background:#3a2a58;border-radius:5px;padding:4px 6px;margin:0 2px}
+#help ol{margin-top:14px;padding-left:0;list-style:none;columns:2;font-size:14px}
+#help li a{display:block;color:#EDE6F5;text-decoration:none;padding:5px 8px;border-radius:8px}
+#help li a:hover,#help li a.cur{background:#43227D}
+#help p{margin-top:12px;font-size:13px;color:#B9A9D3;line-height:1.5}
+</style>
+</head>
+<body>
+<iframe id="f" title="장표" allow="autoplay; fullscreen; microphone"></iframe>
+<div id="kb" tabindex="-1"></div>
+<div id="bar"><button id="bp" aria-label="이전">◀</button><span id="cnt">1 / 11</span><button id="bn" aria-label="다음">▶</button><button id="bf">전체 화면</button><button id="bh">?</button></div>
+<div id="black"></div>
+<div id="help"><div class="box">
+  <h2>발표 조작</h2>
+  <table>
+    <tr><td><kbd>PageDown</kbd><kbd>→</kbd><kbd>↓</kbd><kbd>Space</kbd></td><td>다음 (새 장표는 한 단계씩 나타난 뒤 다음 장)</td></tr>
+    <tr><td><kbd>PageUp</kbd><kbd>←</kbd><kbd>↑</kbd></td><td>이전</td></tr>
+    <tr><td>02 시연 · A2 에서 <kbd>←</kbd><kbd>→</kbd></td><td>그 장 안의 장면 넘기기 (장 넘기기는 클리커 <kbd>PageDown</kbd>)</td></tr>
+    <tr><td>07 에서 <kbd>P</kbd> / <kbd>S</kbd></td><td>시편 / 노래 소리 재생·멈춤 (화면 ▶ 단추도 됨)</td></tr>
+    <tr><td><kbd>B</kbd> <kbd>.</kbd></td><td>화면 검게 / 다시</td></tr>
+    <tr><td><kbd>F</kbd></td><td>전체 화면</td></tr>
+    <tr><td><kbd>Q</kbd> · <kbd>Home</kbd> · <kbd>End</kbd></td><td>감사합니다 화면 · 처음 · 마지막</td></tr>
+    <tr><td><kbd>?</kbd> <kbd>Esc</kbd></td><td>이 도움말 열기 / 닫기</td></tr>
+  </table>
+  <ol id="list"></ol>
+  <p>마우스를 움직이면 오른쪽 위에 ◀ ▶ 단추가 나타납니다. 장표 안을 누른 뒤에도 키가 듣지 않으면 ▶ 단추를 한 번 누르세요.</p>
+</div></div>
+<script>
+/* [파일, 이름, 단계형(deck.js 또는 02처럼 step 메시지에 답하는 장)] */
+const S=[
+ ["01_회사정의.html","회사 정의",1],
+ ["02_시연.html","시연",1],
+ ["03_목소리관리란.html","목소리 관리란",1],
+ ["04_일상.html","일상",1],
+ ["05_시장비전.html","시장과 비전",1],
+ ["06a_멘토링뒤바뀐것.html","멘토링 뒤 바뀐 것",1],
+ ["06_멘토링으로바뀐것.html","멘토링 전과 후",1],
+ ["07_P01.html","P01 선생님",1],
+ ["08_맺음.html","맺음",1],
+ ["09_감사합니다.html","감사합니다",1],
+ ["A1_만나온사람_쌓아온목소리.html","부록 1 · 만나 온 사람",1],
+ ["A2_현장의반응.html","부록 2 · 현장의 반응",1],
+ ["A0_시장규모.html","부록 3 · 시장 규모",1],
+ ["A3_5년매출.html","부록 3 · 5년 매출",1],
+ ["A3_로드맵.html","부록 3 · 로드맵",1],
+ ["A4_음성데이터.html","부록 4 · 음성 데이터",1],
+ ["A4b_진단아닌관리.html","부록 4 · 진단이 아닌 관리",1],
+ ["A5_파이프라인.html","부록 5 · 파이프라인",1]
+];
+const $=id=>document.getElementById(id),F=$("f"),kb=$("kb");
+let cur=-1,wait=null,hideT=null,ready=false;
+function same(){try{return !!F.contentWindow.document}catch(e){return false}}
+function load(n,end){
+ n=Math.max(0,Math.min(S.length-1,n));cur=n;wait=null;ready=false;
+ F.src=S[n][0]+(end&&S[n][2]?"?end":"");
+ $("cnt").textContent=`${n+1} / ${S.length} · ${S[n][1]}`;
+ [...$("list").querySelectorAll("a")].forEach((a,i)=>a.classList.toggle("cur",i===n));
+ try{history.replaceState(null,"","?s="+(n+1))}catch(e){} /* file://에서는 막힐 수 있음 */
+ flash();
+}
+/* 새 장표에 한 단계를 먼저 물어보고, 더 없으면 장을 넘긴다 */
+function step(d){
+ if(wait||!ready)return; /* 장표가 다 뜨기 전 연타로 장을 건너뛰지 않게 */
+ if(!S[cur][2]){d>0?load(cur+1):load(cur-1,true);return}
+ const t=setTimeout(()=>{if(wait===t){wait=null;d>0?load(cur+1):load(cur-1,true)}},350);
+ wait=t;F.contentWindow.postMessage({tv:"step",d},"*");
+}
+addEventListener("message",e=>{const m=e.data;if(!m||e.source!==F.contentWindow)return;
+ if(m.tv==="stepped"&&wait){clearTimeout(wait);wait=null;if(!m.ok)m.d>0?load(cur+1):load(cur-1,true)}
+ else if(m.tv==="key")key(m.key,m.code);
+});
+/* c = e.code — 한글 입력 상태에서도 글자 키(Q·F·B·P·S)가 듣게 */
+function key(k,c){
+ const help=$("help").classList.contains("on");
+ if(k==="?"||(help&&k==="Escape")){$("help").classList.toggle("on");return true}
+ if(help)return false;
+ if($("black").classList.contains("on")&&c!=="KeyB"&&k!=="."){$("black").classList.remove("on");return true}
+ /* 12/3: 모든 장 같은 규칙 — 클리커·스페이스·→↓ = 다음 요소, ←↑·PageUp = 이전 */
+ if(["PageDown"," ","Enter","ArrowRight","ArrowDown"].includes(k))step(1);
+ else if(["PageUp","ArrowLeft","ArrowUp"].includes(k))step(-1);
+ else if(k==="Home")load(0);
+ else if(k==="End")load(S.length-1);
+ else if(c==="KeyQ")load(S.findIndex(s=>s[0].startsWith("09_")));
+ else if(c==="KeyF")fs();
+ else if(c==="KeyB"||k===".")$("black").classList.toggle("on");
+ else if(c==="KeyP"||c==="KeyS")F.contentWindow.postMessage({tv:"play",key:c==="KeyP"?"p":"s"},"*");
+ else return false;
+ return true;
+}
+addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(key(e.key,e.code))e.preventDefault()});
+/* 옛 장표(deck.js 없음)는 같은 출처면 키를 직접 듣고, 아니면 포커스를 되찾는다 */
+F.addEventListener("load",()=>{
+ if(!S[cur][2]&&same()){F.contentWindow.addEventListener("keydown",e=>{
+   const k=e.key;
+   if(key(k,e.code)){e.preventDefault();e.stopPropagation()}},true)}
+ ready=true;kb.focus();
+});
+addEventListener("blur",()=>setTimeout(()=>{
+ if(document.activeElement!==F)return;
+ kb.focus();
+},300));
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
+function flash(){$("bar").classList.add("show");clearTimeout(hideT);hideT=setTimeout(()=>$("bar").classList.remove("show"),2200)}
+addEventListener("mousemove",flash);
+$("bp").onclick=()=>{step(-1);kb.focus()};$("bn").onclick=()=>{step(1);kb.focus()};
+$("bf").onclick=()=>{fs();kb.focus()};$("bh").onclick=()=>{$("help").classList.toggle("on");kb.focus()};
+$("help").onclick=e=>{if(e.target.id==="help")$("help").classList.remove("on")};
+$("list").innerHTML=S.map((s,i)=>`<li><a href="#" data-i="${i}">${i+1}. ${s[1]}</a></li>`).join("");
+$("list").onclick=e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();$("help").classList.remove("on");load(+a.dataset.i);kb.focus()};
+load((+new URLSearchParams(location.search).get("s")||1)-1);
+</script>
+</body>
+</html>

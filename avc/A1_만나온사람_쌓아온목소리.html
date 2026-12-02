@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>만나 온 사람, 쌓아 온 목소리</title>
+<style>
+@font-face{font-family:Paperlogy;src:url(font/Paperlogy-4Regular.ttf);font-weight:400}
+@font-face{font-family:Paperlogy;src:url(font/Paperlogy-5Medium.ttf);font-weight:500}
+@font-face{font-family:Paperlogy;src:url(font/Paperlogy-7Bold.ttf);font-weight:700}
+:root{--plum:#43227D;--plum2:#7A5BB0;--cream:#F5EEE0;--gold:#A8925A;--gold2:#CDB98A;--ink:#2a1f3a;--mute:#8a7f95;--paper:#FBF7EF;--line:#e6dcc8}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#1b1426}
+body{display:grid;place-items:center;font-family:Paperlogy,"Apple SD Gothic Neo",sans-serif}
+/* 16:9 장표 · 1em = 장표 너비의 1/100 */
+.slide{width:min(100vw,177.78vh);aspect-ratio:16/9;font-size:calc(min(100vw,177.78vh)/100);background:var(--cream);color:var(--ink);
+  padding:2.9em 3.6em 2em;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.kicker{font-size:1em;letter-spacing:.12em;color:var(--gold);font-weight:500}
+h1{font-size:2.6em;font-weight:700;color:var(--plum);margin-top:.25em;letter-spacing:-.015em}
+h1 small{font-size:.5em;font-weight:500;color:var(--mute);margin-left:.8em;letter-spacing:0}
+.sec{font-size:1.05em;font-weight:700;color:var(--plum);display:flex;align-items:center;gap:.6em}
+.sec::after{content:"";flex:1;height:.1em;background:var(--line)}
+
+/* ── 위: 만나 온 현장 (시간축) ── */
+.tl{margin-top:1.3em;background:var(--paper);border:.1em solid var(--line);border-radius:1.1em;padding:1.1em 1.6em .9em}
+.track{position:relative;height:17.2em;margin-top:.4em}
+.axis{position:absolute;left:0;right:0;top:50%;height:.32em;margin-top:-.16em;border-radius:1em;background:var(--plum2)}
+.tick{position:absolute;top:50%;z-index:1;background:var(--paper);padding:0 .25em;transform:translate(-50%,.75em);font-size:.85em;font-weight:500;color:var(--mute);white-space:nowrap}
+.tick.y{color:var(--plum);font-weight:700}
+.ev{position:absolute;width:0;top:0}
+.ev .dot{position:absolute;left:-.575em;z-index:3;width:1.15em;height:1.15em;border-radius:50%;border:.22em solid var(--paper);box-shadow:0 0 0 .1em rgba(0,0,0,.06)}
+.ev .stem{position:absolute;left:-.05em;width:.1em;background:#cbbfa6;z-index:0}
+.lb{position:absolute;left:0;transform:translateX(-50%);white-space:nowrap;text-align:center;line-height:1.22;background:var(--paper);padding:0 .3em;z-index:2}
+.lb b{display:block;font-size:.95em;font-weight:700;color:var(--ink)}
+.lb span{display:block;font-size:.78em;color:var(--mute);font-weight:500}
+.lb em{font-style:normal;color:var(--plum);font-weight:700}
+.ev.plan .dot{background:var(--cream)!important;border:.22em dashed var(--gold)}
+.ev.plan .lb b{color:var(--gold)}
+.legend{display:flex;gap:1.4em;flex-wrap:wrap;margin-top:.2em;font-size:.85em;color:var(--mute);font-weight:500}
+.legend i{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.4em;vertical-align:-.05em}
+.legend .p{border:.15em dashed var(--gold);background:var(--cream)}
+.nexon{position:absolute;top:50%;height:.32em;margin-top:-.16em;background:var(--ink);border-radius:1em;opacity:.85}
+
+/* ── 아래 ── */
+.low{display:grid;grid-template-columns:1.25fr 1fr;gap:1.8em;margin-top:1.1em;flex:1;min-height:0}
+.ladder{display:flex;flex-direction:column;gap:.34em;margin-top:.6em}
+.step{display:grid;grid-template-columns:8.6em 1fr;align-items:center;gap:1em}
+.step .n{font-size:1.55em;font-weight:700;color:var(--plum);text-align:right;letter-spacing:-.02em;white-space:nowrap}
+.step .n small{font-size:.5em;font-weight:500;margin-left:.15em}
+.bar{border-radius:.55em;padding:.3em .9em;color:#fff;line-height:1.2}
+.bar b{font-size:.95em;font-weight:700;display:block}
+.bar span{font-size:.74em;opacity:.9;font-weight:500}
+.note{font-size:.72em;color:var(--mute);margin-top:.45em}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:.7em;margin-top:.7em}
+.tile{background:var(--paper);border:.1em solid var(--line);border-radius:.9em;padding:.75em 1em}
+.tile .v{font-size:1.9em;font-weight:700;color:var(--plum);letter-spacing:-.02em;line-height:1.1}
+.tile .v small{font-size:.5em;font-weight:500;margin-left:.15em}
+.tile .t{font-size:.92em;font-weight:700;margin-top:.15em}
+.tile .s{font-size:.75em;color:var(--mute);font-weight:500;margin-top:.1em}
+.where{margin-top:.8em;background:var(--plum);color:var(--cream);border-radius:.9em;padding:.8em 1.1em;font-size:.95em;line-height:1.5}
+.where b{color:#fff}
+.where .g{color:var(--gold2);font-weight:700}
+.foot{position:absolute;left:3.6em;right:3.6em;bottom:.8em;font-size:.68em;color:var(--mute);display:flex;justify-content:space-between}
+[data-b]{transition:opacity .6s ease,transform .6s ease}[data-b]:not(.in){opacity:0;transform:translateY(.6em);pointer-events:none}
+</style>
+<link rel="stylesheet" href="bg.css">
+</head>
+<body>
+<section class="slide" aria-label="부록: 터칭보이스가 만나 온 사람과 쌓아 온 목소리">
+  <div class="kicker">부록 · 2026년 현장과 데이터</div>
+  <h1>만나 온 사람, 쌓아 온 목소리<small>2026년 1월 좋은교사 아카데미에서 12월 전국 발성세미나까지</small></h1>
+
+  <div class="tl" data-b="1">
+    <div class="sec">만나 온 현장</div>
+    <div class="track" id="track"><div class="axis"></div></div>
+    <div class="legend">
+      <span><i style="background:#2a1f3a"></i>기업</span>
+      <span><i style="background:#43227D"></i>학교·청소년</span>
+      <span><i style="background:#A8925A"></i>교사</span>
+      <span><i style="background:#9B7FD1"></i>교회</span>
+      <span><i style="background:#D9774B"></i>축제·센터·레슨</span>
+      <span><i class="p"></i>12월 예정</span>
+    </div>
+  </div>
+
+  <div class="low">
+    <div data-b="2">
+      <div class="sec">넓게 만나고, 깊게 기록합니다</div>
+      <div class="ladder" id="ladder"></div>
+      
+    </div>
+    <div data-b="3">
+      <div class="sec">함께 쌓인 것</div>
+      <div class="tiles" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="tile"><div class="v">122<small>건</small></div><div class="t">설문 응답</div><div class="s">고객 수요 93 · 만족도 10 · 예약 16 등</div></div>
+                <div class="tile"><div class="v">16<small>건</small></div><div class="t">지도사 2급 예약</div><div class="s">목회자 5 · 교사 11 · 결제 전</div></div>
+        <div class="tile"><div class="v">18<small>쌍</small></div><div class="t">폰·스튜디오 동시 녹음</div><div class="s">폰 측정을 스튜디오에 맞춤</div></div>
+      </div>
+      <div class="where">현장 지역 <b>서울 · 김포 · 수원 · 안산 · 보령</b><br>12월 <span class="g">천안 · 세종 · 파주 · 서산 · 광명 · 인천</span> 발성세미나<br>연중 <b>넥슨 사내 동아리 출강 · 센터 레슨</b></div>
+    </div>
+  </div>
+
+  <div class="foot"><span>이름은 쓰지 않음 · 사람 수는 기록이 남은 현장 기준 · 녹음은 동의받은 것만 · 왼쪽 막대 길이는 순서(비율 아님)</span><span>2026년 기록만 · 성격검사·목소리 테스트 12.3 시트 실측 · 그 밖은 8~10월 집계</span></div>
+</section>
+<script>
+/* 시간축: 2026년 1~12월 */
+const X=(y,m)=>1.5+((m-.5)/12)*97;
+const C={biz:"#2a1f3a",sch:"#43227D",tch:"#A8925A",chu:"#9B7FD1",fes:"#D9774B"};
+/* lane: 위(-) / 아래(+) 몇 번째 줄 */
+const EV=[
+ [2026,1,"tch",-1,"좋은교사 아카데미",""],
+ [2026,3,"chu",1,"서울드림 DBS",""],
+ [2026,4,"biz",-1,"CBMC 영동지부",""],
+ [2026,5,"sch",-2,"진로콘서트 3개교 · 직업박람회","정신여중 <em>약 700명</em> · 성격검사 784건"],
+ [2026,5.4,"chu",2,"화목교회",""],
+ [2026,7,"chu",-1,"목회자 보컬세미나","<em>26명</em>"],
+ [2026,7.4,"fes",1,"서초스마트유스센터","청소년 프로그램"],
+ [2026,8,"tch",-2,"기독교사대회","<em>30명</em> · 검사 26"],
+ [2026,9,"tch",2,"김포 교사특강",""],
+ [2026,9.4,"fes",-1,"서리풀뮤직페스티벌","<em>261명</em> · 녹음 273"],
+ [2026,10,"fes",1,"7주 레슨 · P01 관찰","스튜디오 녹음"],
+ [2026,11,"tch",2,"수원·안산 교사",""],
+ [2026,11.3,"sch",-2,"서울호서실용전문학교","11.10"],
+ [2026,12,"tch",-1,"충남 보령","12/1"],
+ [2026,12.5,"plan",1,"12월 발성세미나 6곳","천안 · 세종 · 파주 · 서산 · 광명 · 인천"]
+];
+const T=document.getElementById("track"),H=17.2,mid=H/2,LANE=2.6;
+[1,2,3,4,5,6,7,8,9,10,11,12].forEach(m=>{const t=document.createElement("div");t.className="tick"+(m===1||m===12?" y":"");t.textContent=m===1?"2026.1":m===12?"12월":m;t.style.left=X(2026,m)+"%";T.appendChild(t)});
+EV.forEach(([y,m,k,lane,b,s])=>{
+ const e=document.createElement("div");e.className="ev"+(k==="plan"?" plan":"");e.style.left=Math.min(X(y,m),98.5)+"%";e.style.height=H+"em";
+ const up=lane<0,dist=Math.abs(lane)*LANE+.4;
+ const stem=document.createElement("div");stem.className="stem";stem.style.top=(up?mid-dist+1.2:mid)+"em";stem.style.height=(dist-1.2)+"em";e.appendChild(stem);
+ const dot=document.createElement("div");dot.className="dot";dot.style.top=(mid-.575)+"em";dot.style.background=C[k]||"#fff";e.appendChild(dot);
+ const lb=document.createElement("div");lb.className="lb";lb.innerHTML=`<b>${b}</b>${s?`<span>${s}</span>`:""}`;
+ if(up)lb.style.bottom=(H-mid+dist-1.25)+"em";else lb.style.top=(mid+dist-.1)+"em";
+ e.appendChild(lb);T.appendChild(e);
+});
+/* 오른쪽 끝 라벨이 장표 밖으로 나가지 않게 */
+requestAnimationFrame(()=>{const r=T.getBoundingClientRect();T.querySelectorAll(".lb").forEach(l=>{const b=l.getBoundingClientRect();if(b.right>r.right)l.style.transform=`translateX(calc(-50% - ${b.right-r.right}px))`;if(b.left<r.left)l.style.transform=`translateX(calc(-50% + ${r.left-b.left}px))`})});
+
+const LAD=[
+ ["1,017","명","현장에서 만난 사람","기록이 남은 네 현장 · 정신여중 약 700 · 축제 261 · 교사대회 30 · 세미나 26","#43227D",100],
+ ["925","건","성격검사","약 850명 · 10대 794 · 성인 131","#56349A",88],
+ ["484","건","목소리 기록","축제 노래 273 · 웹 목소리 테스트 134(숫자만) · 자기소개 77","#6B4BB0",76],
+ ["60","명+","성격과 목소리가 함께 있는 사람","같은 사람의 성격검사 + 녹음","#8564C2",62],
+ ["11","명","스튜디오 정밀 녹음","같은 마이크 · 같은 거리 · 24bit","#A8925A",48],
+ ["7","회","매주 같은 조건으로 관찰","P01 선생님 · 10/12 → 12/1","#8C7640",36]
+];
+document.getElementById("ladder").innerHTML=LAD.map(([n,u,b,s,c,w])=>`<div class="step"><div class="n">${n}<small>${u}</small></div><div class="bar" style="background:${c};width:${w}%"><b>${b}</b><span>${s}</span></div></div>`).join("");
+</script>
+<script src="deck.js"></script>
+</body>
+</html>
