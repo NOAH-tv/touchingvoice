@@ -32,11 +32,19 @@ html,body{height:100%;background:#1b1426;overflow:hidden;font-family:Paperlogy,"
 #help li a{display:block;color:#EDE6F5;text-decoration:none;padding:5px 8px;border-radius:8px}
 #help li a:hover,#help li a.cur{background:#43227D}
 #help p{margin-top:12px;font-size:13px;color:#B9A9D3;line-height:1.5}
+/* 12/3 노아: 웹(touchingvoice.app)에서 열 때 비밀번호 0730 — 화면을 가리는 문일 뿐, 파일 자체는 공개 저장소에 있음 */
+#pw{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(60% 60% at 50% 45%,#2a1748,#0d0719)}
+#pw[hidden]{display:none}
+#pw form{display:flex;flex-direction:column;align-items:center;gap:14px;font-family:Paperlogy,"Apple SD Gothic Neo",sans-serif;color:#EDE6F5}
+#pw b{font-size:22px;letter-spacing:.02em}#pw small{font-size:13px;color:#D9C38C;min-height:1.2em}
+#pw input{font:inherit;font-size:28px;letter-spacing:.4em;text-align:center;width:200px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;outline:none}
+#pw button{font:inherit;font-size:16px;font-weight:700;padding:10px 28px;border-radius:99px;border:0;background:#D9C38C;color:#2a1748;cursor:pointer}
 </style>
 </head>
 <body>
 <iframe id="f" title="장표" allow="autoplay; fullscreen; microphone"></iframe>
 <div id="kb" tabindex="-1"></div>
+<div id="pw" hidden><form><b>터칭보이스 · 어!벤처스 발표</b><input type="password" inputmode="numeric" autocomplete="off" placeholder="····" aria-label="비밀번호"><button>열기</button><small></small></form></div>
 <div id="bar"><button id="bp" aria-label="이전">◀</button><span id="cnt">1 / 11</span><button id="bn" aria-label="다음">▶</button><button id="bf">전체 화면</button><button id="bh">?</button></div>
 <div id="black"></div>
 <div id="help"><div class="box">
@@ -100,6 +108,7 @@ addEventListener("message",e=>{const m=e.data;if(!m||e.source!==F.contentWindow)
 });
 /* c = e.code — 한글 입력 상태에서도 글자 키(Q·F·B·P·S)가 듣게 */
 function key(k,c){
+ if(!$("pw").hidden)return false; /* 비밀번호 화면에서는 발표 키를 쓰지 않음 */
  const help=$("help").classList.contains("on");
  if(k==="?"||(help&&k==="Escape")){$("help").classList.toggle("on");return true}
  if(help)return false;
@@ -136,7 +145,17 @@ $("bf").onclick=()=>{fs();kb.focus()};$("bh").onclick=()=>{$("help").classList.t
 $("help").onclick=e=>{if(e.target.id==="help")$("help").classList.remove("on")};
 $("list").innerHTML=S.map((s,i)=>`<li><a href="#" data-i="${i}">${i+1}. ${s[1]}</a></li>`).join("");
 $("list").onclick=e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();$("help").classList.remove("on");load(+a.dataset.i);kb.focus()};
-load((+new URLSearchParams(location.search).get("s")||1)-1);
+const first=()=>load((+new URLSearchParams(location.search).get("s")||1)-1);
+/* 비밀번호: 내 컴퓨터(발표_열기.command·파일)에서는 묻지 않고, 웹에서만. 한 번 맞히면 창을 닫기 전까지 다시 안 물음 */
+(()=>{const PWH="004422246df016086b6ed609c587cd841717a3654430f991bb8090fe5f3c5b83",pw=$("pw"),inp=pw.querySelector("input");
+ let ok=/^(localhost|127\.0\.0\.1|)$/.test(location.hostname);try{ok=ok||sessionStorage.getItem("tv_avc_ok")==="1"}catch(e){}
+ if(ok){first();return}
+ pw.hidden=false;setTimeout(()=>inp.focus(),50);
+ pw.querySelector("form").onsubmit=async e=>{e.preventDefault();
+  const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(inp.value.trim())))].map(x=>x.toString(16).padStart(2,"0")).join("");
+  if(h!==PWH){pw.querySelector("small").textContent="비밀번호가 맞지 않아요";inp.value="";inp.focus();return}
+  try{sessionStorage.setItem("tv_avc_ok","1")}catch(e){}
+  pw.hidden=true;first();kb.focus()}})();
 </script>
 </body>
 </html>
