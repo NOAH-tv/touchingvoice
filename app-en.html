@@ -552,6 +552,7 @@ button svg,.ftag svg,.srch svg{flex:none}
 .iconrow .ib svg{width:54px;height:54px;padding:15px;box-sizing:border-box;border-radius:50%;color:var(--brand);background:color-mix(in oklab,var(--card-solid) 50%,transparent);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
 .iconrow .ib.pri{background:none;color:var(--ink)}.iconrow .ib.pri svg{color:#fff;border-color:transparent;background:radial-gradient(circle at 30% 26%,#C9B3FF,transparent 58%),radial-gradient(circle at 78% 80%,#F29AC4,transparent 55%),#6B45BC}
 .iconrow .ib:disabled{opacity:.4}
+#pm-act .iconrow{max-width:440px}#pm-act .iconrow .ib{gap:5px;font-size:12px}#pm-act .iconrow .ib svg{width:44px;height:44px;padding:11px}
 @media (prefers-reduced-motion:reduce){.mic::before,.mic.rec::after{animation:none}}
 
 #v-today>#home,#v-today>h2.sec,#v-today>#today,#v-today>#tracks{display:none!important}
@@ -1673,7 +1674,7 @@ function renderPM(){const s=PM.step;try{window.speechSynthesis&&speechSynthesis.
   $("pa").disabled=$("pb").disabled=PM.demo;$("pa").onclick=e=>play(PM.take1,e.currentTarget,true);$("pb").onclick=e=>play(PM.take2,e.currentTarget,true);
   {const pa=$("pm-asr");if(pa)pa.onclick=()=>askAsr(()=>{pa.textContent="켰어요 · 다음 읽기부터 '알아들은 비율'이 나와요";pa.disabled=true})}$("again").onclick=()=>{PM.saved=false;PM.step=4;renderPM()};PM.result=R;if(!PM.saved){PM.saved=true;saveRec();if(PM.sit&&typeof chatPush==="function"){const b=pmBest(R.rows,PM.sit),t=SIT_TILES.find(x=>x[0]===PM.sit);try{chatPush("c",`${esc(t?t[1]:"")} 연습 끝!${b?` ${b.name} ${b.a} → ${b.b}.`:""} 기록 탭에서 다시 들을 수 있어요.`);chatSave()}catch(e){}}}
   
-  if(PM.sit){A.insertAdjacentHTML("beforeend",`<div class="rrow"><button type="button" class="rb" id="pm-end"><span class="c">${ICON.check}</span><span class="t">완료</span></button><button type="button" class="rb pri" id="pm-next"><span class="c">${ICON.next}</span><span class="t">다른 문장</span></button></div>`);$("pm-next").onclick=()=>{stopPlay();sitRead(PM.sit)};$("pm-end").onclick=()=>{closePractice();SITK=null;SITU.sit=null;renderSitGrid();tab("today")}}
+  if(PM.sit){A.querySelector(".iconrow").insertAdjacentHTML("beforeend",`<button type="button" class="ib" id="pm-end">${ICON.check}완료</button><button type="button" class="ib pri" id="pm-next">${ICON.next}다른 문장</button>`);$("pm-next").onclick=()=>{stopPlay();sitRead(PM.sit)};$("pm-end").onclick=()=>{closePractice();SITK=null;SITU.sit=null;renderSitGrid();tab("today")}}
   else if(!PM.flow){A.insertAdjacentHTML("beforeend",`<button type="button" class="big" id="pm-ok">${ICON.check} 확인</button>`);$("pm-ok").onclick=()=>{closePractice();tab(PM.mid?"mine":"today");setTimeout(()=>{const l=$("chat-log");if(l&&l.lastElementChild)l.lastElementChild.scrollIntoView({block:"end",behavior:"smooth"})},900)}}
   if(PM.flow){A.insertAdjacentHTML("beforeend",`<button type="button" class="big" id="pm-flow">다음: 마무리 한마디 ${ICON.next}</button>`);$("pm-flow").onclick=()=>{closePractice();saveDay({steps:{read:1}});openD3(4)}}}
  {const h=$("pm-title");if(h){h.tabIndex=-1;h.style.outline="none";try{h.focus({preventScroll:true})}catch(e){}}}$("pm-body").scrollTop=0}
