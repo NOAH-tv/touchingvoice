@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비슷한 서비스의 매출</title>
+<!-- 부록 A7b(12/3 노아: '다른 서비스들 매출을 조사해서 시장성 근거로'). 모두 2026-12-03 검색으로 확인한 공개 수치.
+     Speak: Forbes 2025.11 회사 발표 연 환산 매출 $100M+ · 기업가치 $1B(TechCrunch 2024.12 시리즈C). 한국 비중 = Sensor Tower 블로그 2025.8 '2025년 들어 일본 41%, 한국 32%, 초기엔 한국이 절반가량'.
+     말해보카(ePop) = 같은 Sensor Tower 글: 누적 약 6천만 달러, 올해 한국 83%.
+     Vocal Image: 회사 발표 ARR $12M(2025.8, TechCrunch · Sacra) — 에스토니아 등록 매출과 엇갈림 → '회사 발표 ARR'로만. BoldVoice: 회사 발표 ARR $10M+(2026.1 시리즈A $21M, 직원 7명).
+     Yoodli: 매출 비공개, 2025.12 시리즈B $40M · 기업가치 $300M+(TechCrunch). Yousician: 2025 매출 €52.98M 흑자(핀란드 공시). Hinge Health 2025 $587.9M · Omada $260.2M(각 사 2025 실적 발표).
+     또박또박 사용자 1만+(머니투데이 2026.4) · 보컬업 리뷰 48건(한국 앱스토어 2026.11). 환산 1달러 1,400원 · 1유로 1,600원 어림.
+     빼거나 조심한 것: Speak 2026 월매출 추정(AppMagic)·Yoodli '900% 성장'(출처 약함)·Simply(2020 숫자, 오래됨). '유일·최초' 금지.
+     단계: 0 제목 · 1 가까운 서비스 매출 · 2 옆 시장 · 3 한국 · 4 정리 -->
+<link rel="stylesheet" href="deck.css">
+<style>
+.lead{margin-top:.35em;font-size:1.36em}
+.cols{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:1em;margin-top:1.3em;font-size:1.18em}
+.c{padding:1.1em 1.3em;display:flex;flex-direction:column;min-width:0}
+.c .n{font-size:.9em;font-weight:700;color:var(--gold);letter-spacing:.08em}
+.c h2{font-size:1.42em;font-weight:700;color:var(--plum);line-height:1.28;margin-top:.2em;letter-spacing:-.01em}
+.c h2 small{display:block;font-size:.62em;font-weight:500;color:var(--mute);margin-top:.15em;letter-spacing:0}
+.bars{display:flex;flex-direction:column;gap:.95em;margin-top:1em}
+.bar .lb{display:flex;align-items:baseline;gap:.5em;flex-wrap:wrap}
+.bar .lb b{font-size:1.2em;color:var(--ink)}
+.bar .lb small{font-size:.86em;font-weight:500;color:var(--mute)}
+.bar .tk{display:flex;align-items:center;gap:.6em;margin-top:.3em}
+.bar .tk i{flex:none;height:1.7em;border-radius:.2em .45em .45em .2em;background:var(--plum)}
+.bar .tk span{font-size:1.45em;font-weight:700;color:var(--plum);white-space:nowrap;line-height:1}
+.bar .tk span small{font-size:.6em;font-weight:500;color:var(--ink);margin-left:.35em}
+.yo{margin-top:auto;padding-top:.7em;border-top:.1em solid rgba(67,34,125,.14);font-size:.92em;font-weight:500;line-height:1.42}
+.yo b{color:var(--plum)}
+.ms{display:flex;flex-direction:column;gap:.55em;margin-top:.9em}
+.m{border-radius:.7em;background:rgba(67,34,125,.07);padding:.6em .85em}
+.m .t{font-size:.86em;font-weight:500;color:var(--mute);line-height:1.3}
+.m .t b{font-size:1.2em;color:var(--ink);margin-right:.3em}
+.m .v{font-size:1.4em;font-weight:700;color:var(--plum);line-height:1.15;margin-top:.15em}
+.m .v small{font-size:.62em;font-weight:500;color:var(--ink);margin-left:.3em}
+.kr .m{background:rgba(168,146,90,.14)}
+.big{display:flex;align-items:baseline;gap:.5em;margin-top:.7em}
+.big b{font-size:3.4em;font-weight:700;color:var(--plum);letter-spacing:-.03em;line-height:1}
+.big span{font-size:.98em;font-weight:500;line-height:1.35}
+.note{margin-top:auto;padding-top:.6em;font-size:.88em;font-weight:500;line-height:1.42;color:var(--mute)}
+.sum{display:flex;align-items:center;gap:1.1em;margin-top:1.3em;font-size:1.1em;margin-right:17.5em;padding:.75em 1.2em;border-radius:1em;background:var(--plum);color:#fff}
+.sum .k{flex:none;font-size:1.05em;font-weight:700;color:#E9D9A6}
+.sum p{font-size:1.12em;font-weight:500;line-height:1.4}
+.sum p b{color:#fff}
+.sum p small{display:block;font-size:.76em;color:#E3CF98;margin-top:.15em}
+</style>
+<link rel="stylesheet" href="bg.css">
+</head>
+<body>
+<section class="slide" aria-label="부록: 비슷한 서비스의 매출">
+  <div class="kicker">부록 · Q. 이런 서비스에 사람들이 정말 돈을 내나요?</div>
+  <h1>말하기 · 목소리 연습에, 사람들은 이미 돈을 냅니다</h1>
+  <p class="lead">해외 말하기 · 목소리 코칭 앱은 한 해 <b>백억 원대에서 천억 원대</b> 매출을 냅니다 — 그 매출의 큰 몫을 <b>한국 사용자</b>가 냅니다</p>
+
+  <div class="cols">
+    <div class="c glass" data-b="1">
+      <div class="n">01 · 말하기 · 목소리 코칭 앱</div>
+      <h2>가장 가까운 서비스의 한 해 매출<small>연 환산 매출(ARR) · 회사 발표</small></h2>
+      <div class="bars">
+        <div class="bar"><div class="lb"><b>Speak</b><small>AI 말하기(영어) · 기업가치 $1B</small></div>
+          <div class="tk"><i style="width:58%"></i><span>$100M+<small>약 1,400억 원</small></span></div></div>
+        <div class="bar"><div class="lb"><b>Vocal Image</b><small>AI 목소리 · 말하기 코칭 · 유료 전환 31%</small></div>
+          <div class="tk"><i style="width:7%"></i><span>$12M<small>약 170억 원</small></span></div></div>
+        <div class="bar"><div class="lb"><b>BoldVoice</b><small>영어 발음 · 억양 코칭 · 직원 7명</small></div>
+          <div class="tk"><i style="width:5.8%"></i><span>$10M+<small>약 140억 원</small></span></div></div>
+      </div>
+      <div class="yo"><b>Yoodli</b> 기업용 말하기 연습 AI — 매출은 비공개, 2025년 12월 <b>투자 $40M · 기업가치 $300M+</b>(약 4,200억 원)</div>
+    </div>
+
+    <div class="c glass" data-b="2">
+      <div class="n">02 · 옆 시장</div>
+      <h2>노래 연습, 그리고 '사람 + 앱'<small>2025년 한 해 매출 · 공시 · 실적 발표</small></h2>
+      <div class="ms">
+        <div class="m"><div class="t"><b>Yousician</b>노래 · 악기 연습 앱 · 흑자</div><div class="v">€53M<small>약 850억 원</small></div></div>
+        <div class="m"><div class="t"><b>Hinge Health</b>코치 + 앱 재활 운동 · 상장</div><div class="v">$588M<small>약 8,200억 원</small></div></div>
+        <div class="m"><div class="t"><b>Omada</b>코치 + 앱 만성질환 관리 · 회원 88.6만</div><div class="v">$260M<small>약 3,600억 원</small></div></div>
+      </div>
+      <div class="note">사람이 방향을 잡고 앱이 매일 지키는 구조는 이미 큰 매출을 냅니다 — 다만 두 곳은 회사 · 보험이 돈을 내는 구조입니다</div>
+    </div>
+
+    <div class="c glass kr" data-b="3">
+      <div class="n">03 · 한국</div>
+      <h2>한국은 말하기 연습의 큰손<small>그런데 국내 목소리 앱은 아직 작습니다</small></h2>
+      <div class="big"><b>32%</b><span>Speak 매출 중 한국<br>2025년 · 초기엔 절반가량</span></div>
+      <div class="ms">
+        <div class="m"><div class="t"><b>말해보카</b>국내 영어 말하기 · 단어 앱</div><div class="v">누적 약 $60M<small>매출의 83%가 한국</small></div></div>
+        <div class="m"><div class="t"><b>국내 목소리 · 스피치 앱</b></div><div class="v" style="font-size:1.1em">또박또박 사용자 1만 명+<br>보컬업 앱 리뷰 48건</div></div>
+      </div>
+      <div class="note">한국어로 <b style="color:var(--plum)">목소리 상태를 매일 관리하는 앱</b>은 아직 큰 곳이 없습니다</div>
+    </div>
+  </div>
+
+  <div class="sum" data-b="4">
+    <div class="k">정리</div>
+    <p>말하기 · 목소리 연습은 <b>이미 돈을 내는 시장</b>이고, 한국 사람은 많이 냅니다. 한국어 목소리 관리는 <b>아직 비어 있는 자리</b>입니다
+      <small>서비스 종류는 조금씩 다릅니다(Speak = 영어 학습 · Yousician = 악기 · 노래 · Hinge · Omada = 건강 관리) — '같은 시장'이 아니라 '이런 연습에 돈을 낸다'는 근거입니다</small></p>
+  </div>
+
+  <div class="foot">Speak: Forbes 2025.11 · 한국 비중 Sensor Tower 2025.8 · Vocal Image: TechCrunch · Sacra 2025.8(회사 발표 ARR — 등록 매출과 차이 있음) · BoldVoice: 회사 발표 2026.1 · Yoodli: TechCrunch 2025.12 · Yousician: 핀란드 공시 · Hinge Health · Omada: 2025 실적 발표 · 말해보카: Sensor Tower 2025.8 · 또박또박: 머니투데이 2026.4 · 환산 1달러 1,400원 · 1유로 1,600원 어림</div>
+  <div class="tvq"><span>Find Your True Voice<small>로그인 없이 1분 · touchingvoice.app</small></span><img src="qr.svg" alt="목소리 검사 QR"></div>
+</section>
+<script src="deck.js"></script>
+</body>
+</html>

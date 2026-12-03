@@ -9,13 +9,13 @@
      이미지(img/engine/): e_3d = '3D 발성 체크' 웹 화면(IR 생성기 img_sazze/engine3d.jpg) · e_metrics = 코치 워크스페이스 '음성 검사 > 상세 음향 지표'
      (img_new/studio_exam_features.png, 회원 이름이 보이는 머리 부분은 잘라 냄) · e_spectro = 대표 노래 녹음 스펙트로그램(img_us/spectrum.jpg, iZotope RX로 그린 화면 —
      프로그램 틀·파일 이름은 잘라 냄. 우리 엔진이 그린 것이 아니므로 foot에 밝힘. 엔진은 웹 검사 v3에서 시간축 스펙트로그램을 그리고, 부스 분석기는 스펙트로그램 이미지를 읽어 대역 에너지 분포를 계산).
-     3D 각주 문구는 3D 화면 원문 그대로 인용. 단계: 0 제목 · 1 3D · 2 상세 지표 · 3 스펙트로그램 · 4 엔진 구성 -->
+     3D 각주 문구는 3D 화면 원문 그대로 인용. 단계: 0 제목 · 1 3D · 2 상세 지표 · 3 스펙트로그램 · 4 엔진 구성 · 5 의료 행위 아님 선 긋기 + 의료기관 협업 예정(12/3 노아) -->
 <link rel="stylesheet" href="deck.css">
 <style>
 .lead{margin-top:.35em}
 .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.3em;margin-top:1.3em}
 .p{display:flex;flex-direction:column;gap:.7em;padding:.8em .8em 1em}
-.sh{border-radius:.8em;overflow:hidden;background:#140b26;aspect-ratio:16/11;box-shadow:0 .8em 2em rgba(43,22,80,.25)}
+.sh{border-radius:.8em;overflow:hidden;background:#140b26;aspect-ratio:16/10;box-shadow:0 .8em 2em rgba(43,22,80,.25)}
 .sh img{width:100%;height:100%;object-fit:cover;display:block}
 .sh.m img{object-position:top}
 .cap{padding:0 .3em}
@@ -24,10 +24,13 @@
 .cap p{font-size:1em;font-weight:500;line-height:1.48;margin-top:.35em}
 .cap p em{font-style:normal;font-weight:700;color:var(--plum)}
 .cap small{display:block;font-size:.78em;color:var(--mute);line-height:1.4;margin-top:.35em}
-.eng{display:flex;align-items:center;gap:1em;margin-top:1.2em;margin-right:17.5em;padding:.8em 1.1em;border-radius:1em;background:var(--plum);color:#fff}
+.eng{display:flex;align-items:center;gap:1em;margin-top:1em;margin-right:17.5em;padding:.8em 1.1em;border-radius:1em;background:var(--plum);color:#fff}
 .eng .t{flex:none;font-size:1.05em;font-weight:700;line-height:1.3}
 .eng .t small{display:block;font-size:.72em;font-weight:500;color:#E3CF98}
 .chips{display:flex;flex-wrap:wrap;gap:.4em}
+.lim{display:flex;align-items:center;gap:.9em;margin-top:.55em;margin-right:17.5em;padding:.6em 1.1em;border-radius:1em;background:rgba(168,146,90,.16);border:.1em solid rgba(168,146,90,.35);font-size:.98em;font-weight:500;line-height:1.4}
+.lim b{flex:none;color:#6f5a2c;font-size:1.05em}
+.lim em{font-style:normal;font-weight:700;color:var(--plum)}
 .chips span{font-size:.86em;font-weight:500;background:rgba(255,255,255,.14);border:.06em solid rgba(255,255,255,.25);border-radius:99em;padding:.25em .75em;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="bg.css">
@@ -63,6 +66,8 @@
     <div class="t">엔진 구성<small>자체 개발 · 브라우저에서 바로</small></div>
     <div class="chips"><span>자기상관 F0</span><span>FFT 4096</span><span>LPC 포먼트</span><span>H1−H2 성문 접촉</span><span>9개 대역 에너지</span><span>3D 해부 모형</span><span>48kHz 원음</span></div>
   </div>
+
+  <div class="lim" data-b="5"><b>선을 긋습니다</b><span><em>의료 행위가 아닙니다</em> — 음향 지표로 사용자의 목소리 상태를 관찰하고 연습을 돕습니다 · 진단 · 치료는 의료진 · <em>추후 의료기관과 협업 예정</em></span></div>
 
   <div class="foot">화면: 터칭보이스 '3D 발성 체크' · 코치 워크스페이스 '음성 검사'(회원 정보는 가림) · 스펙트로그램 그림은 대표 노래 녹음을 녹음 편집 프로그램(iZotope RX)으로 그린 화면 · 분석 결과는 진단이 아닌 관리용입니다(웰니스)</div>
   <div class="tvq"><span>Find Your True Voice<small>로그인 없이 1분 · touchingvoice.app</small></span><img src="qr.svg" alt="목소리 검사 QR"></div>

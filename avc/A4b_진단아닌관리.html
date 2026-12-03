@@ -5,7 +5,8 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>진단이 아닌 관리</title>
-<!-- 12/3 노아 요청: 앱 중심 덱(11/19, build_avc_app.py 부록 04)을 A4 뒤로. 단계: 0 제목 · 1 폰 화면 · 2~5 원칙 하나씩(클리커 한 번에 하나).
+<!-- 12/3 노아: '의료 행위가 아니라 음향 지표로 상태를 관찰' 선 긋기 + '추후 의료기관과 협업 예정'(06 단계) 추가.
+ 12/3 노아 요청: 앱 중심 덱(11/19, build_avc_app.py 부록 04)을 A4 뒤로. 단계: 0 제목 · 1 폰 화면 · 2~5 원칙 하나씩(클리커 한 번에 하나).
      A4와 맞춤: 원본 '소리 분석은 폰과 우리 서버에서' → 소리 분석은 폰 안, AI 상담·받아쓰기 때만 서버(_coach.js stt·chat 실측).
      '원음은 내 폰 안에' → 기본은 기기 안, 서버 보관·연구는 따로 동의(대본 v9 예상 질문 답과 같은 말). 화면 속 이름(하늘·소리쌤)은 예시 -->
 <link rel="stylesheet" href="deck.css">
@@ -22,13 +23,17 @@
 .ru p em{font-style:normal;font-weight:700;color:var(--plum)}
 .ru.key{background:var(--plum);border-color:var(--plum)}
 .ru.key .n{color:#E9D9A6}.ru.key b,.ru.key p,.ru.key p em{color:#fff}
+.co{grid-column:1/-1;display:flex;align-items:center;gap:1.2em;padding:1.1em 1.5em;border-radius:1.2em;background:rgba(168,146,90,.16);border:.1em solid rgba(168,146,90,.35)}
+.co b{flex:none;font-size:1.4em;font-weight:700;color:#6f5a2c;line-height:1.3}
+.co p{font-size:1.08em;font-weight:500;line-height:1.5}
+.co p em{font-style:normal;font-weight:700;color:var(--plum)}
 </style>
 <link rel="stylesheet" href="bg.css">
 </head>
 <body>
 <section class="slide" aria-label="부록: 진단이 아닌 관리">
   <div class="kicker">부록 · Q. 진단이나 의료기기 아닌가요?</div>
-  <h1>진단하지 않고, 필요할 때는 병원으로 안내합니다</h1>
+  <h1>의료 행위가 아닙니다 — 음향 지표로 목소리 상태를 관찰합니다</h1>
 
   <div class="body">
     <div class="ph" data-b="1">
@@ -37,8 +42,8 @@
     </div>
     <div class="rules">
       <div class="ru glass key" data-b="2">
-        <div class="n">01</div><b>진단이 아니라 관리</b>
-        <p>결과는 <em>'평소 같아요 · 조금 달라요 · 많이 달라요'</em>로만 말합니다. 병명을 말하지 않습니다.</p>
+        <div class="n">01</div><b>진단이 아니라 관찰</b>
+        <p>높이 · 맑기 · 숨 길이 같은 음향 지표로 <em>'평소 같아요 · 조금 달라요 · 많이 달라요'</em>만 말합니다. 병명을 말하지 않습니다.</p>
       </div>
       <div class="ru glass" data-b="3">
         <div class="n">02</div><b>4주가 기준</b>
@@ -51,6 +56,10 @@
       <div class="ru glass" data-b="5">
         <div class="n">04</div><b>AI는 필요할 때만</b>
         <p>안전 안내 → 검수한 지식 카드 → AI 순서로 답합니다. <em>소리 분석은 폰 안에서</em> 하고, AI 상담 · 받아쓰기 때만 서버를 거칩니다.</p>
+      </div>
+      <div class="co" data-b="6">
+        <b>의료기관과<br>협업 예정</b>
+        <p>진단과 치료는 <em>병원</em>, 매일의 관찰과 연습은 <em>터칭보이스</em> — 함께 하는 연구는 연구윤리 심의(IRB) 승인을 받고 진행합니다</p>
       </div>
     </div>
   </div>
