@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>음향 지표</title>
+<!-- 부록 A6b(12/3 노아): 지터·시머·포먼트 같은 기본 음향 지표를 서버에서 백업·정밀 분석해 더 정확한 음향 정보를 준다.
+     A4(원음은 쌓지 않고 숫자로 배운다)와 맞춤: 백업은 본인 동의(기능 동의) · 원음은 본인 기록용 · 학습에는 숫자만.
+     폰에서 바로 = F0 · 빠르기 · 높낮이 폭 · CPPS · MPT (폰에서도 안정적인 것). 서버 정밀 분석은 단계적 적용(foot에 명시).
+     단계: 0 제목 · 1 폰에서 바로 · 2 서버에서 정밀하게 · 3 돌아가는 방식 -->
+<link rel="stylesheet" href="deck.css">
+<style>
+.lead{margin-top:.35em}
+.cols{display:grid;grid-template-columns:1fr 1.32fr 1fr;gap:1.4em;margin-top:1.5em;flex:1;min-height:0;margin-bottom:4.4em}
+.c{padding:1.3em 1.5em;display:flex;flex-direction:column;min-height:0}
+.c .n{font-size:.95em;font-weight:700;color:var(--gold);letter-spacing:.08em}
+.c h2{font-size:1.55em;font-weight:700;color:var(--plum);line-height:1.3;margin-top:.25em;letter-spacing:-.01em}
+.c h2 small{display:block;font-size:.6em;font-weight:500;color:var(--mute);margin-top:.2em;letter-spacing:0}
+.ms{display:flex;flex-direction:column;gap:.6em;margin-top:1.1em}
+.m{display:grid;grid-template-columns:7.2em 1fr;gap:.8em;align-items:center;border-radius:.7em;background:rgba(67,34,125,.07);padding:.75em .9em}
+.m b{font-size:1.18em;color:var(--plum);line-height:1.2}
+.m b small{display:block;font-size:.72em;font-weight:500;color:var(--mute)}
+.m span{font-size:1.02em;font-weight:500;line-height:1.38}
+.srv .m{background:rgba(168,146,90,.14);grid-template-columns:8.4em 1fr}
+.srv .m b{color:#5e4a20}
+.note{margin-top:auto;padding-top:.8em;font-size:.92em;font-weight:500;line-height:1.45;color:var(--ink);border-top:.1em solid rgba(67,34,125,.14)}
+.note b{color:var(--plum)}
+.flow{display:flex;flex-direction:column;gap:.75em;margin-top:1.1em}
+.flow div{display:flex;align-items:center;gap:.7em;font-size:1.12em;font-weight:500;line-height:1.32}
+.flow i{flex:none;width:1.8em;height:1.8em;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:.88em;color:#fff;background:var(--plum2)}
+.flow div.x i{background:var(--gold)}
+.flow small{display:block;font-size:.84em;color:var(--mute)}
+.badge{margin-top:auto;background:var(--plum);color:#fff;border-radius:.8em;padding:.75em 1em;font-size:1.05em;font-weight:700;line-height:1.4}
+.badge small{display:block;font-size:.78em;font-weight:500;color:#E9D9A6;margin-top:.25em}
+</style>
+<link rel="stylesheet" href="bg.css">
+</head>
+<body>
+<section class="slide" aria-label="부록: 음향 지표">
+  <div class="kicker">부록 · 음향 지표</div>
+  <h1>기본 음향 지표는 서버에서 한 번 더, 정밀하게 분석합니다</h1>
+  <p class="lead">음성 클리닉에서 쓰는 표준 음향 지표를 <b>진단이 아닌 관리용으로</b> — 백업에 동의한 사용자에게 더 정확한 음향 정보를 드립니다</p>
+
+  <div class="cols">
+    <div class="c glass" data-b="1">
+      <div class="n">01 · 폰에서 바로</div>
+      <h2>매일 체크와 유형 판정<small>폰 마이크에서도 안정적인 지표만</small></h2>
+      <div class="ms">
+        <div class="m"><b>F0<small>Hz</small></b><span>목소리 높이</span></div>
+        <div class="m"><b>말 빠르기<small>초당 음절</small></b><span>1초에 몇 음절을 말하나</span></div>
+        <div class="m"><b>높낮이 폭<small>반음</small></b><span>말할 때 오르내리는 범위</span></div>
+        <div class="m"><b>CPPS<small>dB</small></b><span>목소리 맑기를 보는 대표 지표 — 목 상태 5초 체크</span></div>
+        <div class="m"><b>MPT<small>초</small></b><span>'아~'를 한 숨에 얼마나 길게 내나</span></div>
+      </div>
+      <div class="note">앱을 열면 <b>몇 초 안에</b> 기기 안에서 바로 보여 줍니다</div>
+    </div>
+
+    <div class="c glass srv" data-b="2">
+      <div class="n">02 · 서버에서 정밀하게</div>
+      <h2>녹음 원본으로 미세한 떨림과 울림까지<small>폰 계산·압축·잡음에 흔들리는 지표를 서버에서 다시 분석</small></h2>
+      <div class="ms">
+        <div class="m"><b>Jitter 지터<small>주파수 떨림 · %</small></b><span>성대가 한 번 떨 때마다 <b>주기</b>가 얼마나 흔들리나</span></div>
+        <div class="m"><b>Shimmer 시머<small>진폭 떨림 · % · dB</small></b><span>한 번 떨 때마다 <b>소리 크기</b>가 얼마나 흔들리나</span></div>
+        <div class="m"><b>HNR<small>배음 대 잡음 · dB</small></b><span>소리 속 숨·잡음이 얼마나 섞였나</span></div>
+        <div class="m"><b>포먼트 F1·F2·F3<small>Hz</small></b><span>입·목 안 울림 공간의 모양 — 모음의 또렷함과 공명</span></div>
+        <div class="m"><b>배음 분포<small>dB</small></b><span>높은 배음 에너지 — 소리가 멀리 가는 힘(P01 노래 +14 dB)</span></div>
+      </div>
+      <div class="note">같은 사람의 지표를 <b>날짜순으로 쌓아</b> 변화 그래프와 리포트로 보여 줍니다</div>
+    </div>
+
+    <div class="c glass" data-b="3">
+      <div class="n">03 · 이렇게 돌아갑니다</div>
+      <h2>동의한 만큼만,<br>내 기록으로 백업</h2>
+      <div class="flow">
+        <div><i>1</i><span>녹음<small>마이크 보정을 끈 원음 48kHz</small></span></div>
+        <div><i>2</i><span>백업 동의 → 서버로<small>백업 기능을 켠 사용자만</small></span></div>
+        <div><i>3</i><span>녹음 품질 확인<small>소음 · 음량 · 끊김 — 나쁜 녹음은 '참고'로 표시</small></span></div>
+        <div><i>4</i><span>정밀 분석 → 지표 백업<small>Praat 기준 · 내 기록에 날짜별로</small></span></div>
+        <div class="x"><i>5</i><span>더 정확한 음향 정보<small>리포트 · 변화 그래프 · 맞춤 연습</small></span></div>
+      </div>
+      <div class="badge">원음은 내 기록용 · 학습에는 숫자만<small>진단하지 않습니다 — 필요하면 전문의 안내(부록 4)</small></div>
+    </div>
+  </div>
+
+  <div class="foot">Praat: 음성학·음성 클리닉 연구에서 널리 쓰는 음향 분석 프로그램 — 07 P01 선생님 7주 관찰도 이 방식으로 분석 · 폰 녹음은 기기마다 마이크가 달라 지터·시머·HNR은 한 번의 값보다 '같은 기기에서의 변화'로 보여 줌 · 서버 정밀 분석은 백업 기능과 함께 단계적으로 적용합니다</div>
+  <div class="tvq"><span>Find Your True Voice<small>로그인 없이 1분 · touchingvoice.app</small></span><img src="qr.svg" alt="목소리 검사 QR"></div>
+</section>
+<script src="deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>목소리 유형 16</title>
+<!-- 부록 A6(12/3 노아): 목소리 4가지를 둘씩 나눠 16유형 — 무엇을 재고, 어떤 기준으로 나누고, 앱이 무엇을 연습시키는지.
+     기준값은 라이브 voicetest.html과 같은 값(TH rate 4.8 · hnr 17 · range 9.5, REF_F0 남 110 · 여 195). 연습 문장은 TO_TIP 그대로.
+     높이 연습 규칙은 apptest.html 문구('하루 반음씩 최대 세 반음까지만').
+     단계: 0 제목 · 1 네 가지 축 · 2 16유형 · 3 앱이 주는 연습 -->
+<link rel="stylesheet" href="deck.css">
+<style>
+.lead{margin-top:.35em}
+.wrap{display:grid;grid-template-columns:1.55fr 1fr;gap:1.4em;margin-top:1.3em;flex:1;min-height:0;margin-bottom:4.4em}
+.lft{display:flex;flex-direction:column;gap:1.1em;min-height:0}
+.ax{padding:1em 1.2em;display:flex;flex-direction:column;gap:.5em}
+.hd{font-size:.9em;font-weight:700;color:var(--gold);letter-spacing:.08em}
+.row{display:grid;grid-template-columns:6.2em 12.4em 1fr 1fr;gap:.6em;align-items:stretch}
+.nm{display:flex;flex-direction:column;justify-content:center;border-radius:.7em;background:var(--plum);color:#fff;padding:.4em .7em}
+.nm b{font-size:1.3em;line-height:1.2}
+.nm small{font-size:.72em;font-weight:500;color:#E3CF98}
+.ms{display:flex;flex-direction:column;justify-content:center;font-size:.92em;font-weight:500;line-height:1.38}
+.ms em{font-style:normal;font-weight:700;color:var(--plum)}
+.ms small{display:block;font-size:.86em;color:var(--mute)}
+.p{border-radius:.7em;background:rgba(67,34,125,.07);padding:.45em .7em;display:flex;flex-direction:column;justify-content:center}
+.p.r{background:rgba(168,146,90,.15)}
+.p b{font-size:1em;color:var(--plum);line-height:1.25}
+.p.r b{color:#6f5a2c}
+.p b i{font-style:normal;font-size:1.25em;margin-right:.25em}
+.p span{font-size:.82em;font-weight:500;line-height:1.35;margin-top:.15em}
+.p span::before{content:"연습 · ";color:var(--gold);font-weight:700}
+.fl{padding:1em 1.2em;flex:1;min-height:0;display:flex;flex-direction:column}
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1.55fr;gap:.6em;align-items:stretch;margin-top:.55em;flex:1}
+.st{border-radius:.8em;background:rgba(255,255,255,.7);border:.08em solid rgba(67,34,125,.12);padding:.6em .8em;display:flex;flex-direction:column;justify-content:center;gap:.2em}
+.st .k{font-size:.78em;font-weight:700;color:var(--gold);letter-spacing:.06em}
+.st b{font-size:1.08em;color:var(--plum);line-height:1.3}
+.st span{font-size:.86em;font-weight:500;line-height:1.4}
+.st span em{font-style:normal;font-weight:700;color:var(--plum)}
+.ar{align-self:center;color:var(--gold);font-size:1.5em;font-weight:700}
+.st ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:.25em}
+.st li{font-size:.86em;font-weight:500;line-height:1.38}
+.st li em{font-style:normal;font-weight:700;color:var(--plum)}
+.st li.k2{color:var(--mute)}
+.safe{margin-top:.6em;font-size:.88em;font-weight:700;color:#fff;background:var(--plum);border-radius:.7em;padding:.45em .9em}
+.safe small{font-weight:500;color:#E3CF98;margin-left:.4em}
+.grid{padding:1em 1.1em;display:flex;flex-direction:column;min-height:0}
+.g{display:grid;grid-template-columns:5.4em repeat(4,1fr);gap:.4em .45em;margin-top:.5em;flex:1;min-height:0}
+.ch{font-size:.68em;font-weight:700;color:var(--mute);text-align:center;align-self:end;line-height:1.3}
+.ch b{display:block;color:var(--plum);font-size:1.25em;letter-spacing:.04em}
+.fam{border-radius:.7em;color:#fff;padding:.4em .5em;display:flex;flex-direction:column;justify-content:center;line-height:1.25}
+.fam b{font-size:1.02em}
+.fam small{font-size:.7em;font-weight:500;opacity:.9}
+.fam i{font-style:normal;font-size:.68em;font-weight:700;opacity:.8;letter-spacing:.06em}
+.t{border-radius:.7em;background:rgba(255,255,255,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.25em .2em .3em;text-align:center;min-height:0}
+.t img{width:3.5em;height:3.5em;border-radius:50%;object-fit:cover;display:block}
+.t b{font-size:.74em;letter-spacing:.04em;margin-top:.15em}
+.t span{font-size:.64em;font-weight:500;line-height:1.25;color:var(--ink)}
+.gn{margin-top:.55em;font-size:.82em;font-weight:500;line-height:1.45;color:var(--ink)}
+.gn b{color:var(--plum)}
+</style>
+<link rel="stylesheet" href="bg.css">
+</head>
+<body>
+<section class="slide" aria-label="부록: 목소리 유형 16">
+  <div class="kicker">부록 · 목소리 유형 16</div>
+  <h1>목소리를 4가지로 재고, 둘씩 나눠 16가지 유형으로 봅니다</h1>
+  <p class="lead">성격 검사가 아닙니다 — 문장 한 줄(약 40음절)을 읽은 소리에서 <b>듣는 사람이 받는 인상</b>을 숫자로 잽니다</p>
+
+  <div class="wrap">
+    <div class="lft">
+      <div class="ax glass" data-b="1">
+        <div class="hd">01 · 무엇을 재고, 어떤 기준으로 나누나</div>
+        <div class="row">
+          <div class="nm"><b>높이</b><small>Low · High</small></div>
+          <div class="ms"><span>말소리 가운데 높이 <em>F0</em></span><span>남 <em>110Hz</em> · 여 <em>195Hz</em><small>보다 낮으면 L, 높으면 H</small></span></div>
+          <div class="p"><b><i>L</i>낮은 · 힘 있고 듬직하게</b><span>문장 끝을 편하게 내려놓고, 아주 조금만 낮게</span></div>
+          <div class="p r"><b><i>H</i>높은 · 밝고 다정하게</b><span>첫 글자를 밝게 띄우고, 아주 조금만 높게</span></div>
+        </div>
+        <div class="row">
+          <div class="nm"><b>빠르기</b><small>Active · Unhurried</small></div>
+          <div class="ms"><span>1초에 말한 <em>음절 수</em></span><span><em>4.8음절</em> 이상<small>이면 A, 아래면 U</small></span></div>
+          <div class="p"><b><i>A</i>활발한 · 힘차고 신나게</b><span>한 문장을 한 숨에, 조금 더 빠르고 힘 있게</span></div>
+          <div class="p r"><b><i>U</i>천천히 · 차분해서 믿음이 가게</b><span>쉼표마다 숨 한 번 쉬고 천천히</span></div>
+        </div>
+        <div class="row">
+          <div class="nm"><b>소리 색깔</b><small>Dry · Breathy</small></div>
+          <div class="ms"><span>맑기 — 배음 대 잡음 <em>HNR</em></span><span><em>17dB</em> 이상<small>이면 D, 아래면 B (숨 섞임)</small></span></div>
+          <div class="p"><b><i>D</i>또렷한 · 한 글자씩 잘 들리게</b><span>소리를 입 앞으로 모아 또렷하게, 끝까지 힘 있게</span></div>
+          <div class="p r"><b><i>B</i>바람 섞인 · 부드럽고 포근하게</b><span>첫 글자에만 숨을 살짝 섞어 부드럽게</span></div>
+        </div>
+        <div class="row">
+          <div class="nm"><b>오르내림</b><small>Tuneful · Firm</small></div>
+          <div class="ms"><span>높낮이 폭 <em>(반음)</em></span><span><em>9.5반음</em> 이상<small>이면 T, 아래면 F</small></span></div>
+          <div class="p"><b><i>T</i>노래하듯 · 이야기처럼 재미있게</b><span>질문하듯, 노래하듯 크게 오르내리며</span></div>
+          <div class="p r"><b><i>F</i>흔들림 없는 · 귀에 잘 들어오게</b><span>한 높이로 차분하게, 흔들림 없이</span></div>
+        </div>
+      </div>
+
+      <div class="fl glass" data-b="3">
+        <div class="hd">03 · 앱이 주는 연습 — 다른 축만 바꿉니다</div>
+        <div class="steps">
+          <div class="st"><div class="k">① 지금 나</div><b>LUDF</b><span>믿음직한 비행기 기장<br>문장 한 줄로 판정</span></div>
+          <div class="ar">→</div>
+          <div class="st"><div class="k">② 되고 싶은 목소리</div><b>HUDT</b><span>다정한 선생님<br>16가지 중에서 직접 고름</span></div>
+          <div class="ar">→</div>
+          <div class="st"><div class="k">③ 매일 연습 → 다시 읽어 전·후 비교</div>
+            <ul>
+              <li><em>높이 L→H</em> · 첫 글자를 밝게, 아주 조금만 높게</li>
+              <li><em>오르내림 F→T</em> · 질문하듯 크게 오르내리며</li>
+              <li class="k2">빠르기 U · 소리 색깔 D는 같으니 그대로</li>
+            </ul>
+          </div>
+        </div>
+        <div class="safe">목 보호 규칙<small>높이는 하루 반음씩, 최대 세 반음까지만 · 숨 섞기(B)는 첫 글자에만</small></div>
+      </div>
+    </div>
+
+    <div class="grid glass" data-b="2">
+      <div class="hd">02 · 4가지 × 둘 = 16가지 목소리</div>
+      <div class="g">
+        <div></div>
+        <div class="ch"><b>D·T</b>또렷·노래하듯</div>
+        <div class="ch"><b>D·F</b>또렷·흔들림 없는</div>
+        <div class="ch"><b>B·T</b>바람·노래하듯</div>
+        <div class="ch"><b>B·F</b>바람·흔들림 없는</div>
+
+        <div class="fam" style="background:#43227D"><i>L·A</i><b>라 가족</b><small>이끄는 목소리</small></div>
+        <div class="t"><img src="img/types/LADT.webp" alt=""><b style="color:#43227D">LADT</b><span>천의 얼굴 성우</span></div>
+        <div class="t"><img src="img/types/LADF.webp" alt=""><b style="color:#43227D">LADF</b><span>든든한 헬스 트레이너</span></div>
+        <div class="t"><img src="img/types/LABT.webp" alt=""><b style="color:#43227D">LABT</b><span>분위기 있는 배우</span></div>
+        <div class="t"><img src="img/types/LABF.webp" alt=""><b style="color:#43227D">LABF</b><span>편안한 팟캐스트 진행자</span></div>
+
+        <div class="fam" style="background:#7A2E46"><i>L·U</i><b>루 가족</b><small>울리는 목소리</small></div>
+        <div class="t"><img src="img/types/LUDT.webp" alt=""><b style="color:#7A2E46">LUDT</b><span>울림 있는 다큐 내레이터</span></div>
+        <div class="t"><img src="img/types/LUDF.webp" alt=""><b style="color:#7A2E46">LUDF</b><span>믿음직한 비행기 기장</span></div>
+        <div class="t"><img src="img/types/LUBT.webp" alt=""><b style="color:#7A2E46">LUBT</b><span>새벽 감성 라디오 DJ</span></div>
+        <div class="t"><img src="img/types/LUBF.webp" alt=""><b style="color:#7A2E46">LUBF</b><span>인자한 교장선생님</span></div>
+
+        <div class="fam" style="background:#B98A2E"><i>H·A</i><b>하 가족</b><small>깨우는 목소리</small></div>
+        <div class="t"><img src="img/types/HADT.webp" alt=""><b style="color:#8a6420">HADT</b><span>통통 튀는 쇼호스트</span></div>
+        <div class="t"><img src="img/types/HADF.webp" alt=""><b style="color:#8a6420">HADF</b><span>발 빠른 현장 기자</span></div>
+        <div class="t"><img src="img/types/HABT.webp" alt=""><b style="color:#8a6420">HABT</b><span>반짝이는 아이돌</span></div>
+        <div class="t"><img src="img/types/HABF.webp" alt=""><b style="color:#8a6420">HABF</b><span>열정 폭발 일타강사</span></div>
+
+        <div class="fam" style="background:#D07A66"><i>H·U</i><b>후 가족</b><small>다독이는 목소리</small></div>
+        <div class="t"><img src="img/types/HUDT.webp" alt=""><b style="color:#a9533f">HUDT</b><span>다정한 선생님</span></div>
+        <div class="t"><img src="img/types/HUDF.webp" alt=""><b style="color:#a9533f">HUDF</b><span>반듯한 아나운서</span></div>
+        <div class="t"><img src="img/types/HUBT.webp" alt=""><b style="color:#a9533f">HUBT</b><span>가슴 뛰는 동기부여 강사</span></div>
+        <div class="t"><img src="img/types/HUBF.webp" alt=""><b style="color:#a9533f">HUBF</b><span>공감하는 상담사</span></div>
+      </div>
+      <div class="gn">유형마다 <b>어떻게 들리는지 · 좋은 점 · 조심할 점 · 연습</b>을 알려 줍니다. 좋고 나쁜 유형은 없습니다.</div>
+    </div>
+  </div>
+
+  <div class="foot">기준값 보정(11/5): 실제 말소리 녹음 76명(축제 자기소개 26 · 세미나 50)에 같은 규칙을 적용해 한 유형으로 몰리지 않게 맞춤(가장 많은 조합 22%) · 높이는 성별 평균 대비(13세 미만 260Hz) · 빠르기·맑기 기준은 사용자 기록이 쌓이면 다시 보정 · 진단이 아닌 '들리는 인상'입니다</div>
+  <div class="tvq"><span>Find Your True Voice<small>로그인 없이 1분 · touchingvoice.app</small></span><img src="qr.svg" alt="목소리 검사 QR"></div>
+</section>
+<script src="deck.js"></script>
+</body>
+</html>
