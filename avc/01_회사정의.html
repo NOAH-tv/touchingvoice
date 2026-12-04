@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>터칭보이스 · 회사 정의</title>
-<!-- 대본 v9 1장(0:00~0:15): 회사 정의 → 바로 총장님 부르기. 화면 = 앱 첫 화면 크게 -->
+<!-- 대본 v11 1장: 회사 정의 → 총장님 모시기. 화면 = 검사·앱 폰 두 대가 클릭 없이 저절로 나타남(12/4) -->
 <link rel="stylesheet" href="deck.css">
 <style>
 .slide{display:grid;grid-template-columns:1fr 40em;gap:3em;padding:3.4em 4.4em 3em}
@@ -23,6 +23,9 @@
 .r .p2{position:absolute;transform:translateX(8.5em) translateY(1.6em) rotate(3deg);height:40em;z-index:2}
 .tag{position:absolute;z-index:3;font-size:.95em;font-weight:700;color:var(--plum);background:rgba(255,255,255,.8);border-radius:99em;padding:.4em 1em;box-shadow:0 .4em 1.2em rgba(67,34,125,.15)}
 .t1{left:1.5em;top:2.4em}.t2{right:.2em;top:4.2em}
+/* 12/4 노아: 클릭 없이 앱 화면이 저절로 나타남(1→2 순서). translate로 움직여서 기울기(transform)는 그대로 */
+.auto{animation:rise 1s cubic-bezier(.2,.7,.2,1) var(--d) both}
+@keyframes rise{from{opacity:0;translate:0 3em}to{opacity:1;translate:0 0}}
 </style>
 <link rel="stylesheet" href="bg.css">
 </head>
@@ -36,13 +39,17 @@
     <p class="who"><b>대표 천우경</b> · 보컬 디렉터 · K-POP Producer</p>
   </div>
   <div class="r">
-    <div class="phone p1" data-b="1"><div class="scr"><img src="img/demo/vt_landing.jpg" alt="목소리 검사 첫 화면"></div></div>
-    <div class="phone p2" data-b="2"><div class="scr"><img src="img/demo/m_home.jpg" alt="앱 오늘 화면 · 오늘의 미션"></div></div>
-    <span class="tag t1" data-b="1">① 문장 한 줄로 검사</span>
-    <span class="tag t2" data-b="2">② 매일 관리하는 앱</span>
+    <div class="phone p1 auto" style="--d:.8s"><div class="scr"><img src="img/demo/vt_landing.jpg" alt="목소리 검사 첫 화면"></div></div>
+    <div class="phone p2 auto" style="--d:2.4s"><div class="scr"><img src="img/demo/m_home.jpg" alt="앱 오늘 화면 · 오늘의 미션"></div></div>
+    <span class="tag t1 auto" style="--d:1.4s">① 문장 한 줄로 검사</span>
+    <span class="tag t2 auto" style="--d:3s">② 매일 관리하는 앱</span>
   </div>
   <div class="tvq"><span>지금 검사해 보기<small>로그인 없이 1분 · touchingvoice.app</small></span><img src="qr.svg" alt="목소리 검사 QR"></div>
 </section>
 <script src="deck.js"></script>
+<script>/* ?still·?end(캡처·뒤로 왔을 때)는 바로 다 보이게. 전체 화면(F)으로 바뀌면 한 번 더 나타남 */
+(()=>{const A=[...document.querySelectorAll(".auto")],off=()=>A.forEach(e=>e.style.animation="none");
+if(/still|end/.test(location.search))return off();
+let t;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(()=>{off();document.body.offsetWidth;A.forEach(e=>e.style.animation="")},200)})})();</script>
 </body>
 </html>
