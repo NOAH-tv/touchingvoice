@@ -544,11 +544,11 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:0
 <!-- ═══ 협회(association) 컨셉 스킨 오버라이드 ═══ -->
 <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square.css">
 <style id="assoc-skin">
-@font-face{font-family:'Paperlogy';font-weight:300;font-display:swap;src:url('https://noah-tv.github.io/touchingvoice/Paperlogy-3Light.ttf') format('truetype')}
-@font-face{font-family:'Paperlogy';font-weight:400;font-display:swap;src:url('https://noah-tv.github.io/touchingvoice/Paperlogy-4Regular.ttf') format('truetype')}
-@font-face{font-family:'Paperlogy';font-weight:500;font-display:swap;src:url('https://noah-tv.github.io/touchingvoice/Paperlogy-5Medium.ttf') format('truetype')}
-@font-face{font-family:'Paperlogy';font-weight:600;font-display:swap;src:url('https://noah-tv.github.io/touchingvoice/Paperlogy-6SemiBold.ttf') format('truetype')}
-@font-face{font-family:'Paperlogy';font-weight:800;font-display:swap;src:url('https://noah-tv.github.io/touchingvoice/Paperlogy-7Bold.ttf') format('truetype')}
+@font-face{font-family:'Paperlogy';font-weight:300;font-display:swap;src:url('./Paperlogy-3Light.woff2') format('woff2'),url('./Paperlogy-3Light.ttf') format('truetype')}
+@font-face{font-family:'Paperlogy';font-weight:400;font-display:swap;src:url('./Paperlogy-4Regular.woff2') format('woff2'),url('./Paperlogy-4Regular.ttf') format('truetype')}
+@font-face{font-family:'Paperlogy';font-weight:500;font-display:swap;src:url('./Paperlogy-5Medium.woff2') format('woff2'),url('./Paperlogy-5Medium.ttf') format('truetype')}
+@font-face{font-family:'Paperlogy';font-weight:600;font-display:swap;src:url('./Paperlogy-6SemiBold.woff2') format('woff2'),url('./Paperlogy-6SemiBold.ttf') format('truetype')}
+@font-face{font-family:'Paperlogy';font-weight:800;font-display:swap;src:url('./Paperlogy-7Bold.woff2') format('woff2'),url('./Paperlogy-7Bold.ttf') format('truetype')}
 :root{
   --cream:#F5EEE0; --cream-2:#EFE6D6; --paper:#FBF7EC;
   --plum:#43227D; --plum-2:#5B3A8E; --plum-soft:#8B6BB8;
@@ -581,6 +581,9 @@ body::before{display:none !important}
 .rtab.locked{opacity:.5}
 #acadGate{position:fixed;inset:0;z-index:9999;background:var(--paper);display:flex;align-items:center;justify-content:center;color:var(--plum);font-weight:800;font-size:1.05rem}
 .acad-lock{position:absolute;inset:0;z-index:5;background:rgba(251,247,236,.66);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:inherit;text-align:center;color:var(--plum);font-weight:800;padding:20px;line-height:1.55}
+.week.wk-done .week-w::after{content:" ✓";color:#2e8b57;font-style:normal}
+.tv-resume-note{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;max-width:calc(100% - 32px);background:#43227D;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:opacity .5s}
+.tv-resume-note.out{opacity:0}
 </style>
 </head>
 <body>
@@ -765,6 +768,8 @@ function toggleWeek(w){
     w.classList.remove('open');
   }else{
     w.classList.add('open');
+    if(window.tvProg) tvProg.week(w.dataset.key);
+    if(window.tvpScan) tvpScan();
     setTimeout(function(){ if(w.classList.contains('open') && body) body.style.overflow = 'visible'; }, 520);
   }
 }
@@ -789,7 +794,7 @@ window.addEventListener('message', function(e){
 });
 function weekHtml(prog, wk){
   var hasScript = SCRIPTS[prog.id] && SCRIPTS[prog.id][wk.w];
-  return '<div class="week"><div class="week-head" onclick="toggleWeek(this.parentElement)">'+
+  return '<div class="week" data-key="'+prog.id+'|'+wk.w+'"><div class="week-head" onclick="toggleWeek(this.parentElement)">'+
     '<div class="week-w">'+wk.w+'</div><div class="week-t">'+wk.t+'</div><div class="week-d">'+wk.d+'</div>'+
     (hasScript?'<span class="week-script-badge">60분 스크립트</span>':'')+
     '<div class="week-arrow">\u2304</div></div>'+
@@ -1502,16 +1507,28 @@ function submitMock(){
   }
   var token = localStorage.getItem('tv_assoc_token');
   if(!token){ toLogin(); return; }
+  var granted = false, cached = null;
+  try{ cached = JSON.parse(localStorage.getItem('tv_acad_me') || 'null'); }catch(e){}
+  function grant(member){
+    granted = true; window.TV_ME = member;
+    var lv = member.level, role = member.role, rank = RANK[lv] || 0;
+    var acc = { 0:(role==='admin'||rank>=1), 1:(role==='admin'||rank>=3), 2:(role==='admin'||rank>=4) };
+    window.TV_ACC = acc;
+    applyGate(acc, member, role);
+    ov.remove();
+    setTimeout(function(){ if(window.tvResume) tvResume(); }, 0);
+  }
+  // 협회 페이지가 확인해 둔 로그인 정보(12시간)가 있으면 바로 연다. 서버 확인은 뒤에서 하고, 실패하면 로그인으로 보낸다.
+  if(cached && cached.token === token && cached.member && Date.now() - cached.t < 12*3600*1000) grant(cached.member);
   fetch(EXEC, {method:'POST', body: JSON.stringify({action:'me', data:{token:token}})})
     .then(function(r){ return r.json(); })
     .then(function(res){
-      if(res.status !== 'ok'){ localStorage.removeItem('tv_assoc_token'); toLogin(); return; }
-      var lv = res.member.level, role = res.member.role, rank = RANK[lv] || 0;
-      var acc = { 0:(role==='admin'||rank>=1), 1:(role==='admin'||rank>=3), 2:(role==='admin'||rank>=4) };
-      applyGate(acc, res.member, role);
-      ov.remove();
+      if(res.status !== 'ok'){ localStorage.removeItem('tv_assoc_token'); localStorage.removeItem('tv_acad_me'); toLogin(); return; }
+      try{ localStorage.setItem('tv_acad_me', JSON.stringify({token:token, member:res.member, t:Date.now()})); }catch(e){}
+      if(!granted) grant(res.member);
+      else if(res.member.level !== TV_ME.level || res.member.role !== TV_ME.role) location.reload();  // 그사이 등급이 바뀐 경우
     })
-    .catch(function(){ localStorage.removeItem('tv_assoc_token'); toLogin(); });
+    .catch(function(){ if(!granted){ localStorage.removeItem('tv_assoc_token'); toLogin(); } });
 
   function lock(el, msg){
     if(getComputedStyle(el).position === 'static') el.style.position = 'relative';
@@ -1548,6 +1565,42 @@ function submitMock(){
   }
 })();
 
+/* ─── 이어보기: 사용자별 마지막 주차·영상 위치 기록 (이 기기에 저장) ─── */
+(function(){
+  function fmt(t){ t=Math.max(0,Math.floor(t||0)); var m=Math.floor(t/60), s=t%60; return m+':'+(s<10?'0':'')+s; }
+  function key(){ var m=window.TV_ME; return (m && m.email) ? 'tv_prog_'+m.email : null; }
+  function load(){ var k=key(), p=null; if(k) try{ p=JSON.parse(localStorage.getItem(k)); }catch(e){}
+    p=p||{}; p.pos=p.pos||{}; p.done=p.done||{}; return p; }
+  function save(p){ var k=key(); if(k) try{ localStorage.setItem(k, JSON.stringify(p)); }catch(e){} }
+  function markDone(){ var p=load();
+    document.querySelectorAll('.week').forEach(function(w){ var b=w.querySelector('.tvp[data-vid]');
+      w.classList.toggle('wk-done', !!(b && p.done[b.dataset.vid])); }); }
+  window.tvProg = {
+    get: load,
+    pos: function(vid, sec, dur){ var p=load();
+      if(dur && sec >= dur-15){ p.done[vid]=1; delete p.pos[vid]; }
+      else if(sec > 5) p.pos[vid]=Math.floor(sec);
+      p.t=Date.now(); save(p); markDone(); },
+    week: function(k){ if(!k) return; var p=load(); p.last=k; save(p); }
+  };
+  function note(msg){
+    var n=document.createElement('div'); n.className='tv-resume-note'; n.textContent=msg;
+    document.body.appendChild(n); setTimeout(function(){ n.classList.add('out'); }, 5000); setTimeout(function(){ n.remove(); }, 5600);
+  }
+  window.tvResume = function(){
+    markDone(); var p=load(); if(!p.last) return;
+    var w=document.querySelector('.week[data-key="'+String(p.last).replace(/"/g,'')+'"]'); if(!w) return;
+    var room=w.closest('.room'); if(!room) return; var i=+room.dataset.i;
+    if(window.TV_ACC && !TV_ACC[i]) return;
+    if(typeof openRoom==='function') openRoom(i);
+    if(typeof go==='function') go('programs');
+    if(!w.classList.contains('open')) toggleWeek(w);
+    var b=w.querySelector('.tvp[data-vid]'), s=b && p.pos[b.dataset.vid];
+    note('지난번 학습: '+w.querySelector('.week-w').textContent+' '+w.querySelector('.week-t').textContent+(s ? ' · '+fmt(s)+'부터 이어서 재생' : ''));
+    setTimeout(function(){ w.scrollIntoView({behavior:'smooth', block:'start'}); }, 450);
+  };
+})();
+
 /* ─── 터칭보이스 커스텀 플레이어 (유튜브 컨트롤 전면 차단) ─── */
 (function(){
   var players=[], apiReady=false, pending=[];
@@ -1566,20 +1619,23 @@ function submitMock(){
         fsBtn=box.querySelector('.tvp-fs'),
         timer=null, yt=null;
 
+    var pr0 = window.tvProg ? tvProg.get() : null, start0 = (pr0 && pr0.pos[vid]) || 0, lastSave = 0;
+    function savePos(){ lastSave = Date.now(); if(window.tvProg && yt && yt.getCurrentTime) tvProg.pos(vid, yt.getCurrentTime()||0, yt.getDuration()||0); }
+    window.addEventListener('pagehide', function(){ if(yt && yt.getPlayerState && yt.getPlayerState()===YT.PlayerState.PLAYING) savePos(); });
     yt = new YT.Player(stage, {
       videoId: vid,
       host: 'https://www.youtube-nocookie.com',
       playerVars: { controls:0, disablekb:1, rel:0, modestbranding:1, playsinline:1,
-                    fs:0, iv_load_policy:3, cc_load_policy:0, showinfo:0 },
+                    fs:0, iv_load_policy:3, cc_load_policy:0, showinfo:0, start:start0 },
       events: {
-        onReady: function(){ hideCaptions(); time.textContent = '0:00 / ' + fmt(yt.getDuration()); },
+        onReady: function(){ hideCaptions(); time.textContent = fmt(start0) + ' / ' + fmt(yt.getDuration()); },
         onStateChange: function(e){
           var playing = (e.data === YT.PlayerState.PLAYING);
           if(playing) hideCaptions();   // 재생 시 뒤늦게 켜지는 자동자막까지 차단
           box.classList.toggle('playing', playing);
           play.textContent = playing ? '‖' : '▶';
           if(playing){ if(!timer) timer=setInterval(tick, 250); }
-          else { clearInterval(timer); timer=null; tick(); }
+          else { clearInterval(timer); timer=null; tick(); if(e.data===YT.PlayerState.PAUSED || e.data===YT.PlayerState.ENDED) savePos(); }
         }
       }
     });
@@ -1598,6 +1654,7 @@ function submitMock(){
       var d=yt.getDuration()||0, c=yt.getCurrentTime()||0;
       fill.style.width = d ? (c/d*100)+'%' : '0';
       time.textContent = fmt(c)+' / '+fmt(d);
+      if(c > 0 && Date.now()-lastSave > 10000) savePos();
     }
     function toggle(){
       if(!yt || !yt.getPlayerState) return;
@@ -1619,8 +1676,9 @@ function submitMock(){
     players.push(yt);
   }
 
+  function shown(b){ var w=b.closest('.week'); return !w || w.classList.contains('open'); }  // 접힌 주차 영상은 펼칠 때 만든다
   function scan(){
-    var list=document.querySelectorAll('.tvp[data-vid]');
+    var list=[].filter.call(document.querySelectorAll('.tvp[data-vid]'), shown);
     if(!list.length) return;
     if(!apiReady){ pending.push(1); loadApi(); return; }
     list.forEach(build);
@@ -1638,7 +1696,7 @@ function submitMock(){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', scan);
   else scan();
   // 아코디언 등으로 나중에 DOM이 붙는 경우 대비
-  new MutationObserver(function(){ if(apiReady) document.querySelectorAll('.tvp[data-vid]').forEach(build); })
+  new MutationObserver(function(){ if(apiReady) [].filter.call(document.querySelectorAll('.tvp[data-vid]'), shown).forEach(build); })
     .observe(document.documentElement, {childList:true, subtree:true});
 })();
 
