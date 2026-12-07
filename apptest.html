@@ -2378,7 +2378,7 @@ function openOB(){OB={k:"hi",u:{...(loadUser()||{})}};$("ob").hidden=false;docum
 function obAuthed(me){if(!me||$("ob").hidden||!["hi","join"].includes(OB.k))return;const u=OB.u;u.via=me.via||"google";if(!u.name&&me.name)u.name=me.name.split(" ")[0].slice(0,20);
  if(OB.gate){closeOB();maybeAd()}else if(OB.login&&u.cur&&u.tgt)obFinish(false);else obGo("info")}
 
-function authGate(){if(!/(^|\.)touchingvoice\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))return;let ob=null;try{ob=localStorage.getItem("tv_ob")}catch(e){}if(!ob){if($("ob").hidden)openOB();return}
+function authGate(){if(!/(^|\.)touchingvoice\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))return;$("setsheet").hidden=true;let ob=null;try{ob=localStorage.getItem("tv_ob")}catch(e){}if(!ob){if($("ob").hidden)openOB();return}
  if(!$("ob").hidden&&OB.gate)return;OB={k:"join",u:{...(loadUser()||{})},login:true,gate:true};$("ob").hidden=false;document.body.style.overflow="hidden";renderOB()}
 function closeOB(){if(REC.on)recCancel();$("ob").hidden=true;document.body.style.overflow=""}
 const obGo=k=>{OB.k=k;renderOB();$("ob-body").scrollTop=0};
