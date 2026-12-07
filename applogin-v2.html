@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>터칭보이스 로그인</title>
+<style>:root{color-scheme:light dark}body{margin:0;min-height:100dvh;display:grid;place-items:center;font:17px/1.6 -apple-system,system-ui,sans-serif;background:#F5EEE0;color:#43227D;text-align:center;padding:24px;box-sizing:border-box}@media(prefers-color-scheme:dark){body{background:#100C1A;color:#E8DDFB}}</style></head>
+<body><p id="m" role="status">로그인 창으로 이동하고 있어요…</p>
+<script type="module">
+const B="https://www.gstatic.com/firebasejs/12.18.0/",params=new URLSearchParams(location.search),via=params.get("via"),state=params.get("state"),key="tv_applogin_v2";
+// Apple uses the native iOS authorization sheet; static auth helpers cannot handle Apple's POST callback.
+const valid=via==="google"&&params.getAll("via").length===1&&params.getAll("state").length===1&&/^[A-Za-z0-9_-]{32,128}$/.test(state||"");
+const done=q=>{sessionStorage.removeItem(key);document.getElementById("m").textContent="앱으로 돌아가는 중이에요…";location.replace("tvapp://login#"+new URLSearchParams({...q,via,state}))};
+if(!valid){document.getElementById("m").textContent="앱에서 로그인을 다시 시작해 주세요."}
+else try{
+ const[app,a]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js")]);
+ const auth=a.getAuth(app.initializeApp({apiKey:"AIzaSyALL2p6zE5_AzS6V025MzPElXqjUUhhqp8",authDomain:"touchingvoice.app",projectId:"touchingvoice-d1b1b",appId:"1:548781546332:web:b5b60389e164858e627f99"},"applogin-v2"));
+ await a.setPersistence(auth,a.browserSessionPersistence);
+ const pending=JSON.parse(sessionStorage.getItem(key)||"null"),r=await a.getRedirectResult(auth);
+ if(r){
+  const c=a.GoogleAuthProvider.credentialFromResult(r),age=Date.now()-pending?.at;
+  const matches=pending&&pending.state===state&&pending.via===via&&Number.isFinite(age)&&age>=0&&age<300000&&c?.providerId==="google.com";
+  await a.signOut(auth);
+  done(matches&&c.idToken?{id:c.idToken,at:c.accessToken||"",nonce:c.nonce||""}:{err:"auth/invalid-credential"});
+ }else if(pending&&pending.state===state){await a.signOut(auth);done({err:"auth/popup-closed-by-user"})}
+ else{
+  sessionStorage.setItem(key,JSON.stringify({state,via,at:Date.now()}));
+  const provider=new a.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});
+  await a.signInWithRedirect(auth,provider);
+ }
+}catch(e){done({err:/^auth\/[a-z-]+$/.test(e?.code||"")?e.code:"auth/internal-error"})}
+</script></body></html>
