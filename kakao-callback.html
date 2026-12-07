@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>터칭보이스 로그인</title>
+<style>body{margin:0;padding:32px;min-height:100dvh;box-sizing:border-box;display:grid;place-content:center;gap:20px;text-align:center;font:17px/1.6 system-ui;background:#F5EEE0;color:#43227D}a{padding:12px 20px;border-radius:12px;background:#43227D;color:white;text-decoration:none}[hidden]{display:none}</style></head>
+<body><p id="m" role="status">로그인 결과를 확인하고 있어요…</p><a id="back" hidden>터칭보이스로 돌아가기</a>
+<script>
+(()=>{
+ const q=new URLSearchParams(location.search),state=q.get("state"),code=q.get("code"),error=q.get("error"),m=document.getElementById("m"),back=document.getElementById("back");
+ history.replaceState(null,"",location.pathname);
+ try{
+  if(location.origin!=="https://touchingvoice.app"||!["state","code","error"].every(k=>q.getAll(k).length<=1)||!/^[wn]_[A-Za-z0-9_-]{43}$/.test(state||"")||(!error&&!/^[A-Za-z0-9._~-]{1,2048}$/.test(code||"")))throw Error();
+  let target;
+  if(state.startsWith("n_")){
+   target="tvapp://login#"+new URLSearchParams(error?{via:"kakao",state,err:"auth/popup-closed-by-user"}:{via:"kakao",state,code});
+  }else{
+   const p=JSON.parse(sessionStorage.getItem("tv_kakao_pending")||"null");
+   if(!p||p.state!==state||Date.now()-p.at<0||Date.now()-p.at>=300000||!["/apptest.html","/app-en.html"].includes(p.page))throw Error();
+   target=p.page+"#"+new URLSearchParams(error?{kakao_state:state,kakao_error:"cancelled"}:{kakao_state:state,kakao_code:code});
+  }
+  back.href=target;back.hidden=false;m.textContent="터칭보이스로 돌아가 로그인을 마쳐 주세요.";
+  location.replace(target);
+ }catch(e){m.textContent="로그인이 만료됐거나 올바른 요청이 아니에요. 앱에서 다시 시작해 주세요.";back.href="/apptest.html";back.hidden=false}
+})();
+</script></body></html>
