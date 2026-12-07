@@ -3159,7 +3159,7 @@ function spAttach(ta,box){let prev=null,done=0,tm=0;
 
 
 const NAVER_AUTH_URL="https://script.google.com/macros/s/AKfycbyTz_tZeZ-bExmnPT-J3M92UrWuMwDPrmmoY7tILCbK8VYkMX477S4BMJ8ynL-Fa-k/exec";
-const KAKAO_CLIENT_ID=""; // Enable after Kakao registration and server configuration.
+const KAKAO_CLIENT_ID="0c73c448b7b3a8621a153d2fa90a4ff4"; // Public REST API key; secret stays on the server.
 function socialLogin(provider,authorize,clientID){
  const KEY="tv_"+provider+"_pending",FAIL=c=>Object.assign(new Error(c),{code:provider+"/"+c});let starting=false;
  const enabled=()=>!!clientID&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(NAVER_AUTH_URL);
