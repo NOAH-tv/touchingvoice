@@ -168,7 +168,7 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:0
 .video-slot .vhint{font-size:.7rem; color:var(--plum-soft); margin-top:.15rem}
 .video-slot iframe{width:100%; aspect-ratio:16/9; border:0; border-radius:8px}
 /* 강의 영상을 맨 위에 고정 — 아래 설명을 스크롤하며 영상을 계속 볼 수 있게 */
-.lesson-video{position:sticky; top:.4rem; z-index:6; background:var(--paper); border-radius:12px; margin-bottom:1.1rem}
+.lesson-video{position:sticky; top:calc(var(--tbh,0px) + .4rem); z-index:6; background:var(--paper); border-radius:12px; margin-bottom:1.1rem}
 .lesson-video .video-slot{margin-top:0}
 /* 넓은 화면에서 고정 영상이 화면을 다 가리지 않게 — 영상 높이를 화면의 약 45%로 제한, 가운데 정렬 */
 .lesson-video .video-slot{max-width:calc(45vh * 16 / 9 + 2.2rem); margin-left:auto; margin-right:auto}
@@ -799,6 +799,9 @@ document.addEventListener('click', function(e){
     }
   }
 });
+/* 고정 영상이 상단 메뉴바 밑에 가려지지 않게 메뉴바 높이를 CSS 변수로 */
+(function(){ function tbh(){ var t=document.querySelector('.topbar'); if(t) document.documentElement.style.setProperty('--tbh', t.offsetHeight+'px'); }
+  tbh(); window.addEventListener('resize', tbh); window.addEventListener('load', tbh); })();
 window.addEventListener('message', function(e){
   var d=e.data; if(!d || d.type!=='gyojae:height') return;
   document.querySelectorAll('.gyo-frame').forEach(function(f){ try{ if(f.contentWindow===e.source) f.style.height=(d.height+8)+'px'; }catch(err){} });
