@@ -170,6 +170,8 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:0
 /* 강의 영상을 맨 위에 고정 — 아래 설명을 스크롤하며 영상을 계속 볼 수 있게 */
 .lesson-video{position:sticky; top:.4rem; z-index:6; background:var(--paper); border-radius:12px; margin-bottom:1.1rem}
 .lesson-video .video-slot{margin-top:0}
+/* 넓은 화면에서 고정 영상이 화면을 다 가리지 않게 — 영상 높이를 화면의 약 45%로 제한, 가운데 정렬 */
+.lesson-video .video-slot{max-width:calc(45vh * 16 / 9 + 2.2rem); margin-left:auto; margin-right:auto}
 /* 열린 주차는 overflow를 풀어야 상단 고정(sticky) 영상이 작동한다 (.week-body는 toggleWeek가 처리) */
 .week.open{overflow:visible}
 .lesson-tabs{display:flex; gap:.4rem; margin:0 0 1rem; border-bottom:1px solid var(--line)}
@@ -1495,7 +1497,7 @@ function submitMock(){
 <script>
 (function(){
   var ASSOC = 'association.html';
-  var EXEC = 'https://script.google.com/macros/s/AKfycbyNuWzvVD6Vjx5-fsAWhkSR5WAJjI2gDIZu8JboZsy4bqKJ44RH23-j3HCgPqWwBC9XMg/exec';
+  var EXEC = window.TV_EXEC = 'https://script.google.com/macros/s/AKfycbyNuWzvVD6Vjx5-fsAWhkSR5WAJjI2gDIZu8JboZsy4bqKJ44RH23-j3HCgPqWwBC9XMg/exec';
   var RANK = {'없음':0,'2급수강':1,'2급':2,'1급수강':3,'1급':4};
   var EMBED = /[?&]embed=1/.test(location.search) || window.self !== window.top; // 협회 온라인 강의실에 임베드된 경우
   if(EMBED) document.documentElement.classList.add('embed');
@@ -1516,7 +1518,7 @@ function submitMock(){
     window.TV_ACC = acc;
     applyGate(acc, member, role);
     ov.remove();
-    setTimeout(function(){ if(window.tvResume) tvResume(); }, 0);
+    setTimeout(function(){ if(window.tvResume) tvResume(); if(window.tvProg) tvProg.pull(); }, 0);
   }
   // 협회 페이지가 확인해 둔 로그인 정보(12시간)가 있으면 바로 연다. 서버 확인은 뒤에서 하고, 실패하면 로그인으로 보낸다.
   if(cached && cached.token === token && cached.member && Date.now() - cached.t < 12*3600*1000) grant(cached.member);
@@ -1565,7 +1567,7 @@ function submitMock(){
   }
 })();
 
-/* ─── 이어보기: 사용자별 마지막 주차·영상 위치 기록 (이 기기에 저장) ─── */
+/* ─── 이어보기: 사용자별 마지막 주차·영상 위치 기록 (이 기기 + 서버 Progress 시트, 기기 바꿔도 이어짐) ─── */
 (function(){
   function fmt(t){ t=Math.max(0,Math.floor(t||0)); var m=Math.floor(t/60), s=t%60; return m+':'+(s<10?'0':'')+s; }
   function key(){ var m=window.TV_ME; return (m && m.email) ? 'tv_prog_'+m.email : null; }
@@ -1580,9 +1582,40 @@ function submitMock(){
     pos: function(vid, sec, dur){ var p=load();
       if(dur && sec >= dur-15){ p.done[vid]=1; delete p.pos[vid]; }
       else if(sec > 5) p.pos[vid]=Math.floor(sec);
-      p.t=Date.now(); save(p); markDone(); },
-    week: function(k){ if(!k) return; var p=load(); p.last=k; save(p); }
+      p.t=Date.now(); save(p); markDone(); push(hiding); },
+    week: function(k){ if(!k) return; var p=load(); p.last=k; p.t=Date.now(); save(p); push(true); },
+    pull: pull
   };
+  // 서버 동기화 — 백엔드 mergeProgress_ 와 같은 규칙: 최신 t의 last, 완료는 합집합, 위치는 최신 우선
+  function merge(a, b){
+    a=a||{}; b=b||{}; var nb=(b.t||0) >= (a.t||0), n=nb?b:a, o=nb?a:b, r={pos:{}, done:{}, t:Math.max(a.t||0,b.t||0)};
+    if(n.last||o.last) r.last=n.last||o.last;
+    [o.done,n.done].forEach(function(d){ for(var v in (d||{})) r.done[v]=1; });
+    for(var v in (o.pos||{})) if(!r.done[v]) r.pos[v]=o.pos[v];
+    for(v in (n.pos||{})) r.pos[v]=n.pos[v];
+    return r;
+  }
+  var lastPush=0, hiding=false;
+  function push(now){
+    var tk=localStorage.getItem('tv_assoc_token'); if(!tk || !window.TV_EXEC || !key()) return;
+    if(!now && Date.now()-lastPush < 30000) return; lastPush=Date.now();
+    try{ fetch(TV_EXEC, {method:'POST', keepalive:true, body: JSON.stringify({action:'saveProgress', data:{token:tk, data:load()}})}).catch(function(){}); }catch(e){}
+  }
+  function pull(){
+    var tk=localStorage.getItem('tv_assoc_token'); if(!tk || !window.TV_EXEC || !key()) return;
+    fetch(TV_EXEC, {method:'POST', body: JSON.stringify({action:'getProgress', data:{token:tk}})})
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if(!res || res.status!=='ok') return;
+        var loc=load(), m=merge(loc, res.data), had=!!loc.last;
+        save(m); markDone();
+        if(JSON.stringify(m)!==JSON.stringify(res.data||{})) push(true);   // 이 기기에만 있던 기록을 서버로
+        if(!had && m.last && !document.querySelector('.week.open')) tvResume();   // 새 기기: 서버 기록으로 이어보기
+      }).catch(function(){});
+  }
+  // 이 리스너가 플레이어의 pagehide 저장보다 먼저 등록되므로, hiding 표시 후 플레이어가 저장하면 그때도 바로 보낸다
+  window.addEventListener('pagehide', function(){ hiding=true; push(true); });
+  window.addEventListener('pageshow', function(){ hiding=false; });
   function note(msg){
     var n=document.createElement('div'); n.className='tv-resume-note'; n.textContent=msg;
     document.body.appendChild(n); setTimeout(function(){ n.classList.add('out'); }, 5000); setTimeout(function(){ n.remove(); }, 5600);
