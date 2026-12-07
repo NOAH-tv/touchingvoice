@@ -1049,17 +1049,19 @@ let ME = null;
 async function refreshMe(){
   if(!TOKEN){ ME = null; renderNav(); return; }
   const r = await api('me', { token: TOKEN });
-  if(r.status === 'ok'){ ME = r.member; ME.enrollments = r.enrollments || []; }
-  else { TOKEN = ''; localStorage.removeItem('tv_assoc_token'); ME = null; }
+  if(r.status === 'ok'){ ME = r.member; ME.enrollments = r.enrollments || []; cacheMe(); }
+  else { TOKEN = ''; localStorage.removeItem('tv_assoc_token'); localStorage.removeItem('tv_acad_me'); ME = null; }
   renderNav();
 }
 function setSession(token, member){
   TOKEN = token; localStorage.setItem('tv_assoc_token', token);
-  ME = member; ME.enrollments = ME.enrollments || []; renderNav();
+  ME = member; ME.enrollments = ME.enrollments || []; cacheMe(); renderNav();
 }
+// 강의실(academy)이 로그인 확인을 다시 기다리지 않도록 확인 결과를 넘겨 둔다
+function cacheMe(){ try{ localStorage.setItem('tv_acad_me', JSON.stringify({ token: TOKEN, member: ME, t: Date.now() })); }catch(e){} }
 async function doLogout(){
   await api('logout', { token: TOKEN });
-  TOKEN = ''; localStorage.removeItem('tv_assoc_token'); ME = null;
+  TOKEN = ''; localStorage.removeItem('tv_assoc_token'); localStorage.removeItem('tv_acad_me'); ME = null;
   renderNav(); toast('로그아웃되었습니다'); location.hash = '#home';
 }
 
