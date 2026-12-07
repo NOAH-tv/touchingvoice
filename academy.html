@@ -172,6 +172,13 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:0
 .lesson-video .video-slot{margin-top:0}
 /* 넓은 화면에서 고정 영상이 화면을 다 가리지 않게 — 영상 높이를 화면의 약 45%로 제한, 가운데 정렬 */
 .lesson-video .video-slot{max-width:calc(45vh * 16 / 9 + 2.2rem); margin-left:auto; margin-right:auto}
+/* 넓은 화면: 왼쪽 강의 영상(고정) · 오른쪽 교재/스크립트(스크롤) */
+@media(min-width:1100px){
+  .room-body{max-width:1560px}
+  .lesson{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:1.6rem; align-items:start}
+  .lesson-video{margin-bottom:0}
+  .lesson-video .video-slot{max-width:none}
+}
 /* 열린 주차는 overflow를 풀어야 상단 고정(sticky) 영상이 작동한다 (.week-body는 toggleWeek가 처리) */
 .week.open{overflow:visible}
 .lesson-tabs{display:flex; gap:.4rem; margin:0 0 1rem; border-bottom:1px solid var(--line)}
@@ -755,12 +762,12 @@ function lessonHtml(prog, wk){
   var hasGyo = (prog.id==='level2') && wkNum>=1 && wkNum<=16;
   var scriptInner = '<div class="lesson-meta"><b>수업 목표</b> \u00B7 '+sc.goal+'<br><b>준비물</b> \u00B7 '+sc.materials+refChips+'</div>'+
     '<div class="timeline">'+tl+'</div>'+blocks;
-  if(!hasGyo) return '<div class="lesson"><div class="lesson-video">'+vid+'</div>'+scriptInner+'</div>';
-  return '<div class="lesson"><div class="lesson-video">'+vid+'</div>'+
+  if(!hasGyo) return '<div class="lesson"><div class="lesson-video">'+vid+'</div><div class="lesson-side">'+scriptInner+'</div></div>';
+  return '<div class="lesson"><div class="lesson-video">'+vid+'</div><div class="lesson-side">'+
     '<div class="lesson-tabs"><button type="button" class="ltab active" data-lt="script">강의 스크립트</button><button type="button" class="ltab" data-lt="book">📖 교재</button></div>'+
     '<div class="lpanel" data-lp="script">'+scriptInner+'</div>'+
     '<div class="lpanel" data-lp="book" hidden><div class="gyo-wrap" data-week="'+wkNum+'"></div></div>'+
-    '</div>';
+    '</div></div>';
 }
 /* 주차 열기/닫기 — 열기 애니메이션이 끝나면 overflow를 풀어 상단 고정(sticky) 영상이 작동하게 한다 */
 function toggleWeek(w){
@@ -772,6 +779,8 @@ function toggleWeek(w){
     w.classList.add('open');
     if(window.tvProg) tvProg.week(w.dataset.key);
     if(window.tvpScan) tvpScan();
+    // 넓은 화면(좌 영상·우 교재)에서는 교재 탭을 바로 연다
+    if(window.matchMedia && matchMedia('(min-width:1100px)').matches){ var bt=w.querySelector('.ltab[data-lt="book"]'); if(bt && !bt.classList.contains('active')) bt.click(); }
     setTimeout(function(){ if(w.classList.contains('open') && body) body.style.overflow = 'visible'; }, 520);
   }
 }
