@@ -13,7 +13,7 @@
    target="tvapp://login#"+new URLSearchParams(error?{via:"naver",state,err:"auth/popup-closed-by-user"}:{via:"naver",state,code});
   }else{
    const p=JSON.parse(sessionStorage.getItem("tv_naver_pending")||"null");
-   if(!p||p.state!==state||Date.now()-p.at<0||Date.now()-p.at>=300000||!["/apptest.html","/app-en.html"].includes(p.page))throw Error();
+   if(!p||p.state!==state||Date.now()-p.at<0||Date.now()-p.at>=300000||!["/apptest.html","/app-en.html","/app.html"].includes(p.page))throw Error();
    target=p.page+"#"+new URLSearchParams(error?{naver_state:state,naver_error:"cancelled"}:{naver_state:state,naver_code:code});
   }
   back.href=target;back.hidden=false;m.textContent="터칭보이스로 돌아가 로그인을 마쳐 주세요.";
