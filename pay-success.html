@@ -43,9 +43,9 @@ dd.big{font-size:22px;color:var(--plum)}
 <header class="top"><a href="lesson.html"><img src="tv_logo_beige.png" alt="터칭보이스" width="76" height="24"></a></header>
 <main>
   <section class="card" aria-live="polite">
-    <p class="state" id="state"><span class="spin" aria-hidden="true"></span><span id="stateText">결제를 확인하고 있어요</span></p>
+    <p class="state" id="state"><span class="spin" aria-hidden="true"></span><span id="stateText">결제를 확인하고 있습니다</span></p>
     <h1 id="title">잠시만 기다려 주세요</h1>
-    <p class="sub" id="sub">창을 닫지 말아 주세요. 몇 초면 끝나요.</p>
+    <p class="sub" id="sub">창을 닫지 말아 주세요. 몇 초면 끝납니다.</p>
     <dl id="detail" hidden></dl>
     <div id="note"></div>
     <div class="actions" id="actions" hidden></div>
@@ -73,7 +73,7 @@ dd.big{font-size:22px;color:var(--plum)}
   }
   function actions(html) { $('actions').innerHTML = html; $('actions').hidden = false; }
   function fail(title, msg) {
-    setState('bad', '결제를 마치지 못했어요');
+    setState('bad', '결제를 마치지 못했습니다');
     $('title').textContent = title; $('sub').textContent = msg;
     actions('<a class="btn plum" href="lesson.html?retry=1#apply">다시 신청하기</a><a class="btn line" href="tel:01099473682">전화 문의</a>');
   }
@@ -81,11 +81,11 @@ dd.big{font-size:22px;color:var(--plum)}
 
   function showDone(r, order) {
     var waiting = r.status === 'WAITING_FOR_DEPOSIT';
-    setState(waiting ? 'wait-dep' : 'ok', waiting ? '입금을 기다리고 있어요' : '결제가 끝났어요');
-    $('title').textContent = waiting ? '가상계좌로 입금해 주세요' : '수강 신청이 완료됐어요';
+    setState(waiting ? 'wait-dep' : 'ok', waiting ? '입금을 기다리고 있습니다' : '결제가 완료되었습니다');
+    $('title').textContent = waiting ? '가상계좌로 입금해 주세요' : '수강 신청이 완료되었습니다';
     $('sub').textContent = waiting
-      ? '아래 계좌로 기한 안에 입금하면 신청이 확정돼요.'
-      : '등록하신 연락처로 수강 안내를 보내 드릴게요.' + (order && order.product !== 'cert2' ? ' 레슨 일정은 담당 강사와 정해요.' : '');
+      ? '아래 계좌로 기한 안에 입금하면 신청이 확정됩니다.'
+      : '등록하신 연락처로 수강 안내를 보내 드리겠습니다.' + (order && order.product !== 'cert2' ? ' 레슨 일정은 담당 강사와 정합니다.' : '');
     var list = [
       ['주문 상품', r.orderName || (order && order.orderName)],
       ['주문번호', r.orderId],
@@ -110,20 +110,20 @@ dd.big{font-size:22px;color:var(--plum)}
   var doneKey = 'tv-pay-done-' + orderId;
   try { var saved = JSON.parse(sessionStorage.getItem(doneKey) || 'null'); if (saved) { showDone(saved, order); return; } } catch (e) {}
 
-  if (!paymentKey || !orderId || !amount) { fail('결제 정보가 없어요', '결제 화면에서 다시 시도해 주세요.'); return; }
+  if (!paymentKey || !orderId || !amount) { fail('결제 정보가 없습니다', '결제 화면에서 다시 시도해 주세요.'); return; }
   var pid = (orderId.split('-')[1] || '');
   var product = CFG.products[pid];
-  if (!product || product.price !== amount) { fail('결제 금액이 주문과 달라요', '결제를 승인하지 않았어요. 처음부터 다시 신청해 주세요.'); return; }
+  if (!product || product.price !== amount) { fail('결제 금액이 주문과 다릅니다', '결제를 승인하지 않았습니다. 처음부터 다시 신청해 주세요.'); return; }
 
   var orderName = CFG.orderName(pid, order && order.coach);
 
   if (!CFG.confirmUrl) {
     // 승인 서버를 연결하기 전(테스트·미리보기)에만 보이는 화면
-    setState('wait-dep', '결제 인증까지 확인했어요');
-    $('title').textContent = '테스트 결제 확인 화면이에요';
-    $('sub').textContent = '토스 결제창 인증은 통과했어요. 승인 서버(Apps Script 주소)를 연결하면 이 화면에서 결제가 최종 승인돼요.';
+    setState('wait-dep', '결제 인증까지 확인했습니다');
+    $('title').textContent = '테스트 결제 확인 화면입니다';
+    $('sub').textContent = '토스 결제창 인증은 통과했습니다. 승인 서버(Apps Script 주소)를 연결하면 이 화면에서 결제가 최종 승인됩니다.';
     rows([['주문 상품', orderName], ['주문번호', orderId], ['결제 금액', CFG.won(amount), true]]);
-    $('note').innerHTML = '<p class="box">지금은 승인 단계를 건너뛰어서 실제 결제가 이뤄지지 않았어요. 토스 규칙상 인증 후 10분 안에 승인하지 않으면 이 결제는 자동으로 만료돼요.</p>';
+    $('note').innerHTML = '<p class="box">지금은 승인 단계를 건너뛰어서 실제 결제가 이뤄지지 않았습니다. 토스 규칙상 인증 후 10분 안에 승인하지 않으면 이 결제는 자동으로 만료됩니다.</p>';
     actions('<a class="btn plum" href="lesson.html">처음으로</a>');
     return;
   }
@@ -138,12 +138,12 @@ dd.big{font-size:22px;color:var(--plum)}
       history.replaceState(null, '', 'pay-success.html?orderId=' + encodeURIComponent(orderId) + '&paymentKey=' + encodeURIComponent(paymentKey) + '&amount=' + amount);
       showDone(r, order);
     } else {
-      fail('결제를 승인하지 못했어요', (r && r.message ? r.message + ' ' : '') + '승인되지 않은 결제는 청구되지 않아요. 다시 시도하거나 문의해 주세요.');
+      fail('결제를 승인하지 못했습니다', (r && r.message ? r.message + ' ' : '') + '승인되지 않은 결제는 청구되지 않습니다. 다시 시도하거나 문의해 주세요.');
     }
   }).catch(function () {
-    setState('bad', '연결이 끊겼어요');
-    $('title').textContent = '결제 결과를 확인하지 못했어요';
-    $('sub').textContent = '인터넷 연결을 확인하고 이 화면을 새로고침해 주세요. 같은 결제가 두 번 승인되지는 않아요.';
+    setState('bad', '연결이 끊겼습니다');
+    $('title').textContent = '결제 결과를 확인하지 못했습니다';
+    $('sub').textContent = '인터넷 연결을 확인하고 이 화면을 새로고침해 주세요. 같은 결제가 두 번 승인되지는 않습니다.';
     actions('<button class="btn plum" type="button" onclick="location.reload()">다시 확인하기</button><a class="btn line" href="tel:01099473682">전화 문의</a>');
   });
 })();
