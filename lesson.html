@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>터칭보이스 수강 신청 · 1:1 발성 레슨과 발성심리지도사 과정</title>
+<meta name="description" content="천우경 대표와 터칭보이스 코치의 1:1 발성 레슨(4회), 발성심리지도사 2급 과정(16주) 수강 신청과 결제 페이지입니다.">
+<meta property="og:title" content="터칭보이스 수강 신청">
+<meta property="og:description" content="대표 1:1 레슨 4회 550,000원 · 코치 1:1 레슨 4회 330,000원 · 발성심리지도사 2급 과정 2,000,000원">
+<meta property="og:image" content="https://touchingvoice.app/lesson_assets/g-auditorium.jpg">
+<meta name="theme-color" content="#1e1233">
+<style>
+@font-face{font-family:'Paperlogy';font-weight:300;font-display:swap;src:url('Paperlogy-3Light.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:400;font-display:swap;src:url('Paperlogy-4Regular.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:500;font-display:swap;src:url('Paperlogy-5Medium.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:600;font-display:swap;src:url('Paperlogy-6SemiBold.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:700;font-display:swap;src:url('Paperlogy-7Bold.woff2') format('woff2')}
+
+:root{
+  --plum:#43227d; --plum-2:#5a33a0; --night:#1e1233; --night-2:#2a1a47;
+  --cream:#f5eee0; --paper:#fffcf6; --gold:#a8925a; --gold-soft:#d9c79a;
+  --ink:#241a35; --muted:#6b6178; --line:#e4dccb; --ok:#2e7d5b; --warn:#a13d2d;
+  --r-lg:22px; --r-md:14px; --r-sm:10px;
+  --wrap:1160px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{font-family:'Paperlogy',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:var(--cream);font-size:16px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+img{display:block;max-width:100%}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 22px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ── 상단 ── */
+.top{position:sticky;top:0;z-index:40;background:rgba(30,18,51,.94);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
+.top .wrap{display:flex;align-items:center;gap:22px;height:62px}
+.top .logo img{height:26px;width:auto}
+.top nav{display:flex;gap:22px;margin-left:auto;font-size:14.5px}
+.top nav a{text-decoration:none;opacity:.82}
+.top nav a:hover{opacity:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:999px;padding:12px 22px;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;transition:background .15s,transform .15s}
+.btn:active{transform:translateY(1px)}
+.btn.gold{background:var(--gold);color:#fff}
+.btn.gold:hover{background:#97834f}
+.btn.plum{background:var(--plum);color:#fff}
+.btn.plum:hover{background:var(--plum-2)}
+.btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+.btn.ghost:hover{border-color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.top .btn{padding:9px 18px;font-size:14px}
+@media (max-width:820px){.top nav{display:none}.top .btn{margin-left:auto}}
+
+/* ── 첫 화면 ── */
+.hero{background:var(--night);color:#fff}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:72px;align-items:end;padding-top:104px;padding-bottom:96px}
+.hero .kicker{color:var(--gold-soft);font-size:15px;font-weight:500;margin-bottom:18px}
+.hero h1{font-size:clamp(36px,4.6vw,60px);line-height:1.2;font-weight:700;letter-spacing:-1.4px}
+.hero .lead{color:#d9cfee;font-size:17.5px;line-height:1.75;margin:24px 0 0;max-width:30em}
+.prices{border-top:1px solid rgba(255,255,255,.14)}
+.prices a{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:baseline;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.14);text-decoration:none}
+.prices a:hover .pn{color:var(--gold-soft)}
+.prices .pn{font-weight:600;font-size:16.5px;transition:color .15s}
+.prices .pd{grid-column:1;color:#b8acd0;font-size:13.5px;line-height:1.4}
+.prices .pp{grid-row:1/3;grid-column:2;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.hero .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+@media (max-width:900px){
+  .hero .grid{grid-template-columns:1fr;gap:36px;padding-top:56px;padding-bottom:60px}
+}
+
+/* ── 공통 섹션 ── */
+section{scroll-margin-top:70px}
+.sec{padding:96px 0}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:40px;max-width:44em}
+.sec-head h2{font-size:clamp(27px,3vw,36px);line-height:1.3;font-weight:700;letter-spacing:-.8px}
+.sec-head p{color:var(--muted);font-size:16.5px}
+@media (max-width:700px){.sec{padding:68px 0}.sec-head{margin-bottom:28px}}
+
+/* ── 상품 ── */
+.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.product{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:30px 28px 26px;display:flex;flex-direction:column}
+.product.cert{background:var(--night);color:#fff;border-color:var(--night)}
+.product .who{font-size:14px;color:var(--muted);font-weight:500}
+.product.cert .who{color:var(--gold-soft)}
+.product h3{font-size:23px;font-weight:700;letter-spacing:-.5px;margin:6px 0 16px}
+.product .price{font-size:32px;font-weight:700;letter-spacing:-.8px;font-variant-numeric:tabular-nums;color:var(--plum)}
+.product.cert .price{color:#fff}
+.product .unit{font-size:14.5px;color:var(--muted);margin-top:2px}
+.product.cert .unit{color:#b8acd0}
+.product ul{list-style:none;margin:22px 0 24px;padding-top:18px;border-top:1px solid var(--line);display:grid;gap:9px;font-size:15px}
+.product.cert ul{border-top-color:rgba(255,255,255,.14);color:#e6def5}
+.product li{position:relative;padding-left:18px}
+.product li::before{content:'';position:absolute;left:2px;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.product .note{font-size:13px;line-height:1.6;color:#b8acd0;background:rgba(255,255,255,.06);border-radius:var(--r-sm);padding:12px 14px;margin:-6px 0 22px}
+.product .btn{margin-top:auto;width:100%}
+.common-note{margin-top:22px;color:var(--muted);font-size:14.5px}
+@media (max-width:980px){.products{grid-template-columns:1fr}.product{padding:26px 22px}}
+
+/* ── 강사 ── */
+.teachers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.teacher figure{border-radius:var(--r-lg);overflow:hidden;background:#ddd3c2;aspect-ratio:4/5}
+.teacher figure img{width:100%;height:100%;object-fit:cover}
+.teacher .role{margin-top:16px;font-size:14px;color:var(--gold);font-weight:600}
+.teacher h3{font-size:22px;font-weight:700;letter-spacing:-.4px;line-height:1.3}
+.teacher .one{color:var(--muted);font-size:14.5px;margin:4px 0 12px}
+.teacher ul{list-style:none;display:grid;gap:7px;font-size:14.5px;line-height:1.55}
+.teacher li{padding-left:14px;position:relative}
+.teacher li::before{content:'';position:absolute;left:0;top:.6em;width:5px;height:5px;background:var(--plum);border-radius:50%}
+.teacher.lead .role{color:var(--plum)}
+@media (max-width:1000px){.teachers{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 18px}}
+@media (max-width:520px){.teacher h3{font-size:19px}.teacher ul{font-size:13.5px}}
+
+/* ── 현장 사진 ── */
+.scenes-sec{background:var(--night);color:#fff}
+.scenes-sec .sec-head p{color:#b8acd0}
+.mosaic{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:118px;gap:12px}
+.mosaic figure{position:relative;margin:0;border-radius:var(--r-md);overflow:hidden;background:var(--night-2)}
+.mosaic img{width:100%;height:100%;object-fit:cover}
+.mosaic figcaption{position:absolute;inset:auto 0 0 0;padding:34px 14px 12px;font-size:13.5px;line-height:1.45;background:linear-gradient(to top,rgba(14,8,26,.86),rgba(14,8,26,0))}
+.mosaic figcaption b{display:block;font-weight:600;font-size:14.5px}
+.m-a{grid-column:span 4;grid-row:span 3}
+.m-b{grid-column:span 2;grid-row:span 3}
+.m-c{grid-column:span 2;grid-row:span 2}
+.m-d{grid-column:span 3;grid-row:span 2}
+@media (max-width:820px){
+  .mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px;gap:8px}
+  .m-a{grid-column:span 2;grid-row:span 2}
+  .m-b{grid-column:span 1;grid-row:span 2}
+  .m-c,.m-d{grid-column:span 1;grid-row:span 1}
+  .m-d.wide{grid-column:span 2;grid-row:span 2}
+  .mosaic figcaption{font-size:12px;padding:26px 10px 8px}
+  .mosaic figcaption b{font-size:12.5px}
+}
+
+/* ── 후기 ── */
+.reviews{columns:3 300px;column-gap:18px}
+.review{break-inside:avoid;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px 24px 20px;margin-bottom:18px}
+.review .src{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:12px}
+.review .src .tag{font-weight:600;color:var(--plum);background:#efe7fb;border-radius:999px;padding:3px 10px}
+.review .src .star{color:var(--gold);font-weight:600}
+.review blockquote p{font-size:15.5px;line-height:1.78}
+.review blockquote p + p{margin-top:8px}
+.review .lead-line{font-weight:600;font-size:17px;line-height:1.55;margin-bottom:8px;color:var(--ink)}
+.review .by{margin-top:12px;font-size:13.5px;color:var(--muted)}
+.reviews-note{color:var(--muted);font-size:13.5px;margin-top:4px}
+
+/* ── 신청·결제 ── */
+.apply-sec{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.apply{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:36px;align-items:start}
+.step{border:1px solid var(--line);border-radius:var(--r-lg);background:#fff;padding:26px 26px 24px;margin-bottom:18px}
+.step h3{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700;margin-bottom:16px;letter-spacing:-.3px}
+.step h3 .n{width:28px;height:28px;border-radius:50%;background:var(--plum);color:#fff;font-size:14px;display:grid;place-items:center;flex:none}
+.opts{display:grid;gap:10px}
+.opt{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;border:1.5px solid var(--line);border-radius:var(--r-md);padding:16px 18px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:#cbbfe2}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .dot{width:20px;height:20px;border-radius:50%;border:2px solid #cfc5dd;grid-row:1/3;display:grid;place-items:center}
+.opt .dot::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--plum);transform:scale(0);transition:transform .15s}
+.opt .on{font-weight:600;font-size:16px}
+.opt .od{grid-column:2;color:var(--muted);font-size:13.5px;line-height:1.45}
+.opt .op{grid-row:1/3;grid-column:3;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.opt:has(input:checked){border-color:var(--plum);background:#f8f4fe}
+.opt:has(input:checked) .dot{border-color:var(--plum)}
+.opt:has(input:checked) .dot::after{transform:scale(1)}
+.opt:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.coach-pick{margin-top:14px;display:none}
+.coach-pick.show{display:block}
+.coach-pick .lbl{font-size:14px;color:var(--muted);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0}
+.chip span{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:7px 16px 7px 7px;font-size:15px;cursor:pointer;background:#fff}
+.chip img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.chip input:checked + span{border-color:var(--plum);background:#f8f4fe;font-weight:600}
+.chip input:focus-visible + span{outline:3px solid var(--gold);outline-offset:2px}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-size:14px;font-weight:600}
+.field label small{font-weight:400;color:var(--muted)}
+.field input,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:13px 14px;font-size:16px;background:#fff}
+.field textarea{min-height:84px;resize:vertical}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--plum)}
+.field .err{display:none;color:var(--warn);font-size:13px}
+.field.bad input{border-color:var(--warn)}
+.field.bad .err{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+.testnote{font-size:13px;background:#fff6dc;color:#6c5418;border-radius:var(--r-sm);padding:10px 12px;margin:-4px 0 14px}
+.pay-msg{font-size:14px;color:var(--muted);padding:18px 4px}
+.pay-msg.bad{color:var(--warn)}
+#payment-method{min-height:20px}
+
+.summary{position:sticky;top:84px;background:var(--night);color:#fff;border-radius:var(--r-lg);padding:26px 24px}
+.summary h3{font-size:17px;font-weight:600;color:var(--gold-soft);margin-bottom:12px}
+.summary .item{font-size:18px;font-weight:600;line-height:1.45}
+.summary .item-d{color:#b8acd0;font-size:14px;margin-top:2px}
+.summary .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid rgba(255,255,255,.14);margin-top:18px;padding-top:16px}
+.summary .total b{font-size:28px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.agree{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:13.5px;line-height:1.6;color:#e6def5;margin:18px 0 6px;cursor:pointer}
+.agree input{width:19px;height:19px;margin-top:2px;accent-color:var(--gold)}
+.agree a{color:var(--gold-soft)}
+details.mini{font-size:12.5px;color:#b8acd0;margin:0 0 16px 29px}
+details.mini summary{cursor:pointer}
+details.mini div{margin-top:6px;line-height:1.6}
+.summary .btn{width:100%;padding:16px;font-size:16.5px;margin-top:6px}
+.summary .help{font-size:12.5px;color:#b8acd0;margin-top:12px;line-height:1.6}
+.form-err{color:#ffb4a6;font-size:13.5px;margin-top:10px;min-height:1em}
+@media (max-width:980px){.apply{grid-template-columns:1fr}.summary{position:static}}
+@media (max-width:560px){.step{padding:22px 16px 18px}.opt{padding:14px}.opt .op{font-size:15.5px}}
+
+/* ── 결제 전 확인 ── */
+.policy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.policy .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px 26px}
+.policy h3{font-size:18px;font-weight:700;margin-bottom:10px}
+.policy ul{list-style:none;display:grid;gap:8px;font-size:15px}
+.policy li{padding-left:16px;position:relative}
+.policy li::before{content:'';position:absolute;left:2px;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.policy .more{display:inline-block;margin-top:14px;font-weight:600;color:var(--plum)}
+@media (max-width:820px){.policy{grid-template-columns:1fr}}
+
+/* ── 사업자 정보 ── */
+footer{background:var(--night);color:#cfc5e2;padding:56px 0 64px;font-size:14px}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px}
+footer img{height:24px;width:auto;margin-bottom:16px}
+footer dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;max-width:640px}
+footer dt{color:#9d91b5}
+footer dd{color:#efe9fa}
+footer .links{display:flex;flex-direction:column;gap:10px}
+footer .links a{color:#efe9fa}
+footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="터칭보이스 홈"><img src="tv_logo_beige.png" alt="터칭보이스" width="82" height="26"></a>
+    <nav aria-label="이 페이지 메뉴">
+      <a href="#lessons">레슨과 과정</a>
+      <a href="#teachers">강사</a>
+      <a href="#scenes">수업 현장</a>
+      <a href="#reviews">후기</a>
+      <a href="#policy">환불 규정</a>
+    </nav>
+    <a class="btn gold" href="#apply">수강 신청</a>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap grid">
+    <div class="text">
+      <p class="kicker">터칭보이스 수강 신청</p>
+      <h1 id="hero-title">내 목소리에 맞춘<br>1:1 발성 레슨</h1>
+      <p class="lead">호흡, 발성, 말하는 습관까지 한 사람씩 듣고 짚어 드려요. 대표 천우경과 코치 세 명이 1:1 레슨을 맡고, 목소리를 가르치는 사람을 위한 발성심리지도사 2급 과정도 열려 있어요.</p>
+      <div class="actions">
+        <a class="btn gold" href="#apply">수강 신청하기</a>
+        <a class="btn ghost" href="#reviews">수강생 후기 보기</a>
+      </div>
+    </div>
+    <div class="prices" aria-label="상품과 가격">
+        <a href="#apply" data-pick="lead4"><span class="pn">대표 1:1 레슨 · 천우경</span><span class="pd">4회 · 회당 50분</span><span class="pp">550,000원</span></a>
+        <a href="#apply" data-pick="coach4"><span class="pn">코치 1:1 레슨 · 김수종, 방건주, 최전설</span><span class="pd">4회 · 회당 50분</span><span class="pp">330,000원</span></a>
+        <a href="#apply" data-pick="cert2"><span class="pn">발성심리지도사 2급 과정</span><span class="pd">16주(4개월) · 온라인 강의와 실습</span><span class="pp">2,000,000원</span></a>
+      </div>
+  </div>
+</section>
+
+<section class="sec" id="lessons" aria-labelledby="lessons-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="lessons-title">레슨과 과정</h2>
+      <p>모든 레슨은 1:1로 진행해요. 첫 시간에 목소리를 듣고, 목표에 맞춰 남은 시간을 짜요.</p>
+    </div>
+    <div class="products">
+      <article class="product">
+        <p class="who">천우경 대표</p>
+        <h3>대표 1:1 레슨</h3>
+        <p class="price">550,000원</p>
+        <p class="unit">4회 · 회당 50분</p>
+        <ul>
+          <li>호흡, 발성, 발음, 곡 연습을 목표에 맞춰 구성</li>
+          <li>가수와 배우를 지도해 온 18년차 보컬 디렉터가 직접 진행</li>
+          <li>노래뿐 아니라 강의, 설교, 상담처럼 말을 많이 하는 분께도 맞춰 진행</li>
+        </ul>
+        <a class="btn plum" href="#apply" data-pick="lead4">대표 레슨 신청</a>
+      </article>
+      <article class="product">
+        <p class="who">김수종 · 방건주 · 최전설 코치</p>
+        <h3>코치 1:1 레슨</h3>
+        <p class="price">330,000원</p>
+        <p class="unit">4회 · 회당 50분</p>
+        <ul>
+          <li>터칭보이스 방식으로 수업하는 코치가 1:1로 진행</li>
+          <li>신청할 때 원하는 코치를 직접 골라요</li>
+          <li>뮤지컬, K팝, 트로트 등 코치마다 강한 장르가 달라요</li>
+        </ul>
+        <a class="btn plum" href="#apply" data-pick="coach4">코치 레슨 신청</a>
+      </article>
+      <article class="product cert">
+        <p class="who">지도자 과정</p>
+        <h3>발성심리지도사 2급 과정</h3>
+        <p class="price">2,000,000원</p>
+        <p class="unit">16주(4개월) · 4단계</p>
+        <ul>
+          <li>이론, 측정과 진단, 코칭 실전, 종합과 검정 4단계</li>
+          <li>온라인 강의와 실습 과제로 진행</li>
+          <li>검정: 필기와 실기(코칭 시연)</li>
+          <li>보컬 코치, 교사, 스피치 강사, 사역자를 위한 과정</li>
+        </ul>
+        <p class="note">결제 금액은 교육과정 수강료예요. 발성심리지도사는 자격기본법에 따른 민간자격 등록 절차를 진행 중이며, 등록이 끝나기 전에는 자격증이 발급되지 않아요. 검정 응시료와 발급비는 등록 내용에 맞춰 따로 안내해요.</p>
+        <a class="btn gold" href="#apply" data-pick="cert2">2급 과정 신청</a>
+      </article>
+    </div>
+    <p class="common-note">결제가 끝나면 등록한 연락처로 수강 안내와 영수증을 보내 드려요. 레슨 일정은 담당 강사와 연락해 정해요.</p>
+  </div>
+</section>
+
+<section class="sec" id="teachers" aria-labelledby="teachers-title" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="teachers-title">강사</h2>
+      <p>무대와 녹음실에서 목소리로 일해 온 사람들이 가르쳐요.</p>
+    </div>
+    <div class="teachers">
+      <article class="teacher lead">
+        <figure><img src="lesson_assets/t-cheon.jpg" alt="천우경 대표 프로필 사진" width="720" height="899" loading="lazy"></figure>
+        <p class="role">대표</p>
+        <h3>천우경</h3>
+        <p class="one">18년차 보컬리스트 · 보컬 디렉터</p>
+        <ul>
+          <li>한혜리(프로듀스101), 숙행(미스트롯1), 최전설(미스터트롯2), 양파 보컬 트레이닝</li>
+          <li>양파 25~26 전국투어 'HOME COMING' 발성 코치</li>
+          <li>김범수 9집 '여행', EXO 시우민 2nd EP 레코딩 디렉팅</li>
+          <li>『내 목소리를 구해줘! 터칭보이스』 저자</li>
+        </ul>
+      </article>
+      <article class="teacher">
+        <figure><img src="lesson_assets/t-kimsujong.jpg" alt="김수종 코치 프로필 사진" width="720" height="899" loading="lazy"></figure>
+        <p class="role">코치</p>
+        <h3>김수종</h3>
+        <p class="one">뮤지컬 배우 · 터칭보이스 코치(2023~)</p>
+        <ul>
+          <li>뮤지컬 '외솔', '미드나잇' 액터뮤지션, 연극 '맥베스 레퀴엠'(정동극장)</li>
+          <li>배우 윤시윤 뮤지컬 '그날들' 발성 지도(2026)</li>
+          <li>넥슨코리아 임직원 보컬 동아리 강사(2023~)</li>
+          <li>디지털 싱글 'Hymn in a Breath'(2026)</li>
+        </ul>
+      </article>
+      <article class="teacher">
+        <figure><img src="lesson_assets/t-banggeonjoo.jpg" alt="방건주 코치 프로필 사진" width="720" height="899" loading="lazy"></figure>
+        <p class="role">코치</p>
+        <h3>방건주</h3>
+        <p class="one">보컬 아티스트 · 작곡가</p>
+        <ul>
+          <li>K팝스타 시즌6 본선 진출</li>
+          <li>마커스워십 싱어, 시크릿넘버 'Beautiful Ones' 작곡</li>
+          <li>싱글 'Unplug'(2020), 'Value'(2025)</li>
+          <li>넥슨코리아 임직원 보컬 동아리 강사(2023~)</li>
+        </ul>
+      </article>
+      <article class="teacher">
+        <figure><img src="lesson_assets/t-choijeonseol.jpg" alt="최전설 코치 프로필 사진" width="658" height="822" loading="lazy"></figure>
+        <p class="role">코치</p>
+        <h3>최전설</h3>
+        <p class="one">가수 9년차</p>
+        <ul>
+          <li>TV조선 '미스터트롯2' 출연(1라운드 올하트)</li>
+          <li>MBC '트로트의 민족' 출연</li>
+          <li>2024 TBN '최일구의 허리케인 라디오' 5승 가왕</li>
+          <li>정규 앨범 'The Legend Begins : 전설의 시작'(2022)</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec scenes-sec" id="scenes" aria-labelledby="scenes-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="scenes-title">학교, 교회, 회사에서 만난 목소리들</h2>
+      <p>터칭보이스가 강의와 세미나로 찾아간 자리예요. 한 사람씩 소리를 듣고, 그 자리에서 바로 고쳐 봐요.</p>
+    </div>
+    <div class="mosaic">
+      <figure class="m-a"><img src="lesson_assets/g-auditorium.jpg" alt="강당을 가득 채운 학생들 앞에서 '소리의 원리'를 강의하는 모습" width="1400" height="933" loading="lazy"><figcaption><b>중학교 진로 특강</b>Part 1. 소리의 원리</figcaption></figure>
+      <figure class="m-b"><img src="lesson_assets/g-dream-hands.jpg" alt="세미나 참가자들이 손을 들고 질문에 답하는 모습" width="900" height="1125" loading="lazy"><figcaption><b>서울드림교회 발성 세미나</b>2024</figcaption></figure>
+      <figure class="m-c"><img src="lesson_assets/g-teachers.jpg" alt="교사 연수에서 코치가 참가자의 발성을 가까이서 봐 주는 모습" width="1200" height="900" loading="lazy"><figcaption><b>좋은교사 '마음의 얼굴, 목소리의 비밀'</b>교사 보컬 트레이닝</figcaption></figure>
+      <figure class="m-c"><img src="lesson_assets/g-larynx.jpg" alt="화면에 성대 해부 그림을 띄우고 설명하는 모습" width="1200" height="900" loading="lazy"><figcaption><b>찬양팀 보컬 세미나</b>성대가 어떻게 소리를 내는지부터</figcaption></figure>
+      <figure class="m-c"><img src="lesson_assets/g-ensemble.jpg" alt="코치가 노래로 시범을 보이고 대표가 건반으로 반주하는 모습" width="1200" height="900" loading="lazy"><figcaption><b>찬양팀 보컬 세미나</b>코치 시범과 건반 반주</figcaption></figure>
+      <figure class="m-d"><img src="lesson_assets/g-nexon.jpg" alt="넥슨코리아 임직원 레슨 수강생들의 단체 사진" width="759" height="506" loading="lazy"><figcaption><b>넥슨코리아 임직원 레슨</b>쇼케이스를 마치고</figcaption></figure>
+      <figure class="m-d wide"><img src="lesson_assets/g-festival.jpg" alt="객석의 참가자들이 손 하트를 만들며 웃는 모습" width="1200" height="900" loading="lazy"><figcaption><b>서리풀 뮤직페스티벌</b>2026</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="reviews" aria-labelledby="reviews-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="reviews-title">수강생 후기</h2>
+      <p>당근과 숨고에 남겨 주신 후기, 수강생과 세미나 참가자가 보내 준 글에서 옮겼어요.</p>
+    </div>
+    <div class="reviews">
+      <article class="review">
+        <p class="src"><span class="tag">당근 후기</span><span class="star">★ 5.0</span><span>김수종 코치 레슨</span></p>
+        <blockquote>
+          <p class="lead-line">노래 한곡만 불러도 목이 바로 나갔는데, 3개월만에 달라졌어요!</p>
+          <p>고민 끝에 김수종 선생님께 3개월간(10회) 수업을 받았는데 진짜 대만족입니다. 선생님께서 소리를 내는 원리를 자세히 알려주시고, 안 좋은 습관을 바로바로 짚어주시니까 직관적으로 이해가 되어서 실력이 확실히 바로 늘더라구요. 덕분에 이제는 5곡 연속으로 불러도 거뜬합니다 ㅎㅎ</p>
+        </blockquote>
+      </article>
+      <article class="review">
+        <p class="src"><span class="tag">숨고 후기</span><span class="star">★ 5.0</span><span>취미 · 음치 탈출 · 50대 이상</span></p>
+        <blockquote>
+          <p>노래를 하면 숨 떨려, 호흡 부족으로 삑사리라 어디 가서 노래하는 게 죽기보다 싫어서 늘 피하기만 했어요. …</p>
+          <p class="lead-line">지인이 깜짝 놀라서 왜 갑자기 노래를 잘하는 거냐구. 변했다구.</p>
+          <p>그런 칭찬을 듣고 나니 자신감도 생기고, 노래하는 것이 행복해졌어요. 일주일에 한 번 노래 레슨 시간이 기다려집니다.</p>
+        </blockquote>
+      </article>
+      <article class="review">
+        <p class="src"><span class="tag">수강생 후기</span><span>축가 준비</span></p>
+        <blockquote>
+          <p>결혼 2주 앞두고 급하게 신부에게 축가를 하기 위해 찾아왔습니다. …</p>
+          <p class="lead-line">선생님께서 저와 신부와의 추억과 스토리텔링을 통한 제 진심을 이끌어주시고, 노래에 대한 관점을 바꿔주셨습니다.</p>
+          <p>혹여 노래를 못하더라도 신부는 신랑의 용기를 기억할 것이라는 응원에 힘을 얻어 무사히 축가에 성공하여 지금 신혼여행 중입니다^^</p>
+        </blockquote>
+        <p class="by">강○○님</p>
+      </article>
+      <article class="review">
+        <p class="src"><span class="tag">당근 후기</span><span class="star">★ 5.0</span><span>2024.09</span></p>
+        <blockquote>
+          <p class="lead-line">개인마다 특징, 버릇, 습관을 잘 캐치해주시고 1대1 코칭이 너무 좋아요!!</p>
+          <p>약 10개월 정도 다니면서 항상 문제가 되던 콧소리가 많이 빠졌구 음역대는 2키 정도 넓어진 거 같네요! … 저두 여기 다니면서 지인 축가를 부를 수 있을 정도로 많이 늘었습니다!</p>
+        </blockquote>
+      </article>
+      <article class="review">
+        <p class="src"><span class="tag">넥슨코리아 임직원 레슨</span></p>
+        <blockquote>
+          <p>아이 둘 낳고 정신없이 육아를 하다 보니 하루하루 지쳐 있었는데</p>
+          <p class="lead-line">이제는 일주일 중 레슨날 기다리는 것이 제 낙이 되었습니다.</p>
+          <p>혼자 부를 때는 몰랐는데 선생님이 코치해 주시면 어디가 잘못되었는지 알 수 있어 한 주 한 주 늘어가는 게 느껴지니 노래 부르는 것이 즐겁습니다~!</p>
+        </blockquote>
+        <p class="by">임○○님</p>
+      </article>
+      <article class="review">
+        <p class="src"><span class="tag">숨고 후기</span><span class="star">★ 5.0</span><span>취미 · 20대</span></p>
+        <blockquote>
+          <p>두 달가량 레슨을 받고 있는 수강생입니다! …</p>
+          <p class="lead-line">선생님께서는 저의 문제들을 단번에 캐치하셨고, 또 어떻게 고쳐야 하는지를 정말 콕 집어 이해하기 쉽게 설명해 주셨습니다.</p>
+        </blockquote>
+      </article>
+      <article class="review">
+        <p class="src"><span class="tag">수강생 후기</span></p>
+        <blockquote>
+          <p>과거에는 노래방에 가면 항상 노래 부르는 것을 기피하고, 가능한 늦게 시작해서 빨리 끝나기를 바랬어요.</p>
+          <p class="lead-line">레슨 이후 노래 부르는 것이 부끄럽지 않고 오히려 즐겁게 노래를 부르고 있네요.</p>
+          <p>호흡, 발성, 말투 등 세세한 부분까지 교정해 주셨고 이러한 맞춤 수업 덕분에 목소리에 변화가 일어나, 그것이 신기하게 느껴졌어요.</p>
+        </blockquote>
+        <p class="by">김○○님</p>
+      </article>
+      <article class="review">
+        <p class="src"><span class="tag">세미나 참가자</span><span>교회 찬양팀 싱어</span></p>
+        <blockquote>
+          <p class="lead-line">노래의 성량, 호흡, 기교, 강약은 언어로 말하면 어휘력과 같은 거라, 훈련하면 할수록 더욱 풍성한 표현을 할 수 있다.</p>
+          <p>기억에 남는 내용이었어요. 세미나를 들으면서 일반인인 저도 이론과 연습 방법을 알면, 노래를 잘 부를 수 있다! 라는 생각을 했습니다.</p>
+        </blockquote>
+      </article>
+      <article class="review">
+        <p class="src"><span class="tag">수강생 후기</span><span>4개월째 수강 중</span></p>
+        <blockquote>
+          <p>30대 중반의 나이가 되었고, 그동안 회식이나 친구들을 만나도 노래방이란 곳을 기피하게 되었고 … 레슨을 배운 지 4개월이 조금 넘었네요.</p>
+          <p class="lead-line">저처럼 걱정이 앞서는 누구라도 쉽고 즐겁게 배울 수 있을 거라 단언합니다.</p>
+        </blockquote>
+        <p class="by">조○○님</p>
+      </article>
+    </div>
+    <p class="reviews-note">이름은 가리고, 긴 글은 줄여서 옮겼어요(…). 띄어쓰기만 다듬었어요.</p>
+  </div>
+</section>
+
+<section class="sec apply-sec" id="apply" aria-labelledby="apply-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="apply-title">수강 신청</h2>
+      <p>상품을 고르고 연락처를 남긴 뒤 결제하면 신청이 끝나요.</p>
+    </div>
+    <form class="apply" id="applyForm" novalidate>
+      <div>
+        <div class="step">
+          <h3><span class="n">1</span>상품 선택</h3>
+          <div class="opts" role="radiogroup" aria-label="상품">
+            <label class="opt"><input type="radio" name="product" value="lead4" checked><span class="dot" aria-hidden="true"></span><span class="on">대표 1:1 레슨 · 천우경</span><span class="od">4회 · 회당 50분</span><span class="op">550,000원</span></label>
+            <label class="opt"><input type="radio" name="product" value="coach4"><span class="dot" aria-hidden="true"></span><span class="on">코치 1:1 레슨</span><span class="od">4회 · 회당 50분 · 코치 선택</span><span class="op">330,000원</span></label>
+            <label class="opt"><input type="radio" name="product" value="cert2"><span class="dot" aria-hidden="true"></span><span class="on">발성심리지도사 2급 과정</span><span class="od">16주(4개월) · 온라인 강의와 실습</span><span class="op">2,000,000원</span></label>
+          </div>
+          <div class="coach-pick" id="coachPick">
+            <p class="lbl" id="coachLbl">레슨을 맡을 코치</p>
+            <div class="chips" role="radiogroup" aria-labelledby="coachLbl">
+              <label class="chip"><input type="radio" name="coach" value="김수종"><span><img src="lesson_assets/t-kimsujong.jpg" alt="">김수종</span></label>
+              <label class="chip"><input type="radio" name="coach" value="방건주"><span><img src="lesson_assets/t-banggeonjoo.jpg" alt="">방건주</span></label>
+              <label class="chip"><input type="radio" name="coach" value="최전설"><span><img src="lesson_assets/t-choijeonseol.jpg" alt="">최전설</span></label>
+            </div>
+            <p class="field" id="coachErr" style="margin:8px 0 0"><span class="err">코치를 골라 주세요.</span></p>
+          </div>
+        </div>
+
+        <div class="step">
+          <h3><span class="n">2</span>신청자 정보</h3>
+          <div class="two">
+            <div class="field" id="f-name"><label for="buyerName">이름</label><input id="buyerName" name="name" autocomplete="name" maxlength="30" required><span class="err">이름을 적어 주세요.</span></div>
+            <div class="field" id="f-phone"><label for="buyerPhone">휴대폰 번호</label><input id="buyerPhone" name="phone" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13" required><span class="err">휴대폰 번호를 010-0000-0000 형식으로 적어 주세요.</span></div>
+          </div>
+          <div class="field" id="f-email"><label for="buyerEmail">이메일 <small>(선택, 영수증을 이메일로도 받을 때)</small></label><input id="buyerEmail" name="email" type="email" autocomplete="email" maxlength="80"><span class="err">이메일 주소를 확인해 주세요.</span></div>
+          <div class="field"><label for="buyerMemo">남기실 말 <small>(선택)</small></label><textarea id="buyerMemo" name="memo" maxlength="300" placeholder="희망 요일과 시간대, 레슨 목표를 적어 주시면 일정을 잡을 때 참고할게요."></textarea></div>
+        </div>
+
+        <div class="step">
+          <h3><span class="n">3</span>결제 수단</h3>
+          <p class="testnote" id="testNote" hidden>지금은 토스페이먼츠 테스트 결제 화면이에요. 결제해도 실제로 돈이 나가지 않아요.</p>
+          <div id="payment-method"></div>
+          <div id="agreement"></div>
+          <p class="pay-msg" id="payMsg">결제창을 불러오고 있어요…</p>
+        </div>
+      </div>
+
+      <aside class="summary" aria-labelledby="sum-title">
+        <h3 id="sum-title">주문 내용</h3>
+        <p class="item" id="sumItem">대표 1:1 레슨 · 천우경</p>
+        <p class="item-d" id="sumDetail">1:1 레슨 4회 · 회당 50분</p>
+        <div class="total"><span>결제 금액</span><b id="sumPrice">550,000원</b></div>
+        <label class="agree"><input type="checkbox" id="agreeAll"><span><a href="refund.html" target="_blank" rel="noopener">환불 규정</a>을 확인했고, 수강 안내와 결제 확인을 위한 개인정보 수집·이용에 동의해요.</span></label>
+        <details class="mini"><summary>수집하는 정보 자세히 보기</summary><div>이름, 휴대폰 번호, 이메일(선택), 남기실 말(선택)을 수강 안내와 결제 확인, 환불 처리에 써요. 결제 기록은 전자상거래법에 따라 5년간 보관하고, 그 밖의 정보는 목적을 마치면 지체 없이 파기해요. 동의하지 않으면 결제할 수 없어요. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div></details>
+        <button class="btn gold" type="submit" id="payBtn" disabled>550,000원 결제하기</button>
+        <p class="form-err" id="formErr" role="alert"></p>
+        <p class="help">결제가 어렵거나 무통장 입금을 원하시면 <a href="tel:01099473682">010-9947-3682</a>로 연락 주세요.</p>
+      </aside>
+    </form>
+  </div>
+</section>
+
+<section class="sec" id="policy" aria-labelledby="policy-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="policy-title">결제 전에 확인해 주세요</h2>
+      <p>전체 내용은 <a href="refund.html">환불 규정 및 이용안내</a>에 있어요.</p>
+    </div>
+    <div class="policy">
+      <div class="card">
+        <h3>환불</h3>
+        <ul>
+          <li>레슨·교육과정이 시작되기 전에는 결제를 취소하면 전액 환불해요.</li>
+          <li>시작된 뒤에는 「학원의 설립·운영 및 과외교습에 관한 법률」 시행령 제18조에 준해, 이용한 회차·기간을 뺀 남은 수강료를 환불해요.</li>
+          <li>약속한 수업을 제공하지 못하면 전액 환불하거나 정상 제공 중에서 고를 수 있어요.</li>
+        </ul>
+        <a class="more" href="refund.html">환불 규정 전체 보기</a>
+      </div>
+      <div class="card">
+        <h3>신청과 문의</h3>
+        <ul>
+          <li>환불은 결제일로부터 7일 이내에 이메일(lubere12@naver.com)이나 고객센터(010-9947-3682)로 요청해 주세요. 이름, 연락처, 주문번호를 함께 알려 주시면 빨리 처리돼요.</li>
+          <li>요청을 받은 뒤 3영업일 안에 확인하고, 승인되면 결제한 수단으로 취소해 드려요.</li>
+          <li>결제 수단: 신용·체크카드, 계좌이체, 간편결제 등 결제창에 보이는 수단(카드 할부 가능)</li>
+        </ul>
+        <a class="more" href="privacy.html">개인정보처리방침</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <img src="tv_logo_beige.png" alt="터칭보이스" width="76" height="24">
+        <dl>
+          <dt>상호</dt><dd>터칭보이스</dd>
+          <dt>대표자</dt><dd>천우경</dd>
+          <dt>사업자등록번호</dt><dd>649-36-01593 <a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=6493601593" target="_blank" rel="noopener" style="color:#d9c79a">사업자정보 확인</a></dd>
+          <dt>통신판매업 신고번호</dt><dd>제 2026-서울서초-0243 호</dd>
+          <dt>사업장 소재지</dt><dd>강원특별자치도 평창군 지르메길 33, 102동 1002호</dd>
+          <dt>고객센터</dt><dd><a href="tel:01099473682">010-9947-3682</a></dd>
+          <dt>이메일</dt><dd><a href="mailto:lubere12@naver.com">lubere12@naver.com</a></dd>
+        </dl>
+      </div>
+      <nav class="links" aria-label="약관과 정책">
+        <a href="refund.html">환불 규정 및 이용안내</a>
+        <a href="privacy.html">개인정보처리방침</a>
+        <a href="./">터칭보이스 홈</a>
+      </nav>
+    </div>
+    <p class="copy">© 터칭보이스 (TouchingVoice). All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="lesson_assets/pay-config.js"></script>
+<script src="https://js.tosspayments.com/v2/standard"></script>
+<script>
+(function () {
+  'use strict';
+  var CFG = window.TV_PAY;
+  var form = document.getElementById('applyForm');
+  var payBtn = document.getElementById('payBtn');
+  var payMsg = document.getElementById('payMsg');
+  var formErr = document.getElementById('formErr');
+  var coachPick = document.getElementById('coachPick');
+  var widgets = null, widgetReady = false, tossAgreed = true;
+
+  function $(id) { return document.getElementById(id); }
+  function pid() { return form.product.value; }
+  function coach() { var c = form.querySelector('input[name=coach]:checked'); return c ? c.value : ''; }
+  function price() { return CFG.products[pid()].price; }
+
+  function render() {
+    var p = CFG.products[pid()];
+    coachPick.classList.toggle('show', pid() === 'coach4');
+    $('sumItem').textContent = pid() === 'coach4'
+      ? '코치 1:1 레슨' + (coach() ? ' · ' + coach() : '')
+      : pid() === 'lead4' ? '대표 1:1 레슨 · 천우경' : p.name;
+    $('sumDetail').textContent = p.detail;
+    $('sumPrice').textContent = CFG.won(p.price);
+    payBtn.textContent = CFG.won(p.price) + ' 결제하기';
+    if (widgets && widgetReady) widgets.setAmount({ currency: 'KRW', value: p.price }).catch(function () {});
+    updateBtn();
+  }
+  function updateBtn() { payBtn.disabled = !widgetReady; }
+
+  function pick(id, c) {
+    var r = form.querySelector('input[name=product][value="' + id + '"]');
+    if (r) r.checked = true;
+    if (c) { var cr = form.querySelector('input[name=coach][value="' + c + '"]'); if (cr) cr.checked = true; }
+    render();
+  }
+
+  form.addEventListener('change', function (e) {
+    if (e.target.name === 'product' || e.target.name === 'coach') { $('coachErr').classList.remove('bad'); render(); }
+    if (e.target.id === 'agreeAll') { formErr.textContent = ''; updateBtn(); }
+  });
+  document.querySelectorAll('[data-pick]').forEach(function (a) {
+    a.addEventListener('click', function () { pick(a.getAttribute('data-pick')); });
+  });
+
+  // 주소로 상품 미리 고르기: lesson.html?product=coach4&coach=김수종
+  var q = new URLSearchParams(location.search);
+  if (q.get('product') && CFG.products[q.get('product')]) pick(q.get('product'), q.get('coach'));
+  // 결제 실패 후 돌아왔을 때 입력값 되살리기
+  try {
+    var back = JSON.parse(sessionStorage.getItem('tv-pay-pending') || 'null');
+    if (back && q.get('retry')) {
+      pick(back.product, back.coach);
+      $('buyerName').value = back.buyer.name || ''; $('buyerPhone').value = back.buyer.phone || '';
+      $('buyerEmail').value = back.buyer.email || ''; $('buyerMemo').value = back.buyer.memo || '';
+    }
+  } catch (e) {}
+
+  $('buyerPhone').addEventListener('input', function () {
+    var d = this.value.replace(/\D/g, '').slice(0, 11);
+    this.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4);
+  });
+
+  function validate() {
+    var ok = true, first = null;
+    function mark(fid, bad, el) { $(fid).classList.toggle('bad', bad); if (bad) { ok = false; first = first || el; } }
+    var name = $('buyerName').value.trim();
+    mark('f-name', name.length < 2, $('buyerName'));
+    var phone = $('buyerPhone').value.replace(/\D/g, '');
+    mark('f-phone', !/^01[016789]\d{7,8}$/.test(phone), $('buyerPhone'));
+    var email = $('buyerEmail').value.trim();
+    mark('f-email', !!email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), $('buyerEmail'));
+    if (pid() === 'coach4' && !coach()) { $('coachErr').classList.add('bad'); ok = false; first = first || coachPick; }
+    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (first && first.focus) setTimeout(function () { first.focus({ preventScroll: true }); }, 350);
+    return ok ? { name: name, phone: phone, email: email, memo: $('buyerMemo').value.trim() } : null;
+  }
+
+  function newOrderId(id) {
+    var d = new Date(), z = function (n) { return String(n).padStart(2, '0'); };
+    var stamp = String(d.getFullYear()).slice(2) + z(d.getMonth() + 1) + z(d.getDate()) + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds());
+    var rnd = Array.from(crypto.getRandomValues(new Uint8Array(4)), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    return 'TV-' + id + '-' + stamp + '-' + rnd;
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    formErr.textContent = '';
+    var buyer = validate();
+    if (!buyer) { formErr.textContent = '빨간색으로 표시한 항목을 확인해 주세요.'; return; }
+    if (!$('agreeAll').checked) { formErr.textContent = '환불 규정과 개인정보 수집·이용에 동의해 주세요.'; return; }
+    if (!tossAgreed) { formErr.textContent = '결제 수단 아래의 필수 약관에 동의해 주세요.'; return; }
+    if (!widgetReady) { formErr.textContent = '결제창이 아직 준비되지 않았어요.'; return; }
+    var id = pid(), orderId = newOrderId(id);
+    var order = { orderId: orderId, product: id, coach: id === 'coach4' ? coach() : '', amount: price(), orderName: CFG.orderName(id, coach()), buyer: buyer, at: Date.now() };
+    sessionStorage.setItem('tv-pay-pending', JSON.stringify(order));
+    payBtn.disabled = true;
+    try {
+      var params = {
+        orderId: orderId,
+        orderName: order.orderName,
+        successUrl: new URL('pay-success.html', location.href).href,
+        failUrl: new URL('pay-fail.html', location.href).href,
+        customerName: buyer.name,
+        customerMobilePhone: buyer.phone
+      };
+      if (buyer.email) params.customerEmail = buyer.email;
+      await widgets.requestPayment(params);
+    } catch (err) {
+      var code = err && err.code;
+      if (code !== 'USER_CANCEL' && code !== 'PAY_PROCESS_CANCELED') formErr.textContent = (err && err.message) || '결제를 시작하지 못했어요. 다시 시도해 주세요.';
+    } finally { updateBtn(); }
+  });
+
+  async function initWidget() {
+    if (typeof window.TossPayments !== 'function') {
+      payMsg.textContent = '결제창을 불러오지 못했어요. 새로고침하거나 ' + CFG.contact.phone + '로 문의해 주세요.';
+      payMsg.classList.add('bad');
+      return;
+    }
+    if (/^test_/.test(CFG.clientKey)) $('testNote').hidden = false;
+    try {
+      var tp = TossPayments(CFG.clientKey);
+      widgets = tp.widgets({ customerKey: TossPayments.ANONYMOUS });
+      await widgets.setAmount({ currency: 'KRW', value: price() });
+      var res = await Promise.all([
+        widgets.renderPaymentMethods({ selector: '#payment-method', variantKey: 'DEFAULT' }),
+        widgets.renderAgreement({ selector: '#agreement', variantKey: 'AGREEMENT' })
+      ]);
+      var agreement = res[1];
+      if (agreement && typeof agreement.on === 'function') {
+        agreement.on('agreementStatusChange', function (s) { tossAgreed = !!(s && s.agreedRequiredTerms); updateBtn(); });
+      }
+      widgetReady = true;
+      payMsg.hidden = true;
+      render();
+    } catch (err) {
+      payMsg.textContent = '결제창을 불러오지 못했어요. (' + ((err && err.message) || '알 수 없는 오류') + ') ' + CFG.contact.phone + '로 문의해 주세요.';
+      payMsg.classList.add('bad');
+    }
+  }
+
+  render();
+  initWidget();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>결제를 마치지 못했어요 · 터칭보이스</title>
+<style>
+@font-face{font-family:'Paperlogy';font-weight:400;font-display:swap;src:url('Paperlogy-4Regular.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:600;font-display:swap;src:url('Paperlogy-6SemiBold.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:700;font-display:swap;src:url('Paperlogy-7Bold.woff2') format('woff2')}
+:root{--plum:#43227d;--night:#1e1233;--cream:#f5eee0;--paper:#fffcf6;--ink:#241a35;--muted:#6b6178;--line:#e4dccb;--warn:#a13d2d;--gold:#a8925a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Paperlogy',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--cream);color:var(--ink);line-height:1.7;word-break:keep-all;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--plum)}
+.top{background:var(--night);padding:16px 22px}
+.top img{height:24px;width:auto}
+main{flex:1;display:flex;justify-content:center;padding:48px 18px 64px}
+.card{width:100%;max-width:560px;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:36px 32px 30px}
+.mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:#fff;background:var(--gold)}
+.mark.bad{background:var(--warn)}
+h1{font-size:27px;line-height:1.35;letter-spacing:-.6px;margin:18px 0 8px}
+.sub{color:var(--muted);font-size:15.5px}
+.code{margin-top:18px;font-size:13px;color:var(--muted);padding-top:16px;border-top:1px solid var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:13px 22px;font-weight:600;font-size:15px;text-decoration:none}
+.btn.plum{background:var(--plum);color:#fff}
+.btn.line{color:var(--plum);border:1.5px solid var(--plum)}
+</style>
+</head>
+<body>
+<header class="top"><a href="lesson.html"><img src="tv_logo_beige.png" alt="터칭보이스" width="76" height="24"></a></header>
+<main>
+  <section class="card">
+    <span class="mark" id="mark" aria-hidden="true">!</span>
+    <h1 id="title">결제를 마치지 못했어요</h1>
+    <p class="sub" id="sub">돈은 빠져나가지 않았어요. 다시 시도하거나 다른 결제 수단을 골라 주세요.</p>
+    <p class="code" id="code" hidden></p>
+    <div class="actions">
+      <a class="btn plum" href="lesson.html?retry=1#apply">다시 결제하기</a>
+      <a class="btn line" href="tel:01099473682">전화 문의 010-9947-3682</a>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var code = q.get('code') || '', msg = q.get('message') || '', orderId = q.get('orderId') || '';
+  var $ = function (id) { return document.getElementById(id); };
+  if (code === 'PAY_PROCESS_CANCELED' || code === 'USER_CANCEL') {
+    $('mark').textContent = '·';
+    $('title').textContent = '결제를 취소했어요';
+    $('sub').textContent = '언제든 다시 신청할 수 있어요. 입력한 내용은 그대로 남아 있어요.';
+  } else {
+    $('mark').classList.add('bad');
+    if (msg) $('sub').textContent = msg + ' 돈은 빠져나가지 않았어요.';
+  }
+  if (code || orderId) {
+    $('code').hidden = false;
+    $('code').textContent = [code && ('오류 코드 ' + code), orderId && ('주문번호 ' + orderId)].filter(Boolean).join(' · ');
+  }
+})();
+</script>
+</body>
+</html>
