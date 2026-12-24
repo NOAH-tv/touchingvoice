@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>학교·기관 구매 · 터칭보이스</title>
+<meta name="description" content="학교·교육청·공공기관 담당자가 견적서와 품의 초안을 한글 파일로 바로 받고, 행정실은 받은 링크에서 카드나 계좌이체로 결제합니다.">
+<meta property="og:title" content="터칭보이스 학교·기관 구매">
+<meta property="og:description" content="견적서·품의 초안 한글 파일 즉시 발급, 행정실 카드·계좌이체 결제, 거래명세서 자동 발급">
+<meta property="og:image" content="https://touchingvoice.app/lesson_assets/g-teachers.jpg">
+<meta name="theme-color" content="#1e1233">
+<style>
+@font-face{font-family:'Paperlogy';font-weight:400;font-display:swap;src:url('Paperlogy-4Regular.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:500;font-display:swap;src:url('Paperlogy-5Medium.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:600;font-display:swap;src:url('Paperlogy-6SemiBold.woff2') format('woff2')}
+@font-face{font-family:'Paperlogy';font-weight:700;font-display:swap;src:url('Paperlogy-7Bold.woff2') format('woff2')}
+:root{
+  --plum:#43227d; --plum-2:#5a33a0; --night:#1e1233; --night-2:#2a1a47;
+  --cream:#f5eee0; --paper:#fffcf6; --gold:#a8925a; --gold-soft:#d9c79a;
+  --ink:#241a35; --muted:#6b6178; --line:#e4dccb; --ok:#2e7d5b; --warn:#a13d2d;
+  --r-lg:20px; --r-md:14px; --r-sm:10px; --wrap:1160px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{font-family:'Paperlogy',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);background:var(--cream);font-size:16px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 22px}
+[hidden]{display:none!important}
+
+.top{position:sticky;top:0;z-index:40;background:rgba(30,18,51,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
+.top .wrap{display:flex;align-items:center;gap:22px;height:62px}
+.top .logo img{height:26px;width:auto;display:block}
+.top nav{display:flex;gap:22px;margin-left:auto;font-size:14.5px}
+.top nav a{text-decoration:none;opacity:.82}
+.top nav a:hover,.top nav a[aria-current]{opacity:1}
+@media (max-width:760px){.top nav{gap:14px;font-size:13.5px}.top nav .hide-s{display:none}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:999px;padding:12px 20px;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;transition:background .15s}
+.btn.gold{background:var(--gold);color:#fff}.btn.gold:hover{background:#97834f}
+.btn.plum{background:var(--plum);color:#fff}.btn.plum:hover{background:var(--plum-2)}
+.btn.line{background:#fff;color:var(--plum);border:1.5px solid #cbbfe2}.btn.line:hover{border-color:var(--plum)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.block{width:100%}
+
+/* 첫 화면 */
+.hero{background:var(--night);color:#fff}
+.hero .wrap{padding-top:72px;padding-bottom:64px}
+.hero .kicker{color:var(--gold-soft);font-size:15px;font-weight:500;margin-bottom:14px}
+.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.25;font-weight:700;letter-spacing:-1.1px;max-width:18em}
+.hero .lead{color:#d9cfee;font-size:17px;margin-top:18px;max-width:36em}
+.flow{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:40px;counter-reset:f}
+.flow li{border-top:2px solid var(--gold);padding-top:14px;counter-increment:f}
+.flow li::before{content:counter(f);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;font-weight:700;font-size:14px;margin-bottom:8px}
+.flow b{display:block;font-size:17px}
+.flow span{display:block;color:#b8acd0;font-size:14.5px;line-height:1.6;margin-top:4px}
+@media (max-width:760px){.flow{grid-template-columns:1fr}.hero .wrap{padding-top:48px;padding-bottom:44px}}
+
+main .sec{padding:56px 0 80px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start}
+@media (max-width:980px){.layout{grid-template-columns:1fr}}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:26px 26px 22px;margin-bottom:18px}
+.card h2{font-size:20px;font-weight:700;letter-spacing:-.4px;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.card h2 .n{width:28px;height:28px;border-radius:50%;background:var(--plum);color:#fff;font-size:14px;display:grid;place-items:center;flex:none}
+.card .sub{color:var(--muted);font-size:14.5px;margin-bottom:16px}
+@media (max-width:560px){.card{padding:22px 16px 18px}}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:8px 15px;font-size:15px;cursor:pointer;background:#fff}
+.chip input:checked+span{border-color:var(--plum);background:#f6f1fd;font-weight:600;color:var(--plum)}
+.chip input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field>label,.field .lbl{font-size:14px;font-weight:600}
+.field small{font-weight:400;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:12px 13px;font-size:16px;background:#fff}
+.field textarea{min-height:70px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--plum)}
+.field .err{display:none;color:var(--warn);font-size:13px}
+.field.bad input,.field.bad select{border-color:var(--warn)}.field.bad .err{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.grp{font-size:14px;font-weight:600;color:var(--muted);margin:18px 0 8px}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;align-items:center;border:1.5px solid var(--line);border-radius:var(--r-md);padding:15px 16px;margin-bottom:10px}
+.item.on{border-color:var(--plum);background:#faf7ff}
+.item input[type=checkbox]{width:20px;height:20px;accent-color:var(--plum);grid-row:1/3}
+.item .nm{font-weight:600;font-size:16px}
+.item .ds{grid-column:2;color:var(--muted);font-size:13.5px;line-height:1.5}
+.item .pr{grid-row:1/3;grid-column:3;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.item .pr small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.item .pr s{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.item .pr .off{display:inline-block;font-size:12px;font-weight:600;color:var(--warn);margin-right:4px}
+.note.caution{color:var(--ink);background:#fbf3e4;border-color:#e6cf9f}
+.qty{grid-column:2/4;display:none;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.item.on .qty{display:flex}
+.qty input{width:110px;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:9px 11px;font-size:16px;text-align:right}
+.qty label{font-size:14px;color:var(--muted)}
+.note{font-size:13.5px;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 13px;margin-top:6px;line-height:1.6}
+
+/* 견적 요약 */
+.sum{position:sticky;top:82px;background:var(--night);color:#fff;border-radius:var(--r-lg);padding:24px 22px}
+.sum h3{font-size:16px;color:var(--gold-soft);font-weight:600;margin-bottom:10px}
+.sum .who{font-size:18px;font-weight:700;line-height:1.4}
+.sum .meta{color:#b8acd0;font-size:13.5px;margin-top:2px}
+.sum table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+.sum td{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:top}
+.sum td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:10px}
+.sum .tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
+.sum .tot b{font-size:28px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.sum .vat{color:#b8acd0;font-size:13px;text-align:right}
+.sum .caution{font-size:13px;line-height:1.55;color:#ffe2a8;background:rgba(255,214,140,.1);border-radius:var(--r-sm);padding:10px 12px;margin-top:12px}
+.sum .acts{display:grid;gap:9px;margin-top:18px}
+.sum .btn.line{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.sum .btn.line:hover{border-color:#fff}
+.sum .msg{font-size:13px;color:#ffb4a6;min-height:1em;margin-top:8px}
+.linkbox{display:none;margin-top:12px;background:rgba(255,255,255,.07);border-radius:var(--r-sm);padding:12px}
+.linkbox.show{display:block}
+.linkbox p{font-size:13px;color:#d9cfee;margin-bottom:8px}
+.linkbox input{width:100%;font-size:13px;padding:9px 10px;border-radius:8px;border:none;background:#fff;color:var(--ink)}
+@media (max-width:980px){.sum{position:static}}
+
+/* 행정실 화면 */
+.office-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px;align-items:flex-end}
+.office-head .org{font-size:26px;font-weight:700;letter-spacing:-.6px;line-height:1.3}
+.office-head .meta{color:var(--muted);font-size:14.5px}
+.office-head .amt{text-align:right}
+.office-head .amt b{display:block;font-size:34px;letter-spacing:-.8px;color:var(--plum);font-variant-numeric:tabular-nums;line-height:1.2}
+.office-head .amt span{color:var(--muted);font-size:13.5px}
+table.lines{width:100%;border-collapse:collapse;margin-top:18px;font-size:14.5px}
+table.lines th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;padding:8px 6px;border-bottom:1.5px solid var(--line)}
+table.lines td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.lines td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.lines th.n{text-align:right}
+.docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.doc{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:var(--r-md);padding:13px 14px;background:#fff;cursor:pointer;text-align:left;width:100%}
+.doc:hover{border-color:var(--plum)}
+.doc .ic{width:36px;height:42px;border-radius:6px;background:#eef3ff;color:#2b56c5;font-size:11px;font-weight:700;display:grid;place-items:center;flex:none}
+.doc .ic.pdf{background:#fdeeee;color:#b4332a}
+.doc .ic.zip{background:#f3efe4;color:#7a6630}
+.doc b{display:block;font-size:15px}
+.doc small{color:var(--muted);font-size:12.5px}
+@media (max-width:560px){.docs{grid-template-columns:1fr}table.lines th:nth-child(2),table.lines td:nth-child(2){display:none}}
+.methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.method{position:relative}
+.method input{position:absolute;opacity:0;pointer-events:none}
+.method span{display:block;height:100%;border:1.5px solid var(--line);border-radius:var(--r-md);padding:14px 14px 12px;cursor:pointer;background:#fff}
+.method b{display:block;font-size:16px}
+.method small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:3px}
+.method input:checked+span{border-color:var(--plum);background:#faf7ff;box-shadow:inset 0 0 0 1px var(--plum)}
+.method input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+@media (max-width:700px){.methods{grid-template-columns:1fr}}
+.acct{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px;margin-bottom:16px}
+.acct b{font-size:19px;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.acct .bk{color:var(--muted);font-size:14px}
+.agree{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:14px;line-height:1.6;margin:6px 0 14px;cursor:pointer}
+.agree input{width:19px;height:19px;margin-top:2px;accent-color:var(--plum)}
+.testnote{font-size:13px;background:#fff6dc;color:#6c5418;border-radius:var(--r-sm);padding:10px 12px;margin-bottom:12px}
+.ok-box{background:#eaf5ef;color:#1e5a3f;border-radius:var(--r-md);padding:16px 18px;font-size:15px}
+.err-line{color:var(--warn);font-size:13.5px;min-height:1em;margin-top:8px}
+.s2b ol{margin:10px 0 0 20px;font-size:15px}
+.s2b table{border-collapse:collapse;margin-top:12px;font-size:14.5px}
+.s2b td{padding:8px 12px;border:1px solid var(--line)}
+.pending{display:flex;gap:12px;align-items:flex-start;background:var(--paper);border:1px dashed #cbbfe2;border-radius:var(--r-md);padding:16px 18px;font-size:15px}
+.pending .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);margin-top:8px;flex:none}
+
+footer{background:var(--night);color:#cfc5e2;padding:48px 0 56px;font-size:14px}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:26px}
+footer img{height:24px;width:auto;margin-bottom:14px;display:block}
+footer dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;max-width:640px}
+footer dt{color:#9d91b5}
+footer dd{color:#efe9fa}
+footer .links{display:flex;flex-direction:column;gap:10px}
+footer .links a{color:#efe9fa}
+footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="터칭보이스 홈"><img src="tv_logo_beige.png" alt="터칭보이스" width="82" height="26"></a>
+    <nav aria-label="사이트 메뉴">
+      <a href="lesson.html" class="hide-s">개인 수강 신청</a>
+      <a href="institution.html" aria-current="page">학교·기관 구매</a>
+      <a href="refund.html">환불 규정</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <p class="kicker">학교·기관 구매</p>
+    <h1 id="hero-title">견적서와 품의 초안은 3분, 결제는 행정실에서 한 번에</h1>
+    <p class="lead">담당 선생님이 품목과 인원을 고르면 견적서와 품의 초안이 한글 파일로 바로 나옵니다. 행정실은 전달받은 링크에서 카드나 계좌이체로 결제하고, 결제가 끝나면 거래명세서를 내려받습니다.</p>
+    <ol class="flow">
+      <li><b>담당 선생님</b><span>품목·인원 선택 → 견적서와 품의 초안(한글 파일) 받기 → 행정실에 링크 전달</span></li>
+      <li><b>행정실</b><span>링크를 열어 서류 확인 → 카드 결제 또는 계좌이체·세금계산서 신청</span></li>
+      <li><b>결제 후</b><span>거래명세서 겸 결제 확인서(한글 파일)와 카드 전표 즉시 발급, 앱 이용권은 기관 코드 발급</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ───────── 담당 선생님: 견적 만들기 ───────── -->
+<section class="sec" id="make" aria-labelledby="make-title">
+  <div class="wrap layout">
+    <form id="quoteForm" novalidate>
+      <h2 id="make-title" class="sr-only" style="position:absolute;left:-9999px">견적 만들기</h2>
+      <div class="card">
+        <h2><span class="n">1</span>기관 정보</h2>
+        <p class="sub">견적서의 '받는 곳'과 품의 초안 머리에 들어갑니다.</p>
+        <div class="field"><span class="lbl">기관 유형</span><div class="chips" id="orgTypes" role="radiogroup" aria-label="기관 유형"></div></div>
+        <div class="grid2">
+          <div class="field" id="f-org"><label for="org">기관명</label><input id="org" maxlength="40" placeholder="예: 서울○○중학교" autocomplete="organization"><span class="err">기관명을 적어 주세요.</span></div>
+          <div class="field" id="f-rg"><label for="rg">소재지 <small>(특강·연수 출장비 계산)</small></label><select id="rg"><option value="">시·도 선택</option></select><span class="err">특강이나 연수를 고르면 소재지를 골라 주세요.</span></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="dept">부서 <small>(선택)</small></label><input id="dept" maxlength="30" placeholder="예: 교무기획부"></div>
+          <div class="field" id="f-cn"><label for="cn">담당자 이름</label><input id="cn" maxlength="20" autocomplete="name"><span class="err">담당자 이름을 적어 주세요.</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">2</span>목적과 품목</h2>
+        <p class="sub">가격은 모두 부가가치세 포함입니다.</p>
+        <div class="field"><span class="lbl">목적</span><div class="chips" id="purposes" role="radiogroup" aria-label="목적"></div></div>
+        <div class="field" id="f-puT" hidden><label for="puT">목적 직접 입력</label><input id="puT" maxlength="40" placeholder="예: 신규 교사 직무 연수"></div>
+
+        <div class="item" data-code="app1y">
+          <input type="checkbox" id="c-app1y" aria-label="앱 기관 이용권 선택">
+          <label for="c-app1y" class="nm">터칭보이스 앱 기관 이용권</label>
+          <span class="ds">1인 1년 이용권입니다. 결제하면 기관 코드가 발급되고, 이용 기간은 결제일부터 1년입니다.</span>
+          <span class="pr"><s>정가 월 9,900원</s><span class="off">44% 할인</span>66,000원<small>1인 1년 · 월 5,500원꼴</small></span>
+          <div class="qty"><label for="q-app1y">인원</label><input type="number" id="q-app1y" min="1" max="3000" value="30" inputmode="numeric"><label>명</label></div>
+        </div>
+        <div class="item" data-code="teacher">
+          <input type="checkbox" id="c-teacher" aria-label="선생님 목소리 연수 선택">
+          <label for="c-teacher" class="nm">선생님 목소리 연수 (4시간 대면 실습)</label>
+          <span class="ds">강사가 학교로 찾아가 호흡·공명·발음을 함께 연습하고 선생님마다 발성을 점검합니다. 6명부터 신청할 수 있고, 1회 최대 20명입니다. 충청권부터는 지역 출장비가 붙습니다.</span>
+          <span class="pr">50,000원<small>1인 · 출장비 별도</small></span>
+          <div class="qty"><label for="q-teacher">인원</label><input type="number" id="q-teacher" min="6" max="200" value="20" inputmode="numeric"><label>명</label></div>
+        </div>
+        <p class="grp">추가 구성</p>
+        <div class="item" data-code="train99">
+          <input type="checkbox" id="c-train99" aria-label="발성훈련 집중 연수 선택">
+          <label for="c-train99" class="nm">발성훈련 집중 연수</label>
+          <span class="ds">특강에 더해 소그룹으로 직접 발성을 훈련하는 3시간 실습입니다. 코치가 함께 가서 참가자별 발성을 점검합니다. 1회 최대 20명입니다.</span>
+          <span class="pr">990,000원<small>1회</small></span>
+          <div class="qty"><label for="q-train99">횟수</label><input type="number" id="q-train99" min="1" max="10" value="1" inputmode="numeric"><label>회</label></div>
+        </div>
+        <div class="item" data-code="glesson">
+          <input type="checkbox" id="c-glesson" aria-label="기관 단체 레슨 선택">
+          <label for="c-glesson" class="nm">기관 단체 레슨</label>
+          <span class="ds">인원과 횟수를 알려 주시면 따로 견적을 드립니다. 이 품목은 온라인 결제에서 빠집니다.</span>
+          <span class="pr">별도 견적</span>
+          <div class="qty"><label for="q-gp">인원</label><input type="number" id="q-gp" min="1" max="500" value="10" inputmode="numeric"><label>명</label><label for="q-gt" style="margin-left:6px">횟수</label><input type="number" id="q-gt" min="1" max="50" value="4" inputmode="numeric"><label>회</label></div>
+        </div>
+        <p class="note" id="tripNote" hidden></p>
+        <p class="note caution" id="stuNote" hidden></p>
+        <p class="err-line" id="itemErr" role="alert"></p>
+      </div>
+
+      <div class="card">
+        <h2><span class="n">3</span>품의 초안에 들어갈 내용</h2>
+        <p class="sub">비워 두면 초안에 괄호로 표시되고, 받은 뒤 한글에서 고칠 수 있습니다.</p>
+        <div class="field"><label for="bud">예산 과목 <small>(예시, 행정실과 확인)</small></label><select id="bud"></select></div>
+        <div class="field" id="f-budT" hidden><label for="budT">예산 과목 직접 입력</label><input id="budT" maxlength="40"></div>
+        <div class="grid2">
+          <div class="field"><label for="ctr">계약 방법</label><input id="ctr" maxlength="40"></div>
+          <div class="field"><label for="sch">희망 일정 <small>(선택)</small></label><input id="sch" maxlength="40" placeholder="예: 2027년 3월 중"></div>
+        </div>
+        <div class="field"><label for="rel">관련 계획·공문 <small>(선택)</small></label><input id="rel" maxlength="60" placeholder="예: 2027학년도 교원 연수 계획(교무기획부-123)"></div>
+        <p class="note">예산 과목과 계약 방법은 기관마다 다릅니다. 초안은 예시이니 기관 규정에 맞게 고쳐 쓰세요.</p>
+      </div>
+    </form>
+
+    <aside class="sum" aria-labelledby="sum-title">
+      <h3 id="sum-title">견적 미리보기</h3>
+      <p class="who" id="sumOrg">기관명을 적어 주세요</p>
+      <p class="meta" id="sumMeta"></p>
+      <table id="sumLines"><tbody></tbody></table>
+      <div class="tot"><span>합계 (부가세 포함)</span><b id="sumTotal">0원</b></div>
+      <p class="vat" id="sumVat">공급가액 0원 · 세액 0원</p>
+      <p class="caution" id="sumOver" role="status" hidden></p>
+      <div class="acts">
+        <button class="btn gold" type="button" id="btnLink">행정실에 결제 링크 보내기</button>
+        <button class="btn line" type="button" id="btnQuote">견적서 받기 (한글)</button>
+        <button class="btn line" type="button" id="btnDraft">품의 초안 받기 (한글)</button>
+        <button class="btn line" type="button" id="btnZip">서류 한 번에 받기 (.zip)</button>
+      </div>
+      <p class="msg" id="sumMsg" role="alert"></p>
+      <div class="linkbox" id="linkBox">
+        <p>아래 링크를 행정실에 보내 주세요. 링크를 열면 견적서·서류와 결제 화면이 함께 나옵니다.</p>
+        <input id="linkOut" readonly aria-label="행정실 결제 링크">
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ───────── 행정실: 서류 확인과 결제 ───────── -->
+<section class="sec" id="office" hidden aria-labelledby="office-title">
+  <div class="wrap">
+    <div class="card">
+      <div class="office-head">
+        <div>
+          <p class="meta" id="oMeta"></p>
+          <h2 class="org" id="office-title">견적</h2>
+          <p class="meta" id="oContact"></p>
+        </div>
+        <div class="amt"><b id="oTotal">0원</b><span id="oVat"></span></div>
+      </div>
+      <table class="lines" id="oLines">
+        <thead><tr><th>품목</th><th>내용</th><th class="n">수량</th><th class="n">금액</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note" id="oConsult" hidden></p>
+      <p class="note caution" id="oOver" hidden></p>
+      <p class="note caution" id="oStu" hidden></p>
+      <p style="margin-top:12px;font-size:13.5px"><a href="#" id="editLink" style="color:var(--plum)">견적 내용 고치기</a></p>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">1</span>서류 받기</h2>
+      <p class="sub">수의계약·지출 품의에 쓰는 서류입니다. 한글 파일은 한글 2014 이상에서 열립니다.</p>
+      <div class="docs">
+        <button class="doc" type="button" id="dQuote"><span class="ic">HWP</span><span><b>견적서</b><small>부가세 포함 · 견적번호 포함</small></span></button>
+        <button class="doc" type="button" id="dDraft"><span class="ic">HWP</span><span><b>품의 초안</b><small>에듀파인에 옮겨 쓰는 초안</small></span></button>
+        <button class="doc" type="button" id="dBiz"><span class="ic pdf">PDF</span><span><b>사업자등록증 사본</b><small id="dBizS">요청하면 이메일로 보내 드립니다</small></span></button>
+        <button class="doc" type="button" id="dBank"><span class="ic pdf">PDF</span><span><b>통장 사본</b><small id="dBankS">요청하면 이메일로 보내 드립니다</small></span></button>
+        <button class="doc" type="button" id="dZip" style="grid-column:1/-1"><span class="ic zip">ZIP</span><span><b>서류 한 번에 받기</b><small>견적서 · 품의 초안 · 준비된 사본을 묶어서</small></span></button>
+      </div>
+      <p class="err-line" id="docMsg" role="alert"></p>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">2</span>결제 방법 고르기</h2>
+      <p class="sub">기관 규정에 맞는 방법 하나를 고르세요.</p>
+      <div class="methods" role="radiogroup" aria-label="결제 방법">
+        <label class="method"><input type="radio" name="pm" value="card" checked><span><b>카드 결제</b><small>법인·구매카드로 바로 결제, 카드 전표 즉시 발급</small></span></label>
+        <label class="method"><input type="radio" name="pm" value="bank"><span><b>계좌이체</b><small>입금 후 전자세금계산서 발행</small></span></label>
+        <label class="method"><input type="radio" name="pm" value="s2b"><span><b>S2B 학교장터</b><small id="s2bShort">등록 진행 중</small></span></label>
+      </div>
+
+      <!-- 카드 -->
+      <div id="pmCard">
+        <p class="testnote" id="testNote" hidden>지금은 토스페이먼츠 테스트 결제 화면입니다. 결제해도 실제로 돈이 나가지 않습니다.</p>
+        <div class="grid2">
+          <div class="field" id="f-pn"><label for="pn">결제 담당자 이름</label><input id="pn" maxlength="20" autocomplete="name"><span class="err">이름을 적어 주세요.</span></div>
+          <div class="field" id="f-pp"><label for="pp">휴대폰 번호 <small>(결제 알림)</small></label><input id="pp" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="tel"><span class="err">휴대폰 번호를 확인해 주세요.</span></div>
+        </div>
+        <div class="field" id="f-pe"><label for="pe">이메일 <small>(영수증·거래명세서 받을 주소, 선택)</small></label><input id="pe" type="email" maxlength="80" autocomplete="email"><span class="err">이메일 주소를 확인해 주세요.</span></div>
+        <div id="payment-method"></div>
+        <div id="agreement"></div>
+        <p class="note" id="payMsg">결제창을 불러오고 있습니다…</p>
+        <label class="agree"><input type="checkbox" id="agCard"><span><a href="refund.html" target="_blank" rel="noopener">환불 규정</a>을 확인했으며, 결제 확인과 증빙 발급을 위한 정보(이름, 휴대폰 번호, 이메일, 기관명) 수집·이용에 동의합니다. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></span></label>
+        <button class="btn gold block" type="button" id="btnPay" disabled>결제하기</button>
+        <p class="err-line" id="payErr" role="alert"></p>
+      </div>
+
+      <!-- 계좌이체 -->
+      <div id="pmBank" hidden>
+        <div class="acct"><span class="bk" id="bankName"></span><b id="bankNo"></b><span class="bk" id="bankHolder"></span><button class="btn line" type="button" id="copyAcct" style="padding:8px 14px;font-size:14px">계좌번호 복사</button></div>
+        <p class="sub" style="margin-bottom:12px">전자세금계산서를 받을 정보를 남기면, 입금 확인 후 세금계산서와 거래명세서를 이메일로 보내 드립니다.</p>
+        <div class="grid2">
+          <div class="field" id="f-bno"><label for="bno">기관 사업자등록번호(고유번호)</label><input id="bno" inputmode="numeric" maxlength="12" placeholder="000-00-00000"><span class="err">10자리 번호를 확인해 주세요.</span></div>
+          <div class="field" id="f-bem"><label for="bem">세금계산서 받을 이메일</label><input id="bem" type="email" maxlength="80"><span class="err">이메일 주소를 확인해 주세요.</span></div>
+        </div>
+        <div class="grid2">
+          <div class="field" id="f-bnm"><label for="bnm">담당자 이름</label><input id="bnm" maxlength="20"><span class="err">이름을 적어 주세요.</span></div>
+          <div class="field"><label for="bph">연락처 <small>(선택)</small></label><input id="bph" maxlength="20" inputmode="tel"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="bdt">입금 예정일 <small>(선택)</small></label><input id="bdt" type="date"></div>
+          <div class="field"><label for="bdep">입금자명 <small>(선택)</small></label><input id="bdep" maxlength="30" placeholder="기관명과 다를 때"></div>
+        </div>
+        <label class="agree"><input type="checkbox" id="agBank"><span>세금계산서 발행과 입금 확인을 위한 정보(기관 등록번호, 담당자 이름·연락처, 이메일) 수집·이용에 동의합니다. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></span></label>
+        <button class="btn gold block" type="button" id="btnBank">세금계산서 발행 신청하기</button>
+        <p class="err-line" id="bankErr" role="alert"></p>
+        <div class="ok-box" id="bankOk" hidden></div>
+      </div>
+
+      <!-- S2B -->
+      <div id="pmS2b" class="s2b" hidden></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <img src="tv_logo_beige.png" alt="터칭보이스" width="76" height="24">
+        <dl>
+          <dt>상호</dt><dd>터칭보이스</dd>
+          <dt>대표자</dt><dd>천우경</dd>
+          <dt>사업자등록번호</dt><dd>649-36-01593 <a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=6493601593" target="_blank" rel="noopener" style="color:#d9c79a">사업자정보 확인</a></dd>
+          <dt>통신판매업 신고번호</dt><dd>제 2026-서울서초-0243 호</dd>
+          <dt>사업장 소재지</dt><dd>강원특별자치도 평창군 대관령면 지르메길 33, 102동 10층 1002호(더리치먼드평창)</dd>
+          <dt>고객센터</dt><dd><a href="tel:01099473682">010-9947-3682</a></dd>
+          <dt>이메일</dt><dd><a href="mailto:lubere12@naver.com">lubere12@naver.com</a></dd>
+        </dl>
+      </div>
+      <nav class="links" aria-label="약관과 정책">
+        <a href="refund.html">환불 규정 및 이용안내</a>
+        <a href="privacy.html">개인정보처리방침</a>
+        <a href="lesson.html">개인 수강 신청</a>
+        <a href="./">터칭보이스 홈</a>
+      </nav>
+    </div>
+    <p class="copy">© 터칭보이스 (TouchingVoice). All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="inst_assets/org-config.js"></script>
+<script src="inst_assets/jszip.min.js"></script>
+<script src="inst_assets/org-core.js"></script>
+<script src="https://js.tosspayments.com/v2/standard"></script>
+<script>
+(function () {
+  'use strict';
+  var ORG = window.TV_ORG, T = window.TVOrg;
+  var PAY = { confirmUrl: ORG.serviceUrl, clientKey: ORG.clientKey, contact: ORG.contact };
+  var CARD = !!(ORG.serviceUrl && ORG.clientKey);   // 기관 주문 승인 서버가 연결되기 전에는 카드 결제를 숨김
+  var $ = function (id) { return document.getElementById(id); };
+  var won = function (n) { return T.won(n) + '원'; };
+
+  /* ───────── 공통 ───────── */
+  function chipGroup(el, name, list, checkedId) {
+    el.innerHTML = list.map(function (o) {
+      return '<label class="chip"><input type="radio" name="' + name + '" value="' + o.id + '"' + (o.id === checkedId ? ' checked' : '') + '><span>' + o.label + '</span></label>';
+    }).join('');
+  }
+  function val(name) { var c = document.querySelector('input[name="' + name + '"]:checked'); return c ? c.value : ''; }
+  function setVal(name, v) { var c = document.querySelector('input[name="' + name + '"][value="' + v + '"]'); if (c) c.checked = true; }
+  function mark(id, bad) { $(id).classList.toggle('bad', bad); return !bad; }
+  function filename(kind, q, ext) { return kind + '_' + T.safeName(q.org) + '_' + q.qn + (ext || '.hwpx'); }
+
+  async function getDocBlob(path) {
+    var r = await fetch(path, { cache: 'no-cache' });
+    if (!r.ok) throw new Error('파일을 찾지 못했습니다');
+    return r.blob();
+  }
+  async function bundle(q) {
+    var zip = new JSZip();
+    zip.file(filename('견적서', q), await T.quoteFile(q));
+    zip.file(filename('품의초안', q), await T.draftFile(q));
+    if (ORG.docs.bizCert) try { zip.file('사업자등록증_사본' + ORG.docs.bizCert.replace(/^.*(\.[a-z]+)$/i, '$1'), await getDocBlob(ORG.docs.bizCert)); } catch (e) {}
+    if (ORG.docs.bankbook) try { zip.file('통장_사본' + ORG.docs.bankbook.replace(/^.*(\.[a-z]+)$/i, '$1'), await getDocBlob(ORG.docs.bankbook)); } catch (e) {}
+    return zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+  }
+
+  /* ───────── 담당 선생님 화면 ───────── */
+  chipGroup($('orgTypes'), 'ot', ORG.orgTypes, 'school');
+  chipGroup($('purposes'), 'pu', ORG.purposes.concat([{ id: 'etc', label: '기타' }]), 'voice');
+  $('ctr').value = ORG.contractDefault;
+
+  function fillBudgets() {
+    var list = ORG.budgets[val('ot')] || ORG.budgets.etc, cur = $('bud').value;
+    $('bud').innerHTML = list.map(function (b) { return '<option>' + b + '</option>'; }).join('') + '<option value="__self">직접 입력</option><option value="">비워 두기 (행정실과 확인)</option>';
+    if (cur && [].some.call($('bud').options, function (o) { return o.value === cur; })) $('bud').value = cur;
+    $('f-budT').hidden = $('bud').value !== '__self';
+  }
+
+  function readQuote() {
+    var it = {};
+    ORG.paidOrder.forEach(function (c) {
+      if ($('c-' + c).checked) it[c] = Math.max(ORG.items[c].min, Math.min(ORG.items[c].max, parseInt($('q-' + c).value, 10) || 0));
+    });
+    if ($('c-glesson').checked) it.glesson = { p: parseInt($('q-gp').value, 10) || 0, t: parseInt($('q-gt').value, 10) || 0 };
+    var bud = $('bud').value === '__self' ? $('budT').value.trim() : $('bud').value;
+    return {
+      v: 1, qn: readQuote.qn || (readQuote.qn = T.quoteNo()), qd: T.today(),
+      ot: val('ot'), org: $('org').value.trim(), rg: $('rg').value, dept: $('dept').value.trim(), cn: $('cn').value.trim(),
+      pu: val('pu'), puT: $('puT').value.trim(), it: it, bud: bud, ctr: $('ctr').value.trim(), sch: $('sch').value.trim(), rel: $('rel').value.trim()
+    };
+  }
+
+  function renderSum() {
+    var q = readQuote(), c = T.calc(q.it, q.rg);
+    document.querySelectorAll('.item').forEach(function (el) { el.classList.toggle('on', $('c-' + el.dataset.code).checked); });
+    $('f-puT').hidden = val('pu') !== 'etc';
+    $('sumOrg').textContent = q.org || '기관명을 적어 주세요';
+    $('sumMeta').textContent = [T.contactLine(q), '견적번호 ' + q.qn].filter(Boolean).join(' · ');
+    var rows = c.lines.map(function (l) { return '<tr><td>' + l.name + ' × ' + l.qty + l.unitLabel + '</td><td>' + won(l.total) + '</td></tr>'; });
+    if (c.needRegion) rows.push('<tr><td>출장비 (소재지를 고르면 계산)</td><td>-</td></tr>');
+    if (c.consult) rows.push('<tr><td>' + c.consult.name + ' (' + c.consult.spec + ')</td><td>별도 견적</td></tr>');
+    $('tripNote').hidden = !c.visits;
+    $('sumLines').tBodies[0].innerHTML = rows.join('') || '<tr><td colspan="2" style="color:#b8acd0">품목을 골라 주세요</td></tr>';
+    $('sumTotal').textContent = won(c.total);
+    $('sumVat').textContent = '공급가액 ' + won(c.sup) + ' · 세액 ' + won(c.tax);
+    // 공급가액 2천만원 초과: 1인 견적 수의계약 불가 안내, 손대지 않은 계약 방법은 자동으로 바꿈
+    $('sumOver').hidden = !c.over; $('sumOver').textContent = c.over ? T.NOTES.over : '';
+    if (c.over && $('ctr').value === ORG.contractDefault) $('ctr').value = ORG.contractOver;
+    if (!c.over && $('ctr').value === ORG.contractOver) $('ctr').value = ORG.contractDefault;
+    var stu = T.studentUse(q);
+    $('stuNote').hidden = !stu; $('stuNote').textContent = stu ? T.NOTES.student : '';
+    $('linkBox').classList.remove('show');
+    if (!$('sumMsg').dataset.keep) $('sumMsg').textContent = '';
+    return { q: q, c: c };
+  }
+
+  function checkQuote() {
+    var q = readQuote(), c = T.calc(q.it, q.rg), ok = true;
+    ok = mark('f-org', !q.org) && ok;
+    ok = mark('f-rg', c.needRegion) && ok;
+    ok = mark('f-cn', !q.cn) && ok;
+    $('itemErr').textContent = (!c.lines.length && !c.consult) ? '품목을 하나 이상 골라 주세요.' : '';
+    if (!c.lines.length && !c.consult) ok = false;
+    $('sumMsg').textContent = ok ? '' : '빨간색으로 표시한 항목을 확인해 주세요.';
+    if (!ok) { var bad = document.querySelector('#quoteForm .bad input, #quoteForm .bad select') || $('itemErr'); bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    return ok ? q : null;
+  }
+
+  async function run(btn, fn) {
+    var label = btn.textContent; btn.disabled = true; btn.textContent = '만드는 중…';
+    try { await fn(); } catch (e) { $('sumMsg').textContent = e.message || '파일을 만들지 못했습니다.'; $('docMsg').textContent = e.message || ''; }
+    finally { btn.disabled = false; btn.textContent = label; }
+  }
+
+  $('quoteForm').addEventListener('input', renderSum);
+  $('quoteForm').addEventListener('change', function (e) {
+    if (e.target.name === 'ot') fillBudgets();
+    if (e.target.id === 'bud') $('f-budT').hidden = $('bud').value !== '__self';
+    if (/^(org|cn)$/.test(e.target.id)) mark('f-' + e.target.id, !e.target.value.trim());
+    renderSum();
+  });
+  $('btnQuote').onclick = function () { var q = checkQuote(); if (q) run(this, async function () { T.save(await T.quoteFile(q), filename('견적서', q)); }); };
+  $('btnDraft').onclick = function () { var q = checkQuote(); if (q) run(this, async function () { T.save(await T.draftFile(q), filename('품의초안', q)); }); };
+  $('btnZip').onclick = function () { var q = checkQuote(); if (q) run(this, async function () { T.save(await bundle(q), filename('터칭보이스_서류', q, '.zip')); }); };
+  $('btnLink').onclick = async function () {
+    var q = checkQuote(); if (!q) return;
+    var url = location.origin + location.pathname + '#q=' + T.encode(q);
+    $('linkOut').value = url; $('linkBox').classList.add('show');
+    var shared = false;
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) {
+      try { await navigator.share({ title: q.org + ' 터칭보이스 견적·결제', text: q.org + ' 견적(' + q.qn + ') 서류와 결제 화면입니다.', url: url }); shared = true; } catch (e) {}
+    }
+    if (!shared) {
+      try { await navigator.clipboard.writeText(url); $('sumMsg').style.color = '#b9f0d2'; $('sumMsg').textContent = '링크를 복사했습니다. 메신저나 업무 메일로 행정실에 보내 주세요.'; }
+      catch (e) { $('linkOut').select(); $('sumMsg').textContent = '링크를 길게 눌러 복사해 주세요.'; }
+    }
+  };
+
+  function loadIntoForm(q) {
+    setVal('ot', q.ot); fillBudgets(); setVal('pu', q.pu);
+    $('org').value = q.org || ''; $('dept').value = q.dept || ''; $('cn').value = q.cn || ''; $('puT').value = q.puT || '';
+    ORG.paidOrder.forEach(function (c) { $('c-' + c).checked = !!q.it[c]; if (q.it[c]) $('q-' + c).value = q.it[c]; });
+    $('rg').value = q.rg || '';
+    $('c-glesson').checked = !!q.it.glesson; if (q.it.glesson) { $('q-gp').value = q.it.glesson.p || ''; $('q-gt').value = q.it.glesson.t || ''; }
+    var opts = [].map.call($('bud').options, function (o) { return o.value; });
+    if (!q.bud) $('bud').value = ''; else if (opts.indexOf(q.bud) >= 0) $('bud').value = q.bud; else { $('bud').value = '__self'; $('budT').value = q.bud; }
+    $('ctr').value = q.ctr || ORG.contractDefault; $('sch').value = q.sch || ''; $('rel').value = q.rel || '';
+    readQuote.qn = q.qn;
+  }
+
+  /* ───────── 행정실 화면 ───────── */
+  var Q = null, C = null, widgets = null, widgetReady = false, tossAgreed = true;
+
+  function showOffice(q) {
+    Q = q; C = T.calc(q.it, q.rg);
+    $('make').hidden = true; $('office').hidden = false;
+    document.querySelector('.hero .kicker').textContent = '행정실 결제 화면';
+    $('hero-title').textContent = '서류 확인부터 결제까지 이 화면에서 끝납니다';
+    document.querySelector('.hero .lead').textContent = q.org + ' 담당 선생님이 보낸 견적입니다. 서류를 내려받고, 기관 규정에 맞는 결제 방법을 고르세요. 결제가 끝나면 거래명세서가 바로 나옵니다.';
+    document.querySelector('.hero .flow').hidden = true;
+    document.title = q.org + ' 견적·결제 · 터칭보이스';
+    $('oMeta').textContent = '견적번호 ' + q.qn + ' · 견적일 ' + q.qd;
+    $('office-title').textContent = q.org;
+    $('oContact').textContent = (T.contactLine(q) ? '담당 ' + T.contactLine(q) + ' · ' : '') + T.purposeLabel(q);
+    $('oTotal').textContent = won(C.total);
+    $('oVat').textContent = '부가세 포함 · 공급가액 ' + won(C.sup) + ' · 세액 ' + won(C.tax);
+    $('oLines').tBodies[0].innerHTML = C.lines.map(function (l) {
+      return '<tr><td>' + l.name + '</td><td>' + l.spec + '</td><td class="n">' + l.qty + l.unitLabel + '</td><td class="n">' + won(l.total) + '</td></tr>';
+    }).join('') + (C.consult ? '<tr><td>' + C.consult.name + '</td><td>' + C.consult.spec + '</td><td class="n">-</td><td class="n">별도 견적</td></tr>' : '');
+    if (C.over) { $('oOver').hidden = false; $('oOver').textContent = T.NOTES.over; }
+    if (T.studentUse(q)) { $('oStu').hidden = false; $('oStu').textContent = T.NOTES.student; }
+    if (C.consult) { $('oConsult').hidden = false; $('oConsult').textContent = '기관 단체 레슨은 인원과 횟수를 확인한 뒤 따로 견적을 드립니다. 온라인 결제 금액에는 들어가지 않습니다. 문의 ' + PAY.contact.phone; }
+    $('editLink').href = '#e=' + T.encode(q);
+    $('bankName').textContent = ORG.bank.name; $('bankNo').textContent = ORG.bank.number; $('bankHolder').textContent = '예금주 ' + ORG.bank.holder;
+    if (ORG.docs.bizCert) $('dBizS').textContent = 'PDF 사본 내려받기';
+    if (ORG.docs.bankbook) $('dBankS').textContent = 'PDF 사본 내려받기';
+    renderS2b();
+    if (!CARD) {
+      var cardOpt = document.querySelector('input[name=pm][value=card]');
+      cardOpt.checked = false; cardOpt.closest('label').hidden = true;
+      document.querySelector('input[name=pm][value=bank]').checked = true;
+      $('pmCard').hidden = true; $('pmBank').hidden = false;
+    }
+    if (!C.total) {
+      document.querySelector('input[name=pm][value=card]').disabled = true;
+      document.querySelector('input[name=pm][value=bank]').disabled = true;
+      $('pmCard').innerHTML = '<p class="note">온라인으로 결제할 품목이 없습니다. 단체 레슨 견적은 ' + PAY.contact.phone + '로 문의해 주세요.</p>';
+      $('pmBank').hidden = true;
+    } else if (CARD) {
+      initWidget();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function renderS2b() {
+    var s = ORG.s2b, el = $('pmS2b');
+    if (s.status === 'ready') {
+      $('s2bShort').textContent = '물품번호로 주문';
+      var rows = C.lines.map(function (l) { return '<tr><td>' + l.name + '</td><td><b>' + (s.items[l.code] || '준비 중') + '</b></td><td>' + l.qty + l.unitLabel + '</td></tr>'; }).join('');
+      el.innerHTML = '<p>S2B 학교장터에서 아래 물품번호로 주문할 수 있습니다.</p><table><tbody><tr><td>품목</td><td>물품번호</td><td>수량</td></tr>' + rows + '</tbody></table>' +
+        '<ol><li>S2B 학교장터에 로그인합니다.</li><li>물품번호로 검색해 수량을 넣고 주문(또는 견적 요청)합니다.</li><li>결제와 정산은 학교장터 절차를 따릅니다.</li></ol>';
+    } else {
+      el.innerHTML = '<div class="pending"><span class="dot"></span><div><b>S2B 학교장터 등록을 진행하고 있습니다.</b><br>등록이 끝나면 이곳에 물품번호를 안내합니다. 지금은 ' + (CARD ? '카드 결제나 계좌이체로' : '계좌이체로') + ' 구매할 수 있습니다.</div></div>';
+    }
+  }
+
+  document.querySelectorAll('input[name=pm]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      $('pmCard').hidden = val('pm') !== 'card'; $('pmBank').hidden = val('pm') !== 'bank'; $('pmS2b').hidden = val('pm') !== 's2b';
+    });
+  });
+
+  function docsClick(id, fn) { $(id).onclick = function () { $('docMsg').textContent = ''; run(this, fn); }; }
+  docsClick('dQuote', async function () { T.save(await T.quoteFile(Q), filename('견적서', Q)); });
+  docsClick('dDraft', async function () { T.save(await T.draftFile(Q), filename('품의초안', Q)); });
+  docsClick('dZip', async function () { T.save(await bundle(Q), filename('터칭보이스_서류', Q, '.zip')); });
+  function reqMail(what) {
+    var body = '안녕하세요. ' + Q.org + '입니다.\n견적번호 ' + Q.qn + ' 관련 ' + what + ' 사본을 보내 주세요.\n\n받을 이메일: \n담당자: ';
+    location.href = 'mailto:' + PAY.contact.email + '?subject=' + encodeURIComponent('[터칭보이스] ' + what + ' 사본 요청 (' + Q.qn + ')') + '&body=' + encodeURIComponent(body);
+  }
+  $('dBiz').onclick = function () { if (ORG.docs.bizCert) run(this, async function () { T.save(await getDocBlob(ORG.docs.bizCert), '사업자등록증_사본_터칭보이스' + ORG.docs.bizCert.replace(/^.*(\.[a-z]+)$/i, '$1')); }); else reqMail('사업자등록증'); };
+  $('dBank').onclick = function () { if (ORG.docs.bankbook) run(this, async function () { T.save(await getDocBlob(ORG.docs.bankbook), '통장_사본_터칭보이스' + ORG.docs.bankbook.replace(/^.*(\.[a-z]+)$/i, '$1')); }); else reqMail('통장'); };
+
+  /* 카드 결제 */
+  function phoneFmt(el) {
+    el.addEventListener('input', function () {
+      var d = this.value.replace(/\D/g, '').slice(0, 11);
+      this.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4);
+    });
+  }
+  phoneFmt($('pp'));
+  function updatePay() { $('btnPay').disabled = !widgetReady; $('btnPay').textContent = won(C ? C.total : 0) + ' 카드로 결제하기'; }
+
+  async function initWidget() {
+    updatePay();
+    if (typeof window.TossPayments !== 'function') { $('payMsg').textContent = '결제창을 불러오지 못했습니다. 새로고침하거나 계좌이체를 이용해 주세요.'; return; }
+    if (/^test_/.test(PAY.clientKey)) $('testNote').hidden = false;
+    try {
+      widgets = TossPayments(PAY.clientKey).widgets({ customerKey: TossPayments.ANONYMOUS });
+      await widgets.setAmount({ currency: 'KRW', value: C.total });
+      var res = await Promise.all([
+        widgets.renderPaymentMethods({ selector: '#payment-method', variantKey: 'DEFAULT' }),
+        widgets.renderAgreement({ selector: '#agreement', variantKey: 'AGREEMENT' })
+      ]);
+      if (res[1] && typeof res[1].on === 'function') res[1].on('agreementStatusChange', function (s) { tossAgreed = !!(s && s.agreedRequiredTerms); });
+      widgetReady = true; $('payMsg').hidden = true; updatePay();
+    } catch (e) { $('payMsg').textContent = '결제창을 불러오지 못했습니다. (' + (e && e.message || '오류') + ')'; }
+  }
+
+  function orderId() {
+    var d = new Date(), z = function (n) { return String(n).padStart(2, '0'); };
+    var rnd = Array.from(crypto.getRandomValues(new Uint8Array(4)), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    return 'TV-org-' + String(d.getFullYear()).slice(2) + z(d.getMonth() + 1) + z(d.getDate()) + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + '-' + rnd;
+  }
+
+  $('btnPay').onclick = async function () {
+    $('payErr').textContent = '';
+    var name = $('pn').value.trim(), phone = $('pp').value.replace(/\D/g, ''), email = $('pe').value.trim(), ok = true;
+    ok = mark('f-pn', name.length < 2) && ok;
+    ok = mark('f-pp', !/^01[016789]\d{7,8}$/.test(phone)) && ok;
+    ok = mark('f-pe', !!email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) && ok;
+    if (!ok) { $('payErr').textContent = '빨간색으로 표시한 항목을 확인해 주세요.'; return; }
+    if (!$('agCard').checked) { $('payErr').textContent = '환불 규정과 정보 수집·이용에 동의해 주세요.'; return; }
+    if (!tossAgreed) { $('payErr').textContent = '결제 수단 아래의 필수 약관에 동의해 주세요.'; return; }
+    var oid = orderId(), oname = (T.itemSummary({ lines: C.lines, consult: null }) + ' (' + Q.org + ')').slice(0, 100);
+    sessionStorage.setItem('tv-pay-pending', JSON.stringify({ kind: 'org', orderId: oid, orderName: oname, amount: C.total, q: Q, buyer: { name: name, phone: phone, email: email }, returnUrl: location.href, at: Date.now() }));
+    this.disabled = true;
+    try {
+      var p = { orderId: oid, orderName: oname, successUrl: new URL('pay-success.html', location.href).href, failUrl: new URL('pay-fail.html', location.href).href, customerName: name, customerMobilePhone: phone };
+      if (email) p.customerEmail = email;
+      await widgets.requestPayment(p);
+    } catch (e) {
+      if (e && e.code !== 'USER_CANCEL' && e.code !== 'PAY_PROCESS_CANCELED') $('payErr').textContent = (e && e.message) || '결제를 시작하지 못했습니다.';
+    } finally { updatePay(); }
+  };
+
+  /* 계좌이체 + 세금계산서 신청 */
+  $('bno').addEventListener('input', function () {
+    var d = this.value.replace(/\D/g, '').slice(0, 10);
+    this.value = d.length <= 3 ? d : d.length <= 5 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, 5) + '-' + d.slice(5);
+  });
+  $('copyAcct').onclick = async function () {
+    try { await navigator.clipboard.writeText(ORG.bank.number.replace(/-/g, '')); this.textContent = '복사했습니다'; } catch (e) { this.textContent = ORG.bank.number; }
+  };
+  $('btnBank').onclick = async function () {
+    $('bankErr').textContent = '';
+    var r = { bno: $('bno').value.trim(), email: $('bem').value.trim(), name: $('bnm').value.trim(), phone: $('bph').value.trim(), date: $('bdt').value, depositor: $('bdep').value.trim() }, ok = true;
+    ok = mark('f-bno', r.bno.replace(/\D/g, '').length !== 10) && ok;
+    ok = mark('f-bem', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) && ok;
+    ok = mark('f-bnm', r.name.length < 2) && ok;
+    if (!ok) { $('bankErr').textContent = '빨간색으로 표시한 항목을 확인해 주세요.'; return; }
+    if (!$('agBank').checked) { $('bankErr').textContent = '정보 수집·이용에 동의해 주세요.'; return; }
+    var lines = C.lines.map(function (l) { return '- ' + l.name + ' ' + l.qty + l.unitLabel + ' ' + won(l.total); }).join('\n');
+    if (!PAY.confirmUrl) {
+      var body = '[계좌이체 · 전자세금계산서 발행 신청]\n견적번호: ' + Q.qn + '\n기관명: ' + Q.org + '\n기관 등록번호: ' + r.bno + '\n세금계산서 이메일: ' + r.email + '\n담당자: ' + r.name + ' ' + r.phone + '\n입금 예정일: ' + (r.date || '-') + '\n입금자명: ' + (r.depositor || Q.org) + '\n\n품목\n' + lines + '\n합계(부가세 포함): ' + won(C.total);
+      location.href = 'mailto:' + PAY.contact.email + '?subject=' + encodeURIComponent('[터칭보이스] 세금계산서 발행 신청 ' + Q.org + ' (' + Q.qn + ')') + '&body=' + encodeURIComponent(body);
+      $('bankOk').hidden = false; $('bankOk').textContent = '메일 앱에 신청 내용을 채워 두었습니다. 메일을 보내 주시면 입금 확인 후 세금계산서와 거래명세서를 보내 드립니다.';
+      return;
+    }
+    var btn = this; btn.disabled = true; btn.textContent = '보내는 중…';
+    try {
+      var res = await fetch(PAY.confirmUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'bank_request', q: Q, request: r }) }).then(function (x) { return x.json(); });
+      if (!res.ok) throw new Error(res.message || '신청을 보내지 못했습니다.');
+      $('bankOk').hidden = false;
+      $('bankOk').innerHTML = '<b>신청이 접수되었습니다.</b> 접수번호 ' + res.requestNo + '<br>' + ORG.bank.name + ' ' + ORG.bank.number + '(예금주 ' + ORG.bank.holder + ')로 ' + won(C.total) + '을 입금해 주세요. 입금이 확인되면 ' + r.email.replace(/[<>&]/g, '') + '로 전자세금계산서와 거래명세서를 보내 드립니다.';
+      btn.textContent = '신청 완료';
+    } catch (e) { $('bankErr').textContent = e.message + ' 다시 시도하거나 ' + PAY.contact.phone + '로 연락해 주세요.'; btn.disabled = false; btn.textContent = '세금계산서 발행 신청하기'; }
+  };
+
+  document.addEventListener('input', function (e) {
+    var f = e.target.closest && e.target.closest('.field.bad');
+    if (f) f.classList.remove('bad');
+    if (e.target.closest && e.target.closest('#pmBank')) $('bankErr').textContent = '';
+    if (e.target.closest && e.target.closest('#pmCard')) $('payErr').textContent = '';
+  });
+
+  /* ───────── 시작 ───────── */
+  fillBudgets();
+  (function () {  // 소재지 목록과 출장비 안내는 설정(travel)에서 만든다
+    var TR = ORG.travel;
+    $('rg').insertAdjacentHTML('beforeend', TR.regions.map(function (r) {
+      var fee = TR.zones[r.zone].fee;
+      return '<option value="' + r.id + '">' + r.name + (fee ? ' (출장비 ' + won(fee) + ')' : ' (출장비 없음)') + '</option>';
+    }).join(''));
+    $('tripNote').textContent = '출장비는 방문 1회마다 붙습니다(부가세 포함). ' + Object.keys(TR.zones).map(function (k) {
+      var z = TR.zones[k]; return z.label + ' ' + (z.fee ? won(z.fee) : '없음');
+    }).join(', ') + '. 특강과 집중 연수를 같은 날 하면 한 번만 받습니다. ' + TR.basis;
+  })();
+  var h = location.hash, m;
+  if ((m = /^#q=([A-Za-z0-9_-]+)/.exec(h)) && T.decode(m[1])) showOffice(T.decode(m[1]));
+  else {
+    if ((m = /^#e=([A-Za-z0-9_-]+)/.exec(h)) && T.decode(m[1])) loadIntoForm(T.decode(m[1]));
+    else {
+      // 입력한 수량이 최소·최대를 벗어나면 칸에 맞춘 값을 다시 보여 줌 (예: 연수 6명부터)
+      ORG.paidOrder.forEach(function (c) {
+        $('q-' + c).addEventListener('change', function () {
+          var it = ORG.items[c], v = parseInt(this.value, 10) || it.min;
+          this.value = Math.max(it.min, Math.min(it.max, v)); renderSum();
+        });
+      });
+      // 다른 페이지에서 품목을 골라 들어온 경우: institution.html?item=teacher&n=20
+      var qs = new URLSearchParams(location.search), pre = qs.get('item'), n = parseInt(qs.get('n'), 10);
+      if (ORG.paidOrder.indexOf(pre) >= 0) { $('c-' + pre).checked = true; if (n) $('q-' + pre).value = n; }
+      else $('c-app1y').checked = true;
+    }
+    renderSum();
+  }
+  window.addEventListener('hashchange', function () { location.reload(); });
+})();
+</script>
+</body>
+</html>

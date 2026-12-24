@@ -234,6 +234,7 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
 [hidden]{display:none!important}.catalog-picker{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}.catalog-picker button{font:inherit;font-size:15px;font-weight:600;border:1px solid var(--line);border-radius:12px;padding:12px 17px;cursor:pointer;color:var(--ink);background:#fff}
 .catalog-picker button[aria-pressed=true]{color:#fff;border-color:var(--plum);background:var(--plum)}
 .catalog-picker button:not(:disabled):hover{border-color:var(--plum)}
+.org-box{margin-bottom:16px;border-color:var(--plum)}.org-note{margin:14px 0 0!important;font-size:14px}
 .consult-box{padding:28px;border:1px solid var(--line);border-radius:18px;background:#fff;max-width:730px}.consult-box h3{font-size:23px}.consult-box p{margin:10px 0 22px;color:var(--muted)}.consult-box .actions{display:flex;gap:12px;flex-wrap:wrap}.choice-title{font-weight:600;font-size:16px;margin-bottom:10px}.payment-heading{margin-top:2px}
 @media(max-width:580px){.catalog-picker{gap:6px}.catalog-picker button{font-size:14px;padding:10px 12px}.consult-box{padding:20px}.consult-box .btn{width:100%}}
 </style></head><body><header class="top"><div class="wrap"><a class="logo" href="/" aria-label="터칭보이스 홈"><img src="/tv_logo_beige.png" alt="터칭보이스" width="82" height="26"></a><a class="quick" href="/programs.html?v=catalog1" target="_blank" rel="noopener noreferrer">프로그램 ↗</a><a class="quick" href="#policy">환불 규정</a></div></header><main><section class="sec apply-sec" id="apply" aria-labelledby="apply-title">
@@ -244,6 +245,10 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
     </div>
     <h3 class="choice-title" id="categoryLabel">상품 구성</h3>
     <div class="catalog-picker" role="group" aria-labelledby="categoryLabel"><button type="button" data-category="private" aria-pressed="true">1:1 레슨</button><button type="button" data-category="group" aria-pressed="false">기관 단체레슨</button><button type="button" data-category="teacher" aria-pressed="false">선생님 연수</button><button type="button" data-category="seminar" aria-pressed="false">발성세미나</button><button type="button" data-category="cert2" aria-pressed="false">발성심리지도사 2급</button></div>
+    <section id="teacherOrg" class="consult-box org-box" hidden aria-labelledby="teacherOrgTitle"><h3 id="teacherOrgTitle">학교 예산으로 신청하기</h3>
+    <p>선생님 1인 50,000원 · 4시간 대면 실습 · 6명부터, 1회 최대 20명. 학교 정보와 인원을 넣으면 견적서와 품의 초안(한글 파일)을 바로 받고, 행정실에 결제 링크를 보낼 수 있습니다.</p>
+    <div class="actions"><a class="btn gold" href="/institution.html?item=teacher">견적서 · 품의 초안 만들기 ↗</a></div>
+    <p class="org-note">행정실은 계좌이체(전자세금계산서 발행)로 결제할 수 있습니다. S2B 학교장터 등록을 진행하고 있습니다.</p></section>
     <section id="consult" class="consult-box" hidden aria-live="polite"><h3 id="consultTitle"></h3>
     <p>희망 날짜와 장소, 예상 인원, 수업 목표를 알려 주세요. 일정과 비용을 확인한 뒤 안내해 드립니다.</p>
     <div class="actions"><a class="btn plum" href="tel:01099473682">전화 문의 · 010-9947-3682</a><a class="btn plum" id="groupMail">이메일 문의 ↗</a></div></section>
@@ -385,10 +390,11 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
     categoryButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===selected)));
     const consult=consulting();
     $('consult').hidden=!consult;
+    $('teacherOrg').hidden=key!=='teacher';
     $('matchHint').hidden=consult;
     form.hidden=consult;
     if(consult){
-      $('consultTitle').textContent=selected.textContent+' 문의';
+      $('consultTitle').textContent=selected.textContent+(key==='teacher'?' 일정 · 기타 문의':' 문의');
       $('groupMail').href='mailto:'+CFG.contact.email+'?subject='+encodeURIComponent('터칭보이스 '+selected.textContent+' 문의')+'&body='+encodeURIComponent('기관명\n희망 날짜와 장소\n예상 인원\n수업 목표');
       updateBtn();return;
     }
