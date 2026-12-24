@@ -663,7 +663,7 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
     });
   }
   phoneFmt($('pp'));
-  function updatePay() { $('btnPay').disabled = !widgetReady; $('btnPay').textContent = won(C ? C.total : 0) + ' 카드로 결제하기'; }
+  function updatePay() { $('btnPay').disabled = !widgetReady; $('btnPay').textContent = won(C ? C.total : 0) + ' 결제하기'; }
 
   async function initWidget() {
     updatePay();
