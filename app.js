@@ -73,7 +73,7 @@ const badge = (text, tone = '') => `<span class="badge ${e(tone)}">${e(text)}</s
 const lessonBadge = lesson => { const checked = attendanceFor(lesson); return lesson.status === 'scheduled' && checked ? badge('출석 확인', 'green') : badge(...(lessonLabels[lesson.status] || ['상태 확인', 'gray'])); };
 const paymentBadge = payment => badge(...(paymentLabels[payment.status] || ['상태 확인', 'gray']));
 const button = (label, action, id = '', tone = 'secondary', extra = '') => `<button class="button ${e(tone)}" data-action="${e(action)}" data-id="${e(id)}" ${extra}>${label}</button>`;
-const packProgress = pack => { const used = Math.min(4, Math.max(0, Number(pack?.used || 0))); return pack ? `<div class="pack-progress" aria-label="4회 중 ${used}회 완료">${[0,1,2,3].map(index => `<span class="pack-dot ${index < used ? 'done' : ''}"></span>`).join('')}<b>${used} / 4</b></div>` : '<span class="muted">수강권 미등록</span>'; };
+const packProgress = pack => { if(pack?.status==='refunded')return badge('사용 중지','gray');if(pack?.status==='queued')return badge('4회 대기','purple'); const used = Math.min(4, Math.max(0, Number(pack?.used || 0))); return pack ? `<div class="pack-progress" aria-label="4회 중 ${used}회 완료">${[0,1,2,3].map(index => `<span class="pack-dot ${index < used ? 'done' : ''}"></span>`).join('')}<b>${used} / 4</b></div>` : '<span class="muted">수강권 미등록</span>'; };
 const studentCell = student => `<div class="student-name"><span class="avatar">${e(student.name?.slice(0, 1) || '학')}</span><button class="text-button" data-action="student-detail" data-id="${e(student.id)}">${e(student.name)}<span class="secondary-line">${e(instructorName(student.instructorUid))} 강사</span></button></div>`;
 const empty = (title, detail = '', action = '') => `<div class="empty-state">${icon('calendar')}<p>${e(title)}</p>${detail ? `<small>${e(detail)}</small>` : ''}${action}</div>`;
 const table = (headers, rows, emptyText = '등록된 내역이 없습니다.') => `<div class="table-wrap"><table><thead><tr>${headers.map(header => `<th scope="col">${header}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.join('') : `<tr><td colspan="${headers.length}" class="empty-cell">${e(emptyText)}</td></tr>`}</tbody></table></div>`;
@@ -185,6 +185,7 @@ function render() {
   if (S.page === 'studio') { renderStudio(); return; }
   const renderers = { hq: renderHQ, approvals: renderApprovals, database: renderDatabase, coaches: renderCoaches, notifications: renderNotifications, revenue: renderRevenue, issues: renderIssues, today: renderToday, calendar: renderCalendar, students: renderStudents, attendance: renderAttendance, payments: renderPayments, team: renderTeam, settings: renderSettings };
   $('#mainContent').innerHTML = renderers[S.page]();
+  if(S.page==='payments'&&admin())mountTossDesk($('#tossDesk'));
   if (S.page === 'notifications') window.dispatchEvent(new CustomEvent('tv:notifications-open', { detail: { container: $('#notificationsMount'), branchId: S.branchId, session: S.session } }));
 }
 function summaryCard(label, value, unit, note, symbol) { return `<div class="stat-card"><div class="stat-top">${e(label)}${icon(symbol)}</div><div class="stat-value ${String(value).length > 7 ? 'compact-value' : ''}">${e(value)}<span>${e(unit)}</span></div><div class="stat-note">${e(note)}</div></div>`; }
@@ -393,7 +394,7 @@ function weekCalendar(days, list) {
   return `<div class="calendar-shell"><div class="week-header"><div></div>${days.map(key => `<div class="${key === today() ? 'is-today' : ''}"><button class="text-button" data-action="calendar-select-day" data-id="${key}" aria-label="${e(fullDate(`${key}T12:00:00+09:00`))} 일간 보기">${e(dtFmt4.format(new Date(`${key}T12:00:00+09:00`)))}<b>${Number(key.slice(-2))}</b></button></div>`).join('')}</div><div class="week-body"><div class="time-axis">${Array.from({ length: 14 }, (_, index) => `<div>${String(9 + index).padStart(2, '0')}:00</div>`).join('')}</div>${columns}</div>${outside ? `<div class="calendar-outside">오전 9시 이전 또는 오후 11시 이후 수업 ${outside}건은 일간 보기에서 확인할 수 있습니다.</div>` : ''}</div>`;
 }
 function renderAttendance() {
-  return `${heading('ATTENDANCE & CLASS PASS', '출석·수강권', '출석 확인 후 강사가 수업을 완료하면 4회 수강권에서 1회 차감됩니다.', button(`${icon('calendar')}수업 예약`, 'lesson-new', '', 'primary'))}<div class="toolbar"><div class="segmented"><button data-action="attendance-packs" class="${S.attendanceMode === 'packs' ? 'active' : ''}">수강권 현황</button><button data-action="attendance-checkins" class="${S.attendanceMode === 'checkins' ? 'active' : ''}">출석 이력</button></div><span class="list-count">진행 중 수강권 ${packs().filter(pack => pack.status === 'active').length}개</span></div>${notice('네 번째 수업 완료 시 다음 수강권 결제 요청이 한 번 생성됩니다. 납부 확인 후 새로운 4회 수강권이 발급됩니다.')}<section class="panel">${S.attendanceMode === 'packs' ? table(['학생', '수강권', '수업 완료', '상태', '관리'], packs().slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).map(pack => `<tr><td><button class="text-button" data-action="student-detail" data-id="${e(pack.studentId)}">${e(studentName(pack.studentId))}</button></td><td>${Number(pack.cycle || 1)}차 4회권<small class="secondary-line">${e(date(pack.createdAt))} 등록</small></td><td>${packProgress(pack)}</td><td>${badge(pack.status === 'active' ? '수강 중' : '4회 완료', pack.status === 'active' ? 'purple' : 'green')}</td><td>${button('학생 보기', 'student-detail', pack.studentId, 'small ghost')}</td></tr>`), '수강권이 없습니다. 학생 등록 시 첫 4회 수강권을 함께 등록할 수 있습니다.') : table(['출석 일시', '학생', '확인 방식', '상태', '관리'], attendances().slice().sort((a, b) => new Date(b.checkedAt) - new Date(a.checkedAt)).map(attendance => `<tr><td class="time-cell">${e(date(attendance.checkedAt))}<small>${e(time(attendance.checkedAt))}</small></td><td>${e(studentName(attendance.studentId))}</td><td>${attendance.method === 'qr' ? '학생 QR' : '강사 확인'}</td><td>${badge(({ checked_in: '출석 확인', completed: '수업 완료', void: '무효 처리' })[attendance.status] || attendance.status, attendance.status === 'completed' ? 'green' : attendance.status === 'void' ? 'gray' : 'purple')}</td><td><div class="table-actions">${button('수업 보기', 'lesson-detail', attendance.lessonId, 'small ghost')}${admin() && attendance.status !== 'void' ? button('무효 처리', 'attendance-void', attendance.id, 'small ghost') : ''}</div></td></tr>`), '출석 이력이 없습니다. QR 출석 또는 수업의 출석 확인을 사용하세요.')}</section>`;
+  return `${heading('ATTENDANCE & CLASS PASS', '출석·수강권', '출석 확인 후 강사가 수업을 완료하면 4회 수강권에서 1회 차감됩니다.', button(`${icon('calendar')}수업 예약`, 'lesson-new', '', 'primary'))}<div class="toolbar"><div class="segmented"><button data-action="attendance-packs" class="${S.attendanceMode === 'packs' ? 'active' : ''}">수강권 현황</button><button data-action="attendance-checkins" class="${S.attendanceMode === 'checkins' ? 'active' : ''}">출석 이력</button></div><span class="list-count">진행 중 수강권 ${packs().filter(pack => pack.status === 'active').length}개</span></div>${notice('네 번째 수업 완료 시 대기 중인 수강권이 먼저 시작됩니다. 대기권이 없으면 갱신 요청이 생성됩니다.')}<section class="panel">${S.attendanceMode === 'packs' ? table(['학생', '수강권', '수업 완료', '상태', '관리'], packs().slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).map(pack => `<tr><td><button class="text-button" data-action="student-detail" data-id="${e(pack.studentId)}">${e(studentName(pack.studentId))}</button></td><td>${Number(pack.cycle || 1)}차 4회권<small class="secondary-line">${e(date(pack.createdAt))} 등록</small></td><td>${packProgress(pack)}</td><td>${badge(({queued:'다음 수강권',refunded:'사용 중지',active:'수강 중',complete:'4회 완료'})[pack.status]||'확인 필요', pack.status === 'active' ? 'purple' : 'green')}</td><td>${button('학생 보기', 'student-detail', pack.studentId, 'small ghost')}</td></tr>`), '수강권이 없습니다. 학생 등록 시 첫 4회 수강권을 함께 등록할 수 있습니다.') : table(['출석 일시', '학생', '확인 방식', '상태', '관리'], attendances().slice().sort((a, b) => new Date(b.checkedAt) - new Date(a.checkedAt)).map(attendance => `<tr><td class="time-cell">${e(date(attendance.checkedAt))}<small>${e(time(attendance.checkedAt))}</small></td><td>${e(studentName(attendance.studentId))}</td><td>${attendance.method === 'qr' ? '학생 QR' : '강사 확인'}</td><td>${badge(({ checked_in: '출석 확인', completed: '수업 완료', void: '무효 처리' })[attendance.status] || attendance.status, attendance.status === 'completed' ? 'green' : attendance.status === 'void' ? 'gray' : 'purple')}</td><td><div class="table-actions">${button('수업 보기', 'lesson-detail', attendance.lessonId, 'small ghost')}${admin() && attendance.status !== 'void' ? button('무효 처리', 'attendance-void', attendance.id, 'small ghost') : ''}</div></td></tr>`), '출석 이력이 없습니다. QR 출석 또는 수업의 출석 확인을 사용하세요.')}</section>`;
 }
 function renderPayments() {
   const all=payments().slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
@@ -429,8 +430,9 @@ function renderPayments() {
           <button type="submit" class="button primary">${currency(p.amount)} 납부 확인</button>
         </form>`:''}`;
   }else panel='<p>왼쪽 목록에서 조회할 결제를 선택하세요.</p>';
-  return `${heading('BRANCH PAYMENTS','결제 · 관리','토스 수강 신청은 별도 원장에 기록됩니다. 아래 지점 수강권과 자동 연결되지 않습니다.', '<a class="button primary" href="./lesson.html?v=orders1#apply" target="_blank" rel="noopener noreferrer">토스 수강 결제</a><a class="button secondary" href="https://dashboard.tosspayments.com/" target="_blank" rel="noopener noreferrer">토스 거래 조회 ↗</a>')}
-    <section id="billing"><div class="bill-stats">
+  return `${heading('BRANCH PAYMENTS','결제 · 관리','토스 수강 결제와 기존 지점 결제 요청을 확인합니다.', '<a class="button primary" href="./lesson.html?v=programs1#apply" target="_blank" rel="noopener noreferrer">토스 수강 결제</a><a class="button secondary" href="https://dashboard.tosspayments.com/" target="_blank" rel="noopener noreferrer">토스 거래 조회 ↗</a>')}
+    ${admin()?'<section id="tossDesk" class="panel" aria-label="토스 입금 및 환불"></section>':''}
+    <h2>기존 지점 결제 요청</h2><section id="billing"><div class="bill-stats">
       <div>납부 대기 · ${pending.length}건<strong>${sum(pending)}</strong></div>
       <div>납부 완료 · ${paid.length}건<strong>${sum(paid)}</strong></div>
       <div>전체 요청<strong>${all.length}건</strong></div></div>
@@ -921,3 +923,69 @@ if (preview) {
 const branchDeepLink = new URLSearchParams(location.search).get('apply') === 'branch';
 if (branchDeepLink) setPendingMode('branch');
 try { if (preview && branchDeepLink) { const { setPreviewRole } = await import('./auth.js?v=parallel-20260911'); await setPreviewRole('applicant'); } await initAuth(onAuth); } catch (error) { clearPrivateState(); showScreen('loginScreen'); loginError(error); }
+
+function mountTossDesk(root){
+ const branch=S.branchId,uid=S.session.staff.uid;
+ const valid=()=>root.isConnected&&S.page==='payments'&&branch===S.branchId&&uid===S.session?.staff?.uid&&admin();
+ const won=v=>Number(v).toLocaleString('ko-KR')+'원';
+ const product={lead4:'대표 레슨 4회',coach4:'코치 레슨 4회',cert2:'지도사 2급'};
+ const label={DONE:'입금 완료',WAITING_FOR_DEPOSIT:'입금 대기',PARTIAL_CANCELED:'부분 환불',CANCELED:'전액 환불',EXPIRED:'입금 기한 만료',ABORTED:'승인 중단'};
+ const help={partial:'부분 환불 · 횟수 확인',used:'사용 이력 · 정산 확인',match:'학생 연결 필요',legacy:'기존 결제 링크 확인',check:'수강권 확인'};
+ const stamp=v=>v&&!isNaN(Date.parse(v))?new Date(v).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'short',timeStyle:'short'}):'—';
+ let records=[],busy=false,filter='all',chosen='',timer=0;
+ root.innerHTML='<div class="toss-top"><h2>토스 수강 결제</h2><span role="status">불러오는 중…</span><button type="button" class="button small secondary" data-sync>새로고침</button></div><div class="toss-body"></div>';
+ const body=root.querySelector('.toss-body'),msg=root.querySelector('[role=status]');
+ function draw(){
+  const pending=records.filter(x=>x.status==='WAITING_FOR_DEPOSIT');
+  const paid=records.filter(x=>['DONE','PARTIAL_CANCELED','CANCELED'].includes(x.status));
+  const refunded=paid.filter(x=>x.amount>x.balance),review=records.filter(x=>x.review);
+  const filtered={all:records,paid,waiting:pending,refund:refunded,review}[filter];
+  const total=fn=>won(paid.reduce((n,x)=>n+fn(x),0));
+  body.innerHTML='<div class="toss-kpi">'+[['누적 입금',total(x=>x.amount)],['환불',total(x=>x.amount-x.balance)],['환불 후 금액',total(x=>x.balance)],['입금 대기',pending.length+'건']].map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('')+'</div>'+
+  '<div class="toss-filters">'+[['all','전체',records],['paid','입금 이력',paid],['waiting','입금 대기',pending],['refund','환불',refunded],['review','확인 필요',review]].map(([k,t,a])=>'<button type="button" class="button small '+(k===filter?'primary':'secondary')+'" aria-pressed="'+(k===filter)+'" data-tf="'+k+'">'+t+' '+a.length+'</button>').join('')+'</div>'+
+  (filtered.length?'<div class="toss-rows">'+filtered.map(x=>{
+   const isRefund=['CANCELED','PARTIAL_CANCELED'].includes(x.status);
+   const pass=x.course?(x.course==='registered'?'과정 등록':'과정 등록 취소'):({active:'수강 중 · '+x.used+'/4회',queued:'다음 4회 대기',refunded:'사용 중지',complete:'4회 완료'}[x.pass]||'');
+   return '<details data-order="'+e(x.id)+'" '+(chosen===x.id?'open':'')+'><summary><strong>'+e(x.studentId?studentName(x.studentId):x.buyer||'미연결')+'</strong><span>'+e(product[x.product])+' '+e(x.coach)+'</span><span>'+badge(label[x.status]||'확인 중',isRefund?'amber':x.status==='DONE'?'green':'purple')+'</span><b>'+won(isRefund?x.amount-x.balance:x.amount)+(isRefund?' 환불':'')+'</b><span>'+e(pass)+' '+e(help[x.review]||'')+'</span></summary>'+
+   '<div class="toss-detail"><p>주문번호 '+e(x.id)+'</p><p>'+e(x.method)+' · 입금 '+stamp(x.paidAt)+' · 상태 변경 '+stamp(x.updatedAt)+'</p>'+
+   (owner()?'<p>신청자 '+e(x.buyer)+' · 연락처 끝 '+e(x.last4)+'</p>':'')+
+   (isRefund?'<p>결제 '+won(x.amount)+' · 환불 후 '+won(x.balance)+'</p>':'')+
+   x.refunds.map(([when,n])=>'<p>'+stamp(when)+' 환불 '+won(n)+'</p>').join('')+
+   (x.review==='partial'||x.review==='used'?'<p>사용 횟수를 유지했습니다. 내역을 대조하고 정산해 주세요.</p>':'')+
+   (owner()&&!x.studentId&&x.status==='DONE'?'<div class="toss-manual"><label>이 지점의 학생 <select aria-label="결제 연결 학생"><option value="">학생 선택</option>'+students().filter(s=>s.active&&s.consent?.service).map(s=>'<option value="'+e(s.id)+'">'+e(s.name)+' · '+e(String(s.phone||'').replace(/[^0-9]/g,'').slice(-4))+' · '+e(instructorName(s.instructorUid))+'</option>').join('')+'</select></label><button type="button" class="button primary small" data-tlink>학생 연결 및 등록</button></div>':'')+'</div></details>'
+  }).join('')+'</div>':'<p class="toss-empty">표시할 토스 거래가 없습니다.</p>');
+ }
+ async function sync(){
+  clearTimeout(timer);if(!valid())return;
+  if(!busy&&!document.hidden){
+   busy=true;
+   try{
+    const data=await call('toss.list',{},branch);
+    if(!valid())return;
+    if(!Array.isArray(data))throw Error();
+    if(!body.children.length||JSON.stringify(data)!==JSON.stringify(records)){
+     chosen=body.querySelector('details[open]')?.dataset.order||'';
+     records=data;draw();clearBootCache();
+    }
+    msg.textContent=time(Date.now())+' 확인 · 20초마다 갱신';
+   }catch(error){
+    if(valid()){msg.textContent='거래 확인 실패 · 다시 조회해 주세요';if(['FORBIDDEN','UNAUTHENTICATED','STAFF_APPROVAL_REQUIRED'].includes(error.code)){records=[];body.replaceChildren()}}
+   }finally{busy=false}
+  }
+  if(valid())timer=setTimeout(sync,20000);
+ }
+ root.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button');if(!b||!valid())return;
+  if(b.hasAttribute('data-sync'))return sync();
+  if(b.dataset.tf){filter=b.dataset.tf;chosen='';draw();return}
+  if(!b.hasAttribute('data-tlink')||busy||!owner())return;
+  const row=b.closest('details'),o=records.find(x=>x.id===row.dataset.order),studentId=row.querySelector('select').value;
+  if(!studentId)return toast('연결할 학생을 선택해 주세요.',true);
+  if(!confirm(o.buyer+' · '+won(o.amount)+' 결제를 '+studentName(studentId)+' 학생에게 연결하고 '+product[o.product]+' 수강을 등록할까요?'))return;
+  busy=true;b.disabled=true;
+  try{await call('toss.link',{order:o.id,studentId,updatedAt:o.updatedAt,confirm:true},branch);if(valid()){toast('학생에게 수강을 등록했습니다.');await refresh({quiet:true})}}
+  catch(err){if(valid())toast(errorMessage(err),true)}
+  finally{busy=false;b.disabled=false;if(valid())void sync()}
+ });
+ void sync();
+}

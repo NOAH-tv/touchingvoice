@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js" crossorigin>
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js" crossorigin>
-  <link rel="modulepreload" href="./app.js?v=orders1">
+  <link rel="modulepreload" href="./app.js?v=sync1">
   <link rel="modulepreload" href="./student-preset.js">
   <link rel="modulepreload" href="./core-metrics.js?v=core-summary-20260910">
   
@@ -19,7 +19,9 @@
   <link rel="stylesheet" href="./style.css?v=tv-1224">
   <link rel="stylesheet" href="./notifications.css">
 <link rel="stylesheet" href="./lesson.css?v=track1"><link rel="stylesheet" href="./billing.css">
-</head>
+<style>
+#tossDesk{margin:0 0 28px;padding:20px;min-width:0}.toss-top,.toss-filters,.toss-manual{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.toss-top h2{margin:0 auto 0 0}.toss-top [role=status],.toss-empty{font-size:13px;color:#726780}.toss-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.toss-kpi div{background:#f6f3fb;color:#575065;border-radius:12px;padding:15px;font-size:13px}.toss-kpi strong{display:block;margin-top:8px;font-size:clamp(15px,1.5vw,21px);color:#332347}.toss-rows{margin-top:16px;max-height:550px;overflow:auto}.toss-rows details{border-top:1px solid #ded7ea}.toss-rows summary{display:grid;grid-template-columns:1fr 1.3fr 1fr 1fr 1.2fr;align-items:center;gap:12px;cursor:pointer;padding:15px 0;font-size:14px;overflow-wrap:anywhere}.toss-rows summary strong:before{content:'▸ ';color:#8658af}.toss-rows details[open] summary strong:before{content:'▾ '}.toss-detail{overflow-wrap:anywhere;font-size:14px;background:#faf8fd;padding:14px;border-radius:12px;margin-bottom:12px}.toss-detail p{margin:6px 0}.toss-manual select{max-width:100%;padding:9px}.toss-manual label{max-width:100%}@media(max-width:1000px){.toss-kpi,.toss-rows summary{grid-template-columns:1fr 1fr}.toss-rows summary span:last-child{grid-column:1/-1}#tossDesk{padding:12px}.toss-kpi div{padding:10px}}
+</style></head>
 <body>
   <div id="bootState" class="boot-state" role="status"><img class="brand-logo boot-logo" src="./assets/logo.png" alt="터칭보이스" width="180" height="57"><p>안전하게 연결하고 있습니다.</p><span class="loading-line"></span></div>
   <section id="loginScreen" class="login-screen" hidden aria-labelledby="loginTitle">
@@ -86,7 +88,7 @@
   </div>
   <dialog id="modal" aria-labelledby="modalTitle"><div class="modal-head"><div class="modal-heading"><button id="modalBack" class="button small ghost" type="button" hidden>← 이전 단계</button><div><p id="modalEyebrow" class="eyebrow"></p><h2 id="modalTitle"></h2></div></div><button id="modalClose" class="icon-button" aria-label="창 닫기">✕</button></div><div id="modalBody" class="modal-body"></div></dialog>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="./app.js?v=orders1"></script>
+  <script type="module" src="./app.js?v=sync1"></script>
   <script type="module" src="./studio-host.js?v=track1"></script>
   <script type="module" src="./notifications-host.js"></script>
 <script type="module" src="./lesson.js?v=tv-1224"></script></body>
