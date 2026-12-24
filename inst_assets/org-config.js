@@ -111,8 +111,8 @@ window.TV_ORG = {
     items: { app1y: '', teacher: '', train99: '', trip: '' }  // S2B 물품번호
   },
   docs: {
-    bizCert: '',   // 예: 'inst_assets/docs/사업자등록증_사본.pdf'
-    bankbook: ''   // 예: 'inst_assets/docs/통장사본.pdf'
+    bizCert: 'inst_assets/docs/biz-cert.pdf',   // 생년월일·원본 확인 바코드를 가린 그림 PDF (2026-07-27 발급본)
+    bankbook: 'inst_assets/docs/bankbook.pdf'   // 통장 첫 장, 인감·서명란 가림
   },
   bank: { name: '기업은행', number: '274-103965-04-014', holder: '터칭보이스 천우경' },
   quoteValidDays: 30

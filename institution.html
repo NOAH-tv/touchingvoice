@@ -163,6 +163,7 @@ table.lines th.n{text-align:right}
 .testnote{font-size:13px;background:#fff6dc;color:#6c5418;border-radius:var(--r-sm);padding:10px 12px;margin-bottom:12px}
 .ok-box{background:#eaf5ef;color:#1e5a3f;border-radius:var(--r-md);padding:16px 18px;font-size:15px}
 .err-line{color:var(--warn);font-size:13.5px;min-height:1em;margin-top:8px}
+.docs-mini{margin-top:10px;font-size:13.5px;color:var(--muted)}.docs-mini a{color:var(--plum);font-weight:600;margin-left:4px}
 .mailfb{margin-top:12px;padding:14px 16px;border-radius:12px;background:#f4effb;font-size:14px}.mailfb p{margin:0 0 10px}.mailfb textarea{width:100%;font:inherit;font-size:13px;line-height:1.55;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;resize:vertical}.mailfb .mfrow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.mailfb .btn{padding:8px 14px;font-size:14px}
 .s2b ol{margin:10px 0 0 20px;font-size:15px}
 .s2b table{border-collapse:collapse;margin-top:12px;font-size:14.5px}
@@ -294,6 +295,7 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
         <button class="btn line" type="button" id="btnDraft">품의 초안 받기 (한글)</button>
         <button class="btn line" type="button" id="btnZip">서류 한 번에 받기 (.zip)</button>
       </div>
+      <p class="docs-mini" id="docsMini" hidden>품의에 붙일 사본 <a id="miniBiz" download="사업자등록증_사본_터칭보이스.pdf">사업자등록증 (PDF)</a> · <a id="miniBank" download="통장_사본_터칭보이스.pdf">통장 사본 (PDF)</a></p>
       <p class="msg" id="sumMsg" role="alert"></p>
       <div class="linkbox" id="linkBox">
         <p>아래 링크를 행정실에 보내 주세요. 링크를 열면 견적서·서류와 결제 화면이 함께 나옵니다.</p>
@@ -423,9 +425,9 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
   </div>
 </footer>
 
-<script src="inst_assets/org-config.js?v=org2"></script>
+<script src="inst_assets/org-config.js?v=org3"></script>
 <script src="inst_assets/jszip.min.js"></script>
-<script src="inst_assets/org-core.js?v=org2"></script>
+<script src="inst_assets/org-core.js?v=org3"></script>
 <script src="https://js.tosspayments.com/v2/standard"></script>
 <script>
 (function () {
@@ -775,6 +777,11 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
   });
 
   /* ───────── 시작 ───────── */
+  if (ORG.docs.bizCert || ORG.docs.bankbook) {  // 담당 선생님 화면: 품의에 붙일 사본 바로 받기
+    if (ORG.docs.bizCert) $('miniBiz').href = ORG.docs.bizCert; else $('miniBiz').hidden = true;
+    if (ORG.docs.bankbook) $('miniBank').href = ORG.docs.bankbook; else $('miniBank').hidden = true;
+    $('docsMini').hidden = false;
+  }
   fillBudgets();
   (function () {  // 소재지 목록과 출장비 안내는 설정(travel)에서 만든다
     var TR = ORG.travel;
