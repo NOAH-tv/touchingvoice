@@ -17,7 +17,7 @@ window.TV_PAY = {
       price: 330000
     },
     teach1: {                   // open: false면 '선생님 연수' 탭에서 개인 결제를 숨기고 문의만 받음 (모집 마감 때도 사용)
-      open: false,
+      open: true,
       name: '선생님 목소리 연수 (개인 참여)',
       teacher: '터칭보이스 교원 연수',
       detail: '4시간 대면 실습 · 비학점 자율연수 · 이수확인서 발급',
