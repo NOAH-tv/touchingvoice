@@ -234,7 +234,7 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
 [hidden]{display:none!important}.catalog-picker{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}.catalog-picker button{font:inherit;font-size:15px;font-weight:600;border:1px solid var(--line);border-radius:12px;padding:12px 17px;cursor:pointer;color:var(--ink);background:#fff}
 .catalog-picker button[aria-pressed=true]{color:#fff;border-color:var(--plum);background:var(--plum)}
 .catalog-picker button:not(:disabled):hover{border-color:var(--plum)}
-.mail-note{margin:14px 0 0!important;padding:12px 14px;border-radius:12px;background:#f4effb;color:var(--ink)!important;font-size:14.5px}.org-box{margin-bottom:16px;border-color:var(--plum)}.org-note{margin:14px 0 0!important;font-size:14px}
+.teach-note{margin:14px 0 0;padding:14px 16px;border-radius:12px;background:#fff6dc;color:#5f4a14;font-size:14.5px;line-height:1.65}.mail-note{margin:14px 0 0!important;padding:12px 14px;border-radius:12px;background:#f4effb;color:var(--ink)!important;font-size:14.5px}.org-box{margin-bottom:16px;border-color:var(--plum)}.org-note{margin:14px 0 0!important;font-size:14px}
 .consult-box{padding:28px;border:1px solid var(--line);border-radius:18px;background:#fff;max-width:730px}.consult-box h3{font-size:23px}.consult-box p{margin:10px 0 22px;color:var(--muted)}.consult-box .actions{display:flex;gap:12px;flex-wrap:wrap}.choice-title{font-weight:600;font-size:16px;margin-bottom:10px}.payment-heading{margin-top:2px}
 @media(max-width:580px){.catalog-picker{gap:6px}.catalog-picker button{font-size:14px;padding:10px 12px}.consult-box{padding:20px}.consult-box .btn{width:100%}}
 </style></head><body><header class="top"><div class="wrap"><a class="logo" href="/" aria-label="터칭보이스 홈"><img src="/tv_logo_beige.png" alt="터칭보이스" width="82" height="26"></a><a class="quick" href="/programs.html?v=catalog1" target="_blank" rel="noopener noreferrer">프로그램 ↗</a><a class="quick" href="#policy">환불 규정</a></div></header><main><section class="sec apply-sec" id="apply" aria-labelledby="apply-title">
@@ -245,10 +245,10 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
     </div>
     <h3 class="choice-title" id="categoryLabel">상품 구성</h3>
     <div class="catalog-picker" role="group" aria-labelledby="categoryLabel"><button type="button" data-category="private" aria-pressed="true">1:1 레슨</button><button type="button" data-category="group" aria-pressed="false">기관 단체레슨</button><button type="button" data-category="teacher" aria-pressed="false">선생님 연수</button><button type="button" data-category="seminar" aria-pressed="false">발성세미나</button><button type="button" data-category="cert2" aria-pressed="false">발성심리지도사 2급</button></div>
-    <section id="teacherOrg" class="consult-box org-box" hidden aria-labelledby="teacherOrgTitle"><h3 id="teacherOrgTitle">학교 예산으로 신청하기</h3>
-    <p>선생님 1인 50,000원 · 4시간 대면 실습 · 10명부터, 1회 최대 20명. 학교 정보와 인원을 넣으면 견적서와 품의 초안(한글 파일)을 바로 받고, 행정실에 결제 링크를 보낼 수 있습니다.</p>
-    <div class="actions"><a class="btn gold" href="/institution.html?item=teacher">견적서 · 품의 초안 만들기 ↗</a></div>
-    <p class="org-note">행정실은 카드(법인·구매카드)로 바로 결제하거나, 계좌이체 후 전자세금계산서를 받을 수 있습니다. S2B 학교장터 등록을 진행하고 있습니다.</p></section>
+    <section id="teacherOrg" class="consult-box org-box" hidden aria-labelledby="teacherOrgTitle"><h3 id="teacherOrgTitle">학교 예산으로 단체 신청 (10명부터)</h3>
+    <p>선생님 1인 50,000원 · 4시간 대면 실습 · 10명부터, 1회 최대 20명. 학교 정보와 인원을 넣으면 견적서와 품의 초안(한글 파일)을 바로 받고, 행정실에 결제 링크를 보낼 수 있습니다.<span id="orgSolo" hidden> 혼자 신청하시려면 아래에서 1인 50,000원으로 바로 결제하세요.</span></p>
+    <div class="actions"><a class="btn gold" href="/institution.html?item=teacher">견적서 · 품의 초안 만들기</a></div>
+    <p class="org-note">행정실은 카드(법인·구매카드)로 바로 결제하거나, 계좌이체 후 전자세금계산서를 받을 수 있습니다. S2B 학교장터 등록도 마쳤습니다(S2B 2.0 이관 중이라 학교장터에서는 '견적요청'으로 주문할 수 있습니다).</p></section>
     <section id="consult" class="consult-box" hidden aria-live="polite"><h3 id="consultTitle"></h3>
     <p>희망 날짜와 장소, 예상 인원, 수업 목표를 알려 주세요. 일정과 비용을 확인한 뒤 안내해 드립니다.</p>
     <div class="actions"><a class="btn plum" href="tel:01099473682">전화 문의 · 010-9947-3682</a><a class="btn plum" id="groupMail" href="mailto:lubere12@naver.com">이메일 문의 · lubere12@naver.com</a></div><p class="mail-note" id="mailNote" role="status" hidden></p></section>
@@ -259,8 +259,10 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
           <div class="opts" role="radiogroup" aria-label="상품">
             <label class="opt"><input type="radio" name="product" value="lead4" checked><span class="dot" aria-hidden="true"></span><span class="on">대표 레슨 · 천우경</span><span class="od">4회 · 회당 50분 · 결제일부터 3개월</span><span class="op">550,000원</span></label>
             <label class="opt"><input type="radio" name="product" value="coach4"><span class="dot" aria-hidden="true"></span><span class="on">코치 레슨</span><span class="od">4회 · 회당 50분 · 결제일부터 3개월 · 코치 선택</span><span class="op">330,000원</span></label>
+            <label class="opt" hidden><input type="radio" name="product" value="teach1"><span class="dot" aria-hidden="true"></span><span class="on">선생님 목소리 연수 · 개인 참여</span><span class="od">4시간 대면 실습 · 호흡·공명·발음 · 이수확인서 발급</span><span class="op">50,000원</span></label>
             <label class="opt" hidden><input type="radio" name="product" value="cert2"><span class="dot" aria-hidden="true"></span><span class="on">발성심리지도사 2급 과정</span><span class="od">16주(4개월) · 온라인 강의와 실습 · 민간자격 등록 전 자격증 발급 불가</span><span class="op">2,000,000원</span></label>
           </div>
+          <p class="teach-note" id="teachNote" hidden><b>비학점 자율연수이며, 인정 여부는 소속 교육청·학교 규정에 따라 다를 수 있어 결제 전 확인을 권장합니다.</b><br>일정과 장소는 신청 인원이 모이는 대로 확정해 연락드립니다. 연수 시작 전에는 전액 환불되며, 연수를 마치면 이수확인서(PDF)를 보내 드립니다.</p>
           <div class="coach-pick" id="coachPick">
             <p class="lbl" id="coachLbl">레슨을 맡을 코치</p>
             <div class="chips" role="radiogroup" aria-labelledby="coachLbl">
@@ -362,7 +364,7 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
   </div>
 </footer>
 
-<script src="lesson_assets/pay-config.js?v=orders1"></script>
+<script src="lesson_assets/pay-config.js?v=orders2"></script>
 <script defer src="https://js.tosspayments.com/v2/standard"></script>
 <script>
 (function () {
@@ -382,7 +384,11 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
   function price() { return CFG.products[pid()].price; }
 
   var categoryButtons=Array.from(document.querySelectorAll('[data-category]'));
-  function consulting(){ return category!=='private' && category!=='cert2'; }
+  // 카테고리별 결제 상품 (선생님 연수: 개인 참여 결제 + 학교 예산 단체 신청 상자)
+  var GROUP={private:['lead4','coach4'],cert2:['cert2']};
+  if(CFG.products.teach1&&CFG.products.teach1.open)GROUP.teacher=['teach1'];
+  var MEMO_HINT={private:'희망 요일과 시간대, 레슨 목표를 적어 주시면 일정을 잡을 때 참고하겠습니다.',cert2:'과정 관련 문의나 남기실 말을 적어 주세요.',teacher:'소속 학교와 희망 지역·날짜(평일 오후, 방학 중 등)를 적어 주시면 일정을 정할 때 참고하겠습니다.'};
+  function consulting(){ return !GROUP[category]; }
   function selectCategory(key){
     const selected=categoryButtons.find(b=>b.dataset.category===key);
     if(!selected||paying)return;
@@ -391,19 +397,21 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
     const consult=consulting();
     $('consult').hidden=!consult;
     $('teacherOrg').hidden=key!=='teacher';
-    $('matchHint').hidden=consult;
+    $('orgSolo').hidden=!GROUP.teacher;
+    $('matchHint').hidden=consult||key==='teacher';
     form.hidden=consult;
     if(consult){
       $('consultTitle').textContent=selected.textContent+(key==='teacher'?' 일정 · 기타 문의':' 문의');
       $('groupMail').href='mailto:'+CFG.contact.email+'?subject='+encodeURIComponent('터칭보이스 '+selected.textContent+' 문의')+'&body='+encodeURIComponent('기관명\n희망 날짜와 장소\n예상 인원\n수업 목표');
       updateBtn();return;
     }
-    const cert=category==='cert2';
-    $('optionTitle').textContent=cert?'과정 확인':'1:1 레슨 선택';
+    $('optionTitle').textContent=key==='cert2'?'과정 확인':key==='teacher'?'연수 확인':'1:1 레슨 선택';
     form.querySelectorAll('input[name=product]').forEach(r=>{
-      r.closest('label').hidden=cert!==(r.value==='cert2');
-      r.checked=r.value===(cert?'cert2':lastPrivate);
+      r.closest('label').hidden=!GROUP[key].includes(r.value);
+      r.checked=r.value===(key==='private'?lastPrivate:GROUP[key][0]);
     });
+    $('teachNote').hidden=key!=='teacher';
+    $('buyerMemo').placeholder=MEMO_HINT[key];
     render();
     if(loaded&&!started)void initWidget();
   }
@@ -416,7 +424,7 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
   });
   function render() {
     if(consulting()){updateBtn();return}
-    if(pid()!=='cert2')lastPrivate=pid();
+    if(GROUP.private.includes(pid()))lastPrivate=pid();
     var p = CFG.products[pid()];
     coachPick.classList.toggle('show', pid() === 'coach4');
     $('sumItem').textContent = pid() === 'coach4'
@@ -436,9 +444,9 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
 
   function pick(id, c) {
     var r = form.querySelector('input[name=product][value="' + id + '"]');
-    if(paying||!r)return; if(id!=="cert2")lastPrivate=id;
+    if(paying||!r)return; if(GROUP.private.includes(id))lastPrivate=id;
     if (CFG.coaches.includes(c)) { var cr = form.querySelector('input[name=coach][value="' + c + '"]'); if (cr) cr.checked = true; }
-    selectCategory(id==='cert2'?'cert2':'private');
+    selectCategory(id==='cert2'?'cert2':id==='teach1'?'teacher':'private');
   }
 
   form.addEventListener('change', function (e) {
@@ -485,7 +493,7 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
 
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
-    if(consulting()||form.hidden||paying||((pid()==='cert2')!==(category==='cert2')))return;
+    if(consulting()||form.hidden||paying||!GROUP[category].includes(pid()))return;
     formErr.textContent = '';
     var buyer = validate();
     if (!buyer) { formErr.textContent = '빨간색으로 표시한 항목을 확인해 주세요.'; return; }
@@ -510,8 +518,8 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
       var params = {
         orderId: orderId,
         orderName: order.orderName,
-        successUrl: new URL('pay-success.html?v=orders1', location.href).href,
-        failUrl: new URL('pay-fail.html?v=orders1', location.href).href,
+        successUrl: new URL('pay-success.html?v=orders2', location.href).href,
+        failUrl: new URL('pay-fail.html?v=orders2', location.href).href,
         customerName: buyer.name,
         customerMobilePhone: buyer.phone,
         windowTarget: 'self'   // 팝업 대신 같은 탭에서 결제 페이지로 이동 (뒤로가기 가능)

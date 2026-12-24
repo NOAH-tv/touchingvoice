@@ -163,6 +163,7 @@ table.lines th.n{text-align:right}
 .testnote{font-size:13px;background:#fff6dc;color:#6c5418;border-radius:var(--r-sm);padding:10px 12px;margin-bottom:12px}
 .ok-box{background:#eaf5ef;color:#1e5a3f;border-radius:var(--r-md);padding:16px 18px;font-size:15px}
 .err-line{color:var(--warn);font-size:13.5px;min-height:1em;margin-top:8px}
+.s2breq{margin:10px 0 8px;padding:10px 12px;border-radius:10px;background:#f7f3ea;font-size:13.5px}
 .docs-mini{margin-top:10px;font-size:13.5px;color:var(--muted)}.docs-mini a{color:var(--plum);font-weight:600;margin-left:4px}
 .mailfb{margin-top:12px;padding:14px 16px;border-radius:12px;background:#f4effb;font-size:14px}.mailfb p{margin:0 0 10px}.mailfb textarea{width:100%;font:inherit;font-size:13px;line-height:1.55;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;resize:vertical}.mailfb .mfrow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.mailfb .btn{padding:8px 14px;font-size:14px}
 .s2b ol{margin:10px 0 0 20px;font-size:15px}
@@ -199,7 +200,7 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
   <div class="wrap">
     <p class="kicker">학교·기관 구매</p>
     <h1 id="hero-title">견적서와 품의 초안은 3분, 결제는 행정실에서 한 번에</h1>
-    <p class="lead">담당 선생님이 품목과 인원을 고르면 견적서와 품의 초안이 한글 파일로 바로 나옵니다. 행정실은 전달받은 링크에서 서류를 확인하고 법인·구매카드로 바로 결제하거나, 계좌이체 후 전자세금계산서를 받습니다. S2B 학교장터 주문은 준비하고 있습니다.</p>
+    <p class="lead">담당 선생님이 품목과 인원을 고르면 견적서와 품의 초안이 한글 파일로 바로 나옵니다. 행정실은 전달받은 링크에서 서류를 확인하고 법인·구매카드로 바로 결제하거나, 계좌이체 후 전자세금계산서를 받습니다. S2B 학교장터는 등록을 마쳐 '견적요청'으로 주문할 수 있습니다.</p>
     <ol class="flow">
       <li><b>담당 선생님</b><span>품목·인원 선택 → 견적서와 품의 초안(한글 파일) 받기 → 행정실에 링크 전달</span></li>
       <li><b>행정실</b><span>링크를 열어 서류 확인 → 카드 결제, 또는 계좌이체와 전자세금계산서 발행 신청</span></li>
@@ -351,7 +352,7 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
       <div class="methods" role="radiogroup" aria-label="결제 방법">
         <label class="method"><input type="radio" name="pm" value="card" checked><span><b>카드 결제</b><small>법인·구매카드로 바로 결제, 카드 전표 즉시 발급</small></span></label>
         <label class="method"><input type="radio" name="pm" value="bank"><span><b>계좌이체</b><small>입금 후 전자세금계산서 발행</small></span></label>
-        <label class="method"><input type="radio" name="pm" value="s2b"><span><b>S2B 학교장터</b><small id="s2bShort">등록 진행 중</small></span></label>
+        <label class="method"><input type="radio" name="pm" value="s2b"><span><b>S2B 학교장터</b><small id="s2bShort">등록 완료 · 견적요청</small></span></label>
       </div>
 
       <!-- 카드 -->
@@ -425,9 +426,9 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
   </div>
 </footer>
 
-<script src="inst_assets/org-config.js?v=org3"></script>
+<script src="inst_assets/org-config.js?v=org4"></script>
 <script src="inst_assets/jszip.min.js"></script>
-<script src="inst_assets/org-core.js?v=org3"></script>
+<script src="inst_assets/org-core.js?v=org4"></script>
 <script src="https://js.tosspayments.com/v2/standard"></script>
 <script>
 (function () {
@@ -641,6 +642,17 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
       var rows = C.lines.map(function (l) { return '<tr><td>' + l.name + '</td><td><b>' + (s.items[l.code] || '준비 중') + '</b></td><td>' + l.qty + l.unitLabel + '</td></tr>'; }).join('');
       el.innerHTML = '<p>S2B 학교장터에서 아래 물품번호로 주문할 수 있습니다.</p><table><tbody><tr><td>품목</td><td>물품번호</td><td>수량</td></tr>' + rows + '</tbody></table>' +
         '<ol><li>S2B 학교장터에 로그인합니다.</li><li>물품번호로 검색해 수량을 넣고 주문(또는 견적 요청)합니다.</li><li>결제와 정산은 학교장터 절차를 따릅니다.</li></ol>';
+    } else if (s.status === 'quote') {
+      // 등록 완료, S2B 2.0 이관 기간: 물품 목록 대신 견적요청으로 주문
+      $('s2bShort').textContent = '등록 완료 · 견적요청';
+      var req = C.lines.map(function (l) { return l.name + ' ' + l.qty + l.unitLabel; }).join(', ') + ' / 합계 ' + won(C.total) + ' (부가세 포함) / 견적번호 ' + Q.qn;
+      el.innerHTML = '<p><b>S2B 학교장터 등록을 마쳤습니다.</b> S2B 2.0 이관 중이라 학교장터에서는 \'견적요청\'으로 주문할 수 있습니다.</p>' +
+        '<ol><li>학교장터에 로그인해 업체 <b>' + s.vendor + '</b>(사업자등록번호 ' + s.bizNo + ')에 견적요청을 보냅니다.</li>' +
+        '<li>요청 내용에 아래 품목과 견적번호를 적어 주세요. 같은 금액으로 견적서를 올려 드립니다.</li>' +
+        '<li>계약과 결제는 학교장터 절차를 따릅니다.</li></ol>' +
+        '<p class="s2breq" id="s2bReq"></p><button type="button" class="btn line" id="s2bCopy" style="padding:8px 14px;font-size:14px">요청 내용 복사</button>';
+      $('s2bReq').textContent = req;
+      $('s2bCopy').onclick = function () { var b = this; try { navigator.clipboard.writeText(req).then(function () { b.textContent = '복사했습니다'; setTimeout(function () { b.textContent = '요청 내용 복사'; }, 1800); }); } catch (e) {} };
     } else {
       el.innerHTML = '<div class="pending"><span class="dot"></span><div><b>S2B 학교장터 등록을 진행하고 있습니다.</b><br>등록이 끝나면 이곳에 물품번호를 안내합니다. 지금은 ' + (CARD ? '카드 결제나 계좌이체로' : '계좌이체로') + ' 구매할 수 있습니다.</div></div>';
     }
