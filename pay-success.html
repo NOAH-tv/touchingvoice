@@ -111,7 +111,7 @@ dd.big{font-size:22px;color:var(--plum)}
   /* ───── 학교·기관 주문 (institution.html) ───── */
   function loadOrg() {
     if (window.TVOrg) return Promise.resolve();
-    return ['inst_assets/org-config.js?v=org1', 'inst_assets/jszip.min.js', 'inst_assets/org-core.js?v=org1'].reduce(function (p, src) {
+    return ['inst_assets/org-config.js?v=org2', 'inst_assets/jszip.min.js', 'inst_assets/org-core.js?v=org2'].reduce(function (p, src) {
       return p.then(function () { return new Promise(function (ok, no) { var el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); }); });
     }, Promise.resolve());
   }
