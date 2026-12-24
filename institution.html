@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>학교·기관 구매 · 터칭보이스</title>
-<meta name="description" content="학교·교육청·공공기관 담당자가 견적서와 품의 초안을 한글 파일로 바로 받고, 행정실은 받은 링크에서 서류를 확인한 뒤 계좌이체로 결제합니다.">
+<meta name="description" content="학교·교육청·공공기관 담당자가 견적서와 품의 초안을 한글 파일로 바로 받고, 행정실은 받은 링크에서 서류를 확인한 뒤 카드나 계좌이체로 결제합니다.">
 <meta property="og:title" content="터칭보이스 학교·기관 구매">
-<meta property="og:description" content="견적서·품의 초안 한글 파일 즉시 발급, 행정실 계좌이체 결제와 전자세금계산서 발행">
+<meta property="og:description" content="견적서·품의 초안 한글 파일 즉시 발급, 행정실 카드 결제 또는 계좌이체와 전자세금계산서 발행">
 <meta property="og:image" content="https://touchingvoice.app/lesson_assets/g-teachers.jpg">
 <meta name="theme-color" content="#1e1233">
 <style>
@@ -197,11 +197,11 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
   <div class="wrap">
     <p class="kicker">학교·기관 구매</p>
     <h1 id="hero-title">견적서와 품의 초안은 3분, 결제는 행정실에서 한 번에</h1>
-    <p class="lead">담당 선생님이 품목과 인원을 고르면 견적서와 품의 초안이 한글 파일로 바로 나옵니다. 행정실은 전달받은 링크에서 서류를 확인하고 계좌이체로 결제하며, 전자세금계산서를 받습니다. 카드 결제와 S2B 학교장터 주문은 준비하고 있습니다.</p>
+    <p class="lead">담당 선생님이 품목과 인원을 고르면 견적서와 품의 초안이 한글 파일로 바로 나옵니다. 행정실은 전달받은 링크에서 서류를 확인하고 법인·구매카드로 바로 결제하거나, 계좌이체 후 전자세금계산서를 받습니다. S2B 학교장터 주문은 준비하고 있습니다.</p>
     <ol class="flow">
       <li><b>담당 선생님</b><span>품목·인원 선택 → 견적서와 품의 초안(한글 파일) 받기 → 행정실에 링크 전달</span></li>
-      <li><b>행정실</b><span>링크를 열어 서류 확인 → 계좌이체와 전자세금계산서 발행 신청</span></li>
-      <li><b>결제 후</b><span>입금 확인 후 전자세금계산서와 거래명세서 발송, 앱 이용권은 기관 코드 발급</span></li>
+      <li><b>행정실</b><span>링크를 열어 서류 확인 → 카드 결제, 또는 계좌이체와 전자세금계산서 발행 신청</span></li>
+      <li><b>결제 후</b><span>카드 결제는 거래명세서 겸 결제확인서를 바로 내려받기, 계좌이체는 입금 확인 후 세금계산서 발송</span></li>
     </ol>
   </div>
 </section>
@@ -351,13 +351,13 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
         <p class="testnote" id="testNote" hidden>지금은 토스페이먼츠 테스트 결제 화면입니다. 결제해도 실제로 돈이 나가지 않습니다.</p>
         <div class="grid2">
           <div class="field" id="f-pn"><label for="pn">결제 담당자 이름</label><input id="pn" maxlength="20" autocomplete="name"><span class="err">이름을 적어 주세요.</span></div>
-          <div class="field" id="f-pp"><label for="pp">휴대폰 번호 <small>(결제 알림)</small></label><input id="pp" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="tel"><span class="err">휴대폰 번호를 확인해 주세요.</span></div>
+          <div class="field" id="f-pp"><label for="pp">연락처 <small>(휴대폰이면 결제 알림 문자)</small></label><input id="pp" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="tel"><span class="err">전화번호를 확인해 주세요.</span></div>
         </div>
         <div class="field" id="f-pe"><label for="pe">이메일 <small>(영수증·거래명세서 받을 주소, 선택)</small></label><input id="pe" type="email" maxlength="80" autocomplete="email"><span class="err">이메일 주소를 확인해 주세요.</span></div>
         <div id="payment-method"></div>
         <div id="agreement"></div>
         <p class="note" id="payMsg">결제창을 불러오고 있습니다…</p>
-        <label class="agree"><input type="checkbox" id="agCard"><span><a href="refund.html" target="_blank" rel="noopener">환불 규정</a>을 확인했으며, 결제 확인과 증빙 발급을 위한 정보(이름, 휴대폰 번호, 이메일, 기관명) 수집·이용에 동의합니다. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></span></label>
+        <label class="agree"><input type="checkbox" id="agCard"><span><a href="refund.html" target="_blank" rel="noopener">환불 규정</a>을 확인했으며, 결제 확인과 증빙 발급을 위한 정보(이름, 연락처, 이메일, 기관명) 수집·이용에 동의합니다. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></span></label>
         <button class="btn gold block" type="button" id="btnPay" disabled>결제하기</button>
         <p class="err-line" id="payErr" role="alert"></p>
       </div>
@@ -425,8 +425,15 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
 (function () {
   'use strict';
   var ORG = window.TV_ORG, T = window.TVOrg;
-  var PAY = { confirmUrl: ORG.serviceUrl, clientKey: ORG.clientKey, contact: ORG.contact };
-  var CARD = !!(ORG.serviceUrl && ORG.clientKey);   // 기관 주문 승인 서버가 연결되기 전에는 카드 결제를 숨김
+  var PAY = { confirmUrl: ORG.serviceUrl, clientKey: '', contact: ORG.contact };
+  var CARD = !!ORG.serviceUrl;   // 승인 서버 주소가 없으면 카드 결제를 숨김 (결제 키는 서버가 알려 줌)
+  // 승인 서버 호출 (수강 결제와 같은 서버: GET = 준비 상태·공개 키, POST = 주문 만들기)
+  async function svc(body) {
+    var r = await fetch(PAY.confirmUrl, { method: body ? 'POST' : 'GET', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
+      headers: body ? { 'Content-Type': 'text/plain;charset=utf-8' } : {}, body: body ? JSON.stringify(body) : undefined });
+    if (!r.ok) throw new Error('승인 서버 응답을 확인할 수 없습니다.');
+    return r.json();
+  }
   var $ = function (id) { return document.getElementById(id); };
   var won = function (n) { return T.won(n) + '원'; };
 
@@ -586,12 +593,7 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
     if (ORG.docs.bizCert) $('dBizS').textContent = 'PDF 사본 내려받기';
     if (ORG.docs.bankbook) $('dBankS').textContent = 'PDF 사본 내려받기';
     renderS2b();
-    if (!CARD) {
-      var cardOpt = document.querySelector('input[name=pm][value=card]');
-      cardOpt.checked = false; cardOpt.closest('label').hidden = true;
-      document.querySelector('input[name=pm][value=bank]').checked = true;
-      $('pmCard').hidden = true; $('pmBank').hidden = false;
-    }
+    if (!CARD) hideCard();
     if (!C.total) {
       document.querySelector('input[name=pm][value=card]').disabled = true;
       document.querySelector('input[name=pm][value=bank]').disabled = true;
@@ -601,6 +603,16 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
       initWidget();
     }
     window.scrollTo(0, 0);
+  }
+
+  function hideCard() {
+    CARD = false;
+    var cardOpt = document.querySelector('input[name=pm][value=card]');
+    var wasCard = cardOpt.checked;
+    cardOpt.checked = false; cardOpt.closest('label').hidden = true;
+    if (wasCard || !val('pm')) document.querySelector('input[name=pm][value=bank]').checked = true;
+    $('pmCard').hidden = true; $('pmBank').hidden = val('pm') !== 'bank'; $('pmS2b').hidden = val('pm') !== 's2b';
+    if (C) renderS2b();
   }
 
   function renderS2b() {
@@ -645,6 +657,11 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
   async function initWidget() {
     updatePay();
     if (typeof window.TossPayments !== 'function') { $('payMsg').textContent = '결제창을 불러오지 못했습니다. 새로고침하거나 계좌이체를 이용해 주세요.'; return; }
+    try {
+      var st = await svc();
+      if (!st || !st.ready || !/^(live|test)_gck_[A-Za-z0-9_-]+$/.test(st.clientKey || '')) throw new Error('not ready');
+      PAY.clientKey = st.clientKey;
+    } catch (e) { hideCard(); return; }
     if (/^test_/.test(PAY.clientKey)) $('testNote').hidden = false;
     try {
       widgets = TossPayments(PAY.clientKey).widgets({ customerKey: TossPayments.ANONYMOUS });
@@ -658,31 +675,40 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
     } catch (e) { $('payMsg').textContent = '결제창을 불러오지 못했습니다. (' + (e && e.message || '오류') + ')'; }
   }
 
-  function orderId() {
-    var d = new Date(), z = function (n) { return String(n).padStart(2, '0'); };
-    var rnd = Array.from(crypto.getRandomValues(new Uint8Array(4)), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-    return 'TV-org-' + String(d.getFullYear()).slice(2) + z(d.getMonth() + 1) + z(d.getDate()) + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + '-' + rnd;
+  // 서버가 금액을 다시 계산하는 데 쓰는 최소 정보 (견적 전체는 보내지 않음)
+  function orgPayload() {
+    var it = {};
+    C.lines.forEach(function (l) { if (l.code !== 'trip') it[l.code] = l.qty; });
+    return { org: Q.org, qn: Q.qn, rg: Q.rg || '', it: it };
   }
 
+  var paying = false;
   $('btnPay').onclick = async function () {
+    if (paying) return;
     $('payErr').textContent = '';
     var name = $('pn').value.trim(), phone = $('pp').value.replace(/\D/g, ''), email = $('pe').value.trim(), ok = true;
     ok = mark('f-pn', name.length < 2) && ok;
-    ok = mark('f-pp', !/^01[016789]\d{7,8}$/.test(phone)) && ok;
+    ok = mark('f-pp', !/^0\d{8,10}$/.test(phone)) && ok;
     ok = mark('f-pe', !!email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) && ok;
     if (!ok) { $('payErr').textContent = '빨간색으로 표시한 항목을 확인해 주세요.'; return; }
     if (!$('agCard').checked) { $('payErr').textContent = '환불 규정과 정보 수집·이용에 동의해 주세요.'; return; }
     if (!tossAgreed) { $('payErr').textContent = '결제 수단 아래의 필수 약관에 동의해 주세요.'; return; }
-    var oid = orderId(), oname = (T.itemSummary({ lines: C.lines, consult: null }) + ' (' + Q.org + ')').slice(0, 100);
-    sessionStorage.setItem('tv-pay-pending', JSON.stringify({ kind: 'org', orderId: oid, orderName: oname, amount: C.total, q: Q, buyer: { name: name, phone: phone, email: email }, returnUrl: location.href, at: Date.now() }));
-    this.disabled = true;
+    var btn = this, buyer = { name: name, phone: phone, email: email };
+    var order = { product: 'org', coach: '', amount: C.total, consent: true, buyer: buyer, org: orgPayload() };
+    paying = true; btn.disabled = true; btn.textContent = '주문 확인 중…';
     try {
-      var p = { orderId: oid, orderName: oname, successUrl: new URL('pay-success.html', location.href).href, failUrl: new URL('pay-fail.html', location.href).href, customerName: name, customerMobilePhone: phone };
+      var res = await svc(Object.assign({ action: 'create' }, order));
+      if (!res || !res.ok || res.amount !== C.total || !res.orderId || !res.proof || !res.issued) throw new Error('주문을 확인하지 못했습니다. 견적 내용을 다시 확인하거나 ' + PAY.contact.phone + '로 연락해 주세요.');
+      Object.assign(order, { orderId: res.orderId, issued: res.issued, proof: res.proof, orderName: res.orderName, q: Q, returnUrl: location.href });
+      sessionStorage.setItem('tv-pay-pending', JSON.stringify(order));
+      btn.textContent = '결제창 연결 중…';
+      var p = { orderId: res.orderId, orderName: res.orderName, successUrl: new URL('pay-success.html?v=org1', location.href).href, failUrl: new URL('pay-fail.html?v=org1', location.href).href, customerName: name };
+      if (/^01[016789]\d{7,8}$/.test(phone)) p.customerMobilePhone = phone;
       if (email) p.customerEmail = email;
       await widgets.requestPayment(p);
     } catch (e) {
-      if (e && e.code !== 'USER_CANCEL' && e.code !== 'PAY_PROCESS_CANCELED') $('payErr').textContent = (e && e.message) || '결제를 시작하지 못했습니다.';
-    } finally { updatePay(); }
+      if (!e || (e.code !== 'USER_CANCEL' && e.code !== 'PAY_PROCESS_CANCELED')) $('payErr').textContent = (e && e.message) || '결제를 시작하지 못했습니다.';
+    } finally { paying = false; updatePay(); }
   };
 
   /* 계좌이체 + 세금계산서 신청 */
@@ -702,20 +728,10 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
     if (!ok) { $('bankErr').textContent = '빨간색으로 표시한 항목을 확인해 주세요.'; return; }
     if (!$('agBank').checked) { $('bankErr').textContent = '정보 수집·이용에 동의해 주세요.'; return; }
     var lines = C.lines.map(function (l) { return '- ' + l.name + ' ' + l.qty + l.unitLabel + ' ' + won(l.total); }).join('\n');
-    if (!PAY.confirmUrl) {
-      var body = '[계좌이체 · 전자세금계산서 발행 신청]\n견적번호: ' + Q.qn + '\n기관명: ' + Q.org + '\n기관 등록번호: ' + r.bno + '\n세금계산서 이메일: ' + r.email + '\n담당자: ' + r.name + ' ' + r.phone + '\n입금 예정일: ' + (r.date || '-') + '\n입금자명: ' + (r.depositor || Q.org) + '\n\n품목\n' + lines + '\n합계(부가세 포함): ' + won(C.total);
-      location.href = 'mailto:' + PAY.contact.email + '?subject=' + encodeURIComponent('[터칭보이스] 세금계산서 발행 신청 ' + Q.org + ' (' + Q.qn + ')') + '&body=' + encodeURIComponent(body);
-      $('bankOk').hidden = false; $('bankOk').textContent = '메일 앱에 신청 내용을 채워 두었습니다. 메일을 보내 주시면 입금 확인 후 세금계산서와 거래명세서를 보내 드립니다.';
-      return;
-    }
-    var btn = this; btn.disabled = true; btn.textContent = '보내는 중…';
-    try {
-      var res = await fetch(PAY.confirmUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'bank_request', q: Q, request: r }) }).then(function (x) { return x.json(); });
-      if (!res.ok) throw new Error(res.message || '신청을 보내지 못했습니다.');
-      $('bankOk').hidden = false;
-      $('bankOk').innerHTML = '<b>신청이 접수되었습니다.</b> 접수번호 ' + res.requestNo + '<br>' + ORG.bank.name + ' ' + ORG.bank.number + '(예금주 ' + ORG.bank.holder + ')로 ' + won(C.total) + '을 입금해 주세요. 입금이 확인되면 ' + r.email.replace(/[<>&]/g, '') + '로 전자세금계산서와 거래명세서를 보내 드립니다.';
-      btn.textContent = '신청 완료';
-    } catch (e) { $('bankErr').textContent = e.message + ' 다시 시도하거나 ' + PAY.contact.phone + '로 연락해 주세요.'; btn.disabled = false; btn.textContent = '세금계산서 발행 신청하기'; }
+    // 신청 내용은 메일로 받습니다 (승인 서버는 카드 주문만 처리)
+    var body = '[계좌이체 · 전자세금계산서 발행 신청]\n견적번호: ' + Q.qn + '\n기관명: ' + Q.org + '\n기관 등록번호: ' + r.bno + '\n세금계산서 이메일: ' + r.email + '\n담당자: ' + r.name + ' ' + r.phone + '\n입금 예정일: ' + (r.date || '-') + '\n입금자명: ' + (r.depositor || Q.org) + '\n\n품목\n' + lines + '\n합계(부가세 포함): ' + won(C.total);
+    location.href = 'mailto:' + PAY.contact.email + '?subject=' + encodeURIComponent('[터칭보이스] 세금계산서 발행 신청 ' + Q.org + ' (' + Q.qn + ')') + '&body=' + encodeURIComponent(body);
+    $('bankOk').hidden = false; $('bankOk').textContent = '메일 앱에 신청 내용을 채워 두었습니다. 메일을 보내 주시면 입금 확인 후 세금계산서와 거래명세서를 보내 드립니다.';
   };
 
   document.addEventListener('input', function (e) {

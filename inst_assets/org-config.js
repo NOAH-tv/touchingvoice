@@ -1,7 +1,7 @@
 /* 터칭보이스 학교·기관 구매 설정 (institution.html · pay-success.html · pay-fail.html 공통)
  *
  * 가격은 모두 부가가치세 포함 금액입니다.
- * 가격을 바꾸면 결제 승인 서버(toss_confirm.gs)의 ORG_PRICES도 같이 바꿔야 결제가 승인됩니다.
+ * 가격을 바꾸면 결제 승인 서버(Apps Script '토스 수강 결제 승인')의 ORG_ITEMS도 같이 바꿔야 결제가 승인됩니다.
  *
  * s2b.status   'pending' = 등록 진행 중 안내만 표시 / 'ready' = 아래 물품번호를 행정실 화면에 표시
  * docs         사업자등록증·통장 사본 파일 주소(같은 저장소 안 경로). 비어 있으면 '이메일로 요청' 버튼이 대신 나옵니다.
@@ -43,10 +43,11 @@ window.TV_ORG = {
       consult: true
     }
   },
-  /* 기관 주문 전용 승인 서버. 수강 결제(lesson.html) 서버와 따로 둡니다.
-   * 비어 있으면 행정실 화면에서 카드 결제를 숨기고, 계좌이체 신청은 메일로 받습니다. */
-  serviceUrl: '',
-  clientKey: '',
+  /* 카드 결제 승인 서버 (수강 결제 lesson.html과 같은 Apps Script '토스 수강 결제 승인').
+   * 서버의 ORG_ITEMS · ORG_REGIONS 표가 위 가격·인원·아래 출장비와 같아야 결제가 승인됩니다.
+   * 결제 공개 키는 서버가 알려 줍니다. 비워 두면 행정실 화면에서 카드 결제를 숨깁니다.
+   * 계좌이체·세금계산서 신청은 서버와 상관없이 메일로 받습니다. */
+  serviceUrl: 'https://script.google.com/macros/s/AKfycbw38Dp_xJK98u-fcvYX9l0Ezi7mqf-YQ2WlagWVg3fHtCmLgWsudSjaAz4xMIgDRSzC/exec',
   contact: { phone: '010-9947-3682', email: 'lubere12@naver.com' },
 
   /* 결제 금액에 들어가는 품목 순서 (견적서 줄 순서) */

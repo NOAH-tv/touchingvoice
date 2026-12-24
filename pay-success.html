@@ -75,7 +75,14 @@ dd.big{font-size:22px;color:var(--plum)}
   function fail(title, msg) {
     setState('bad', '결제를 마치지 못했습니다');
     $('title').textContent = title; $('sub').textContent = msg;
-    actions('<a class="btn plum" href="lesson.html?retry=1#apply">다시 신청하기</a><a class="btn line" href="tel:01099473682">전화 문의</a>');
+    actions('<a class="btn plum" href="' + esc(backHref()) + '">다시 신청하기</a><a class="btn line" href="tel:01099473682">전화 문의</a>');
+  }
+  // 기관 주문은 결제를 시작한 행정실 화면(institution.html#q=…)으로 돌려보냄
+  function backHref() {
+    if (order && order.product === 'org' && order.returnUrl) {
+      try { var u = new URL(order.returnUrl, location.href); if (u.origin === location.origin && /\/institution\.html$/.test(u.pathname)) return u.href; } catch (e) {}
+    }
+    return 'lesson.html?retry=1#apply';
   }
   function when(iso) { try { return new Date(iso).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return iso; } }
 
@@ -101,9 +108,60 @@ dd.big{font-size:22px;color:var(--plum)}
     actions(a);
   }
 
+  /* ───── 학교·기관 주문 (institution.html) ───── */
+  function loadOrg() {
+    if (window.TVOrg) return Promise.resolve();
+    return ['inst_assets/org-config.js?v=org1', 'inst_assets/jszip.min.js', 'inst_assets/org-core.js?v=org1'].reduce(function (p, src) {
+      return p.then(function () { return new Promise(function (ok, no) { var el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); }); });
+    }, Promise.resolve());
+  }
+  function ymd(iso) { var d = iso ? new Date(iso) : new Date(); return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.'; }
+  function orgDone(r, ord) {
+    var waiting = r.status === 'WAITING_FOR_DEPOSIT';
+    setState(waiting ? 'wait-dep' : 'ok', waiting ? '입금을 기다리고 있습니다' : '결제가 완료되었습니다');
+    $('title').textContent = waiting ? '가상계좌로 입금해 주세요' : ord.q.org + ' 결제가 완료되었습니다';
+    $('sub').textContent = waiting
+      ? '아래 계좌로 기한 안에 입금하면 결제가 확정됩니다. 입금이 확인되면 거래명세서를 내려받을 수 있습니다.'
+      : '거래명세서 겸 결제 확인서를 내려받아 지출 증빙에 쓰세요. 연수 일정과 앱 이용 방법은 결제 담당자 연락처로 안내합니다.';
+    var list = [
+      ['기관', ord.q.org],
+      ['주문 상품', r.orderName || ord.orderName],
+      ['주문번호', r.orderId],
+      ['결제 수단', r.method],
+      ['결제 시각', r.approvedAt ? when(r.approvedAt) : ''],
+      ['결제 금액', CFG.won(r.totalAmount), true]
+    ];
+    if (waiting && r.virtualAccount) {
+      list.splice(3, 0, ['입금 은행', BANKS[r.virtualAccount.bankCode] || r.virtualAccount.bankCode], ['계좌번호', r.virtualAccount.accountNumber], ['입금 기한', when(r.virtualAccount.dueDate)]);
+    }
+    rows(list);
+    var a = waiting ? '' : '<button type="button" class="btn plum" id="dlReceipt">거래명세서 내려받기 (한글)</button>';
+    if (r.receiptUrl && /^https:\/\/([a-z0-9-]+\.)*tosspayments\.com\//.test(r.receiptUrl)) a += '<a class="btn line" href="' + esc(r.receiptUrl) + '" target="_blank" rel="noopener">카드 전표 보기</a>';
+    a += '<a class="btn line" href="' + esc(backHref()) + '">결제 화면으로 돌아가기</a>';
+    actions(a);
+    if (waiting) return;
+    $('note').innerHTML = '<p class="box">거래명세서에는 품목별 공급가액과 세액, 결제 수단과 주문번호가 들어갑니다. 카드 전표(매출전표)와 함께 증빙으로 쓰세요.</p>';
+    $('dlReceipt').onclick = async function () {
+      var btn = this; btn.disabled = true; btn.textContent = '만드는 중…';
+      try {
+        await loadOrg();
+        var T = window.TVOrg;
+        var blob = await T.receiptFile(ord.q, {
+          date: ymd(r.approvedAt), orderId: r.orderId, method: r.method || '카드',
+          status: '결제 완료', evidence: '토스페이먼츠 ' + (r.method || '카드') + ' 결제 · 주문번호 ' + r.orderId,
+          orgCode: ord.org && ord.org.it && ord.org.it.app1y ? '결제 확인 후 담당자 이메일로 안내' : ''
+        });
+        T.save(blob, '거래명세서_' + T.safeName(ord.q.org) + '_' + r.orderId + '.hwpx');
+        btn.textContent = '거래명세서 내려받기 (한글)';
+      } catch (e) { btn.textContent = '다시 시도'; $('note').innerHTML = '<p class="box err">파일을 만들지 못했습니다. 새로고침하거나 010-9947-3682로 연락해 주세요.</p>'; }
+      btn.disabled = false;
+    };
+  }
+
   var order = null;
   try { order = JSON.parse(sessionStorage.getItem('tv-pay-pending') || 'null'); } catch (e) {}
   if (order && order.orderId !== orderId) order = null;
+  var isOrg = !!(order && order.product === 'org' && order.q && order.org);
 
 
   function uncertain(){
@@ -115,25 +173,32 @@ dd.big{font-size:22px;color:var(--plum)}
     $('checkAgain').onclick=confirmOrder;
   }
   async function confirmOrder(){
-    if(!order||!order.proof||!paymentKey||!orderId||!amount||amount!==order.amount||CFG.products[order.product]?.price!==amount){
+    if(!order||!order.proof||!paymentKey||!orderId||!amount||amount!==order.amount||(isOrg?false:CFG.products[order.product]?.price!==amount)){
       uncertain();$('checkAgain').hidden=true;return;
     }
     $('actions').hidden=true;
     setState('wait','결제를 확인하고 있습니다');
     try{
-      var r=await CFG.service(Object.assign({},order,{action:'confirm',paymentKey:paymentKey}));
+      var body=isOrg
+        ?{action:'confirm',paymentKey:paymentKey,product:'org',coach:'',amount:order.amount,consent:true,buyer:order.buyer,org:order.org,orderId:order.orderId,issued:order.issued,proof:order.proof}
+        :Object.assign({},order,{action:'confirm',paymentKey:paymentKey});
+      var r=await CFG.service(body);
       if(!r.ok||r.orderId!==orderId||r.totalAmount!==amount||!['WAITING_FOR_DEPOSIT','DONE'].includes(r.status)){uncertain();return}
       if(r.status==='DONE'){
+        if(isOrg)try{sessionStorage.setItem('tv-org-paid',JSON.stringify({r:r,order:order}))}catch(e){}
         try{sessionStorage.removeItem('tv-pay-pending')}catch(e){}
         history.replaceState(null,'','pay-success.html?orderId='+encodeURIComponent(orderId));
       }
-      showDone(r,order);
+      if(isOrg)orgDone(r,order);else showDone(r,order);
       if(r.status==='WAITING_FOR_DEPOSIT'){
         var button=document.createElement('button');button.className='btn plum';button.textContent='입금 확인';button.onclick=confirmOrder;$('actions').prepend(button);
       }
     }catch(e){uncertain()}
   }
-  confirmOrder();
+  var paid = null;
+  try { paid = JSON.parse(sessionStorage.getItem('tv-org-paid') || 'null'); } catch (e) {}
+  if (!order && paid && paid.r && paid.order && paid.r.orderId === orderId) { order = paid.order; isOrg = true; orgDone(paid.r, paid.order); }
+  else confirmOrder();
 })();
 </script>
 </body>

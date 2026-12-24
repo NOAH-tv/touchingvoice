@@ -55,6 +55,16 @@ h1{font-size:27px;line-height:1.35;letter-spacing:-.6px;margin:18px 0 8px}
     $('mark').classList.add('bad');
     if (msg) $('sub').textContent = '결제창에서 완료하지 못했습니다. 승인 내역이 있으면 중복 결제하지 말고 문의해 주세요.';
   }
+  // 학교·기관 주문이면 행정실 결제 화면으로 돌아가게
+  try {
+    var o = JSON.parse(sessionStorage.getItem('tv-pay-pending') || 'null');
+    if (o && o.product === 'org' && o.returnUrl) {
+      var u = new URL(o.returnUrl, location.href);
+      if (u.origin === location.origin && /\/institution\.html$/.test(u.pathname)) {
+        var b = document.querySelector('.actions .btn.plum'); b.href = u.href; b.textContent = '결제 화면으로 돌아가기';
+      }
+    }
+  } catch (e) {}
   if (code || orderId) {
     $('code').hidden = false;
     $('code').textContent = [code && ('오류 코드 ' + code), orderId && ('주문번호 ' + orderId)].filter(Boolean).join(' · ');
