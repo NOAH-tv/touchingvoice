@@ -1,0 +1,70 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>터칭보이스 · 강의 견적 결제</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbf8f2;color:#251938;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}header{background:#281938;padding:16px 5%}header img{display:block}main{width:min(92%,680px);margin:30px auto}h1{font-size:26px}section{padding:clamp(15px,4vw,30px);border:1px solid #e7dfd7;border-radius:20px;background:white}h2{margin:0;font-size:21px}small,footer{color:#695c79}b{display:block;color:#52248a;font-size:30px}#detail{white-space:pre-line}#method{margin-top:15px;border-top:1px solid #ede2d9}button{width:100%;border:0;border-radius:13px;padding:15px;font:inherit;font-weight:bold;color:white;background:#492479;cursor:pointer}button:disabled{opacity:.48;cursor:default}footer{margin:18px 0;font-size:14px}a{color:inherit}label{display:flex;gap:10px;font-size:14px;margin:10px 0 18px}input{width:18px;height:18px;flex-shrink:0;accent-color:#492479}#status{white-space:pre-line}#payArea[hidden]{display:none}
+</style></head><body>
+<header><a href="/"><img src="/tv_logo_beige.png" width="86" alt="터칭보이스"></a></header>
+<main><h1>강의 견적 결제</h1><section><div id="info" hidden><small id="num"></small><h2 id="title"></h2><p id="detail"></p><b id="total"></b><small id="until"></small></div>
+<p id="status" role="status">견적 정보를 확인하고 있습니다…</p>
+<div id="payArea" hidden><div id="method"></div><div id="terms"></div>
+<label><input type="checkbox" id="agree"><span>견적 내용과 <a href="/refund.html" target="_blank" rel="noopener">환불 규정</a>을 확인하고 신청 시 등록한 담당자 정보의 결제 확인·환불 처리 이용에 동의합니다. 결제 기록은 5년간 보관합니다. <a href="/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></span></label></div>
+<button id="go" type="button" hidden>결제하기</button></section><footer>견적이 다르거나 결제 상태가 불확실하면 추가 결제 전에 문의해 주세요.<br>터칭보이스 · <a href="tel:01099473682">010-9947-3682</a></footer></main>
+<script src="/lesson_assets/pay-config.js?v=orders3"></script>
+<script>
+(async()=>{
+ const $=id=>document.getElementById(id),btn=$('go'),msg=x=>$('status').textContent=x,cfg=window.TV_PAY;
+ window.addEventListener('hashchange',()=>location.reload());
+ const params=new URLSearchParams(location.search),ret=params.get('result'),token=location.hash.slice(1);
+ const show=(label,fn)=>{btn.textContent=label;btn.disabled=false;btn.hidden=false;btn.onclick=fn};
+ const uncertain=()=>msg('승인 여부를 확인하지 못했습니다. 중복 결제하지 마시고 담당자에게 문의해 주세요.');
+ try{
+  if(ret){
+   const id=params.get('orderId'),key='tv-q:'+id,pending=JSON.parse(sessionStorage.getItem(key)||'null');
+   if(!pending||!id||pending.orderId!==id)return uncertain();
+   if(ret==='fail'){
+    msg('결제창에서 완료되지 않았습니다. 승인된 내역이 없다면 견적을 다시 확인하세요.');
+    return show('견적 다시 보기',()=>location.replace('/quote.html#'+pending.token));
+   }
+   const paymentKey=params.get('paymentKey');
+   if(ret!=='ok'||!paymentKey||Number(params.get('amount'))!==pending.amount)return uncertain();
+   const confirmPay=async()=>{
+    btn.hidden=true;msg('결제 승인 여부를 확인하고 있습니다…');
+    try{
+     const r=await cfg.service({...pending,action:'confirm',paymentKey});
+     if(!r.ok||r.orderId!==id||r.totalAmount!==pending.amount)throw Error();
+     if(r.status==='WAITING_FOR_DEPOSIT'){
+      const v=r.virtualAccount;msg('입금 대기 · '+cfg.won(r.totalAmount)+(v?'\n은행 코드 '+v.bankCode+' · '+v.accountNumber+'\n입금 기한 '+v.dueDate:''));return show('입금 확인',confirmPay);
+     }
+     if(r.status!=='DONE')throw Error();
+     msg('결제가 완료되었습니다.\n'+r.orderName+' · '+cfg.won(r.totalAmount)+'\n주문번호 '+id);
+     sessionStorage.removeItem(key);history.replaceState(null,'','/quote.html');
+    }catch{uncertain();show('같은 주문 승인 다시 확인',confirmPay)}
+   };return await confirmPay();
+  }
+  if(!/^TVQ-[A-F0-9]{16}\.[\w-]{43}$/.test(token))return msg('담당자에게 받은 결제 링크 전체를 열어 주세요.');
+  const r=await cfg.service({action:'q.view',token});
+  if(!r.ok)return msg('사용할 수 없는 견적입니다. 기한 만료, 변경 또는 결제 여부를 담당자에게 확인해 주세요.');
+  $('info').hidden=false;$('num').textContent='접수번호 '+r.id;$('title').textContent=r.title;$('detail').textContent=r.detail;$('total').textContent=cfg.won(r.amount);$('until').textContent='결제 기한 '+new Date(r.until).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' (한국 시간)';
+  msg('결제 수단을 불러오고 있습니다…');
+  const [setup]=await Promise.all([cfg.service(),new Promise((ok,no)=>{let s=document.createElement('script');s.src='https://js.tosspayments.com/v2/standard';s.onload=ok;s.onerror=no;document.head.append(s)})]);
+  if(!setup.ready||setup.version!==1)throw Error();
+  const widgets=TossPayments(setup.clientKey).widgets({customerKey:TossPayments.ANONYMOUS});
+  await widgets.setAmount({currency:'KRW',value:r.amount});
+  $('payArea').hidden=false;
+  const [,terms]=await Promise.all([widgets.renderPaymentMethods({selector:'#method',variantKey:'DEFAULT'}),widgets.renderAgreement({selector:'#terms',variantKey:'AGREEMENT'})]);
+  msg('견적 내용과 최종 금액을 확인해 주세요.');
+  show(cfg.won(r.amount)+' 결제하기',async()=>{
+   if(!$('agree').checked)return msg('견적과 환불 규정을 확인한 뒤 동의해 주세요.');
+   btn.disabled=true;
+   try{
+    if(!(await terms.getAgreementStatus()).agreedRequiredTerms)return msg('토스 필수 약관에 동의해 주세요.');
+    msg('견적과 주문 금액을 다시 확인하고 있습니다…');
+    const order=await cfg.service({action:'q.start',token,amount:r.amount,consent:true});
+    if(!order.ok||order.amount!==r.amount||!order.proof||!order.orderId){btn.hidden=true;return msg('견적을 확인할 수 없습니다. 최신 링크를 확인해 주세요.')}
+    sessionStorage.setItem('tv-q:'+order.orderId,JSON.stringify({...order,product:'quote',token,consent:true}));
+    await widgets.requestPayment({orderId:order.orderId,orderName:order.orderName,successUrl:location.origin+'/quote.html?result=ok',failUrl:location.origin+'/quote.html?result=fail'});
+   }catch{msg('결제창이 닫혔거나 연결되지 않았습니다. 승인 내역을 먼저 확인해 주세요.')}
+   finally{btn.disabled=false}
+  });
+ }catch{if(ret)uncertain();else msg('견적 또는 결제창을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.')}
+})();
+</script></body></html>

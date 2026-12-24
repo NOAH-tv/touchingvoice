@@ -237,7 +237,8 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
 .teach-note{margin:14px 0 0;padding:14px 16px;border-radius:12px;background:#fff6dc;color:#5f4a14;font-size:14.5px;line-height:1.65}.mail-note{margin:14px 0 0!important;padding:12px 14px;border-radius:12px;background:#f4effb;color:var(--ink)!important;font-size:14.5px}.org-box{margin-bottom:16px;border-color:var(--plum)}.org-note{margin:14px 0 0!important;font-size:14px}
 .consult-box{padding:28px;border:1px solid var(--line);border-radius:18px;background:#fff;max-width:730px}.consult-box h3{font-size:23px}.consult-box p{margin:10px 0 22px;color:var(--muted)}.consult-box .actions{display:flex;gap:12px;flex-wrap:wrap}.choice-title{font-weight:600;font-size:16px;margin-bottom:10px}.payment-heading{margin-top:2px}
 @media(max-width:580px){.catalog-picker{gap:6px}.catalog-picker button{font-size:14px;padding:10px 12px}.consult-box{padding:20px}.consult-box .btn{width:100%}}
-</style></head><body><header class="top"><div class="wrap"><a class="logo" href="/" aria-label="터칭보이스 홈"><img src="/tv_logo_beige.png" alt="터칭보이스" width="82" height="26"></a><a class="quick" href="/programs.html?v=catalog1" target="_blank" rel="noopener noreferrer">프로그램 ↗</a><a class="quick" href="#policy">환불 규정</a></div></header><main><section class="sec apply-sec" id="apply" aria-labelledby="apply-title">
+#classBox{margin-bottom:24px}#showClass{margin:0 0 16px}#classForm .step{min-width:0}#classForm .field{min-width:0;margin-bottom:13px}#classForm .field input,#classForm .field textarea{min-width:0}#qMessage{color:#ffdfb3;font-size:14px}#qSummary .qFree{font-weight:600;font-size:14px;color:#ffe4ae;margin-top:14px}#submitClass{width:100%}#qAgain{margin-top:12px}#qSummary a{color:#ffe4ae}
+</style></head><body><header class="top"><div class="wrap"><a class="logo" href="/" aria-label="터칭보이스 홈"><img src="/tv_logo_beige.png" alt="터칭보이스" width="82" height="26"></a><a class="quick" href="/programs.html?v=classes1" target="_blank" rel="noopener noreferrer">프로그램 ↗</a><a class="quick" href="#policy">환불 규정</a></div></header><main><section class="sec apply-sec" id="apply" aria-labelledby="apply-title">
   <div class="wrap">
     <div class="sec-head">
       <h2 id="apply-title">강의신청 · 결제</h2>
@@ -245,12 +246,38 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
     </div>
     <h3 class="choice-title" id="categoryLabel">상품 구성</h3>
     <div class="catalog-picker" role="group" aria-labelledby="categoryLabel"><button type="button" data-category="private" aria-pressed="true">1:1 레슨</button><button type="button" data-category="group" aria-pressed="false">기관 단체레슨</button><button type="button" data-category="teacher" aria-pressed="false">선생님 연수</button><button type="button" data-category="seminar" aria-pressed="false">발성세미나</button><button type="button" data-category="cert2" aria-pressed="false">발성심리지도사 2급</button></div>
-    <section id="teacherOrg" class="consult-box org-box" hidden aria-labelledby="teacherOrgTitle"><h3 id="teacherOrgTitle">학교 예산으로 단체 신청 (10명부터)</h3>
+    <section id="classBox" hidden>
+<button class="btn plum" id="showClass" type="button" aria-expanded="false" aria-controls="classForm">맞춤 연수 견적 신청하기</button>
+<form id="classForm" class="apply" method="post" hidden>
+<div class="step">
+ <h3 id="classTitle">단체 강의 신청서</h3>
+ <div class="two">
+  <div class="field"><label for="qOrg">기관·단체명</label><input id="qOrg" name="org" autocomplete="organization" required maxlength="90" placeholder="개인 신청은 ‘개인’으로 입력"></div>
+  <div class="field"><label for="qName">담당자 이름</label><input id="qName" name="name" autocomplete="name" required minlength="2" maxlength="60"></div>
+  <div class="field"><label for="qPhone">휴대폰 번호</label><input id="qPhone" name="phone" autocomplete="tel-national" type="tel" required maxlength="15" placeholder="010-0000-0000"></div>
+  <div class="field"><label for="qEmail">이메일 (선택)</label><input type="email" id="qEmail" name="email" autocomplete="email" maxlength="160"></div>
+  <div class="field"><label for="qWhen">희망 일정·시간</label><input id="qWhen" name="when" required maxlength="120" placeholder="예) 3월 평일 오후 2시간, 협의 가능"></div>
+  <div class="field"><label for="qCount">예상 인원 (명)</label><input type="number" id="qCount" name="people" inputmode="numeric" required min="1" max="99999" step="1"></div>
+ </div>
+ <div class="field"><label for="qPlace">지역·장소</label><input id="qPlace" name="place" required maxlength="120" placeholder="예) 서울 서초구 강당, 온라인, 미정"></div>
+ <div class="field"><label for="qNote">수업 목표와 요청사항 (선택)</label><textarea id="qNote" name="note" maxlength="600" rows="3" placeholder="참여 대상과 원하는 내용을 알려 주세요. 학생 이름이나 건강 정보는 적지 마세요."></textarea></div>
+ <input hidden tabindex="-1" autocomplete="off" name="website">
+</div>
+<aside class="summary" id="qSummary"><h3>신청 후 진행 순서</h3>
+<p>담당자가 일정과 수업 내용을 확인한 뒤 견적과 결제 링크를 보내드립니다.</p>
+<p class="qFree">신청 시 결제되는 금액은 없습니다.</p>
+<label class="agree"><input type="checkbox" id="qConsent" required><span>견적 상담과 결제 안내를 위한 개인정보 수집·이용에 동의합니다.</span></label>
+<details class="mini"><summary>수집 항목과 보관 기간</summary><div>기관·단체명, 이름, 휴대폰, 일정, 인원, 장소 및 선택 입력한 이메일과 요청사항을 상담과 견적·결제 안내에 사용합니다. Google 시트에 저장하며 상담과 업무 처리가 끝나면 파기합니다. 결제 기록은 5년간 보관합니다. 동의를 거부하면 온라인 신청이 어렵습니다. <a href="/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div></details>
+<button class="btn gold" id="submitClass" type="submit">신청서 제출하기</button>
+<p id="qMessage" role="alert"></p></aside></form>
+<div hidden id="qSuccess" class="consult-box" tabindex="-1" role="status"><h3>신청서를 접수했습니다</h3><p id="qReceipt"></p><p>일정과 금액을 확인한 뒤 남겨 주신 연락처로 안내해 드립니다. 문의하실 때 접수번호를 알려 주세요.</p><button class="btn plum" type="button" id="qAgain">다른 신청서 작성</button></div>
+</section>
+<section id="teacherOrg" class="consult-box org-box" hidden aria-labelledby="teacherOrgTitle"><h3 id="teacherOrgTitle">학교 예산으로 단체 신청 (10명부터)</h3>
     <p>선생님 1인 50,000원 · 4시간 대면 실습 · 10명부터, 1회 최대 20명. 학교 정보와 인원을 넣으면 견적서와 품의 초안(한글 파일)을 바로 받고, 행정실에 결제 링크를 보낼 수 있습니다.<span id="orgSolo" hidden> 혼자 신청하시려면 아래에서 1인 50,000원으로 바로 결제하세요.</span></p>
     <div class="actions"><a class="btn gold" href="/institution.html?item=teacher">견적서 · 품의 초안 만들기</a></div>
     <p class="org-note">행정실은 카드(법인·구매카드)로 바로 결제하거나, 계좌이체 후 전자세금계산서를 받을 수 있습니다. S2B 학교장터 등록도 마쳤습니다(S2B 2.0 이관 중이라 학교장터에서는 '견적요청'으로 주문할 수 있습니다).</p></section>
     <section id="consult" class="consult-box" hidden aria-live="polite"><h3 id="consultTitle"></h3>
-    <p>희망 날짜와 장소, 예상 인원, 수업 목표를 알려 주세요. 일정과 비용을 확인한 뒤 안내해 드립니다.</p>
+    <p>신청서 작성이 어려우시면 전화 또는 이메일로 문의해 주세요.</p>
     <div class="actions"><a class="btn plum" href="tel:01099473682">전화 문의 · 010-9947-3682</a><a class="btn plum" id="groupMail" href="mailto:lubere12@naver.com">이메일 문의 · lubere12@naver.com</a></div><p class="mail-note" id="mailNote" role="status" hidden></p></section>
     <form class="apply" id="applyForm" novalidate>
       <div>
@@ -389,10 +416,61 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
   if(CFG.products.teach1&&CFG.products.teach1.open)GROUP.teacher=['teach1'];
   var MEMO_HINT={private:'희망 요일과 시간대, 레슨 목표를 적어 주시면 일정을 잡을 때 참고하겠습니다.',cert2:'과정 관련 문의나 남기실 말을 적어 주세요.',teacher:'소속 학교와 희망 지역·날짜(평일 오후, 방학 중 등)를 적어 주시면 일정을 정할 때 참고하겠습니다.'};
   function consulting(){ return !GROUP[category]; }
+  const classForm=$('classForm'),classBtn=$('submitClass'),classMessage=$('qMessage');
+  const savedRequests=new Map(),completed=new Map();
+  let submitting=false;
+  function showRequest(key,title){
+    const show=['teacher','group','seminar'].includes(key);
+    $('classBox').hidden=!show;
+    if(!show)return;
+    const done=completed.get(key);
+    $('classTitle').textContent=title+' 신청서';
+    $('qSuccess').hidden=!done;
+    $('showClass').hidden=key!=='teacher'||!!done;
+    $('showClass').setAttribute('aria-expanded','false');
+    classForm.hidden=!!done||key==='teacher';
+    if(done)$('qReceipt').textContent=title+' · 접수번호 '+done;
+    classMessage.textContent='';
+  }
+  $('showClass').onclick=()=>{
+    classForm.hidden=!classForm.hidden;
+    $('showClass').setAttribute('aria-expanded',String(!classForm.hidden));
+    if(!classForm.hidden)$('qOrg').focus({preventScroll:true});
+  };
+  $('qAgain').onclick=()=>{completed.delete(category);showRequest(category,categoryButtons.find(b=>b.dataset.category===category).textContent);if(classForm.hidden)$('showClass').click()};
+  classForm.onsubmit=async ev=>{
+    ev.preventDefault();
+    if(submitting||classForm.hidden||$('classBox').hidden||completed.has(category))return;
+    const data=Object.fromEntries(new FormData(classForm));
+    for(const k of Object.keys(data))data[k]=data[k].trim();
+    data.phone=data.phone.replace(/[- ]/g,'');data.people=Number(data.people);
+    if(!/^01[016789]\d{7,8}$/.test(data.phone)){classMessage.textContent='휴대폰 번호를 확인해 주세요.';$('qPhone').focus();return}
+    const signature=JSON.stringify([category,data]);
+    if(!savedRequests.has(signature))savedRequests.set(signature,crypto.randomUUID());
+    const payload={action:'q.submit',kind:category,...data,consent:$('qConsent').checked,request:savedRequests.get(signature)};
+    submitting=true;
+    const disabled=[...categoryButtons,...classForm.elements,$('showClass')];
+    disabled.forEach(x=>x.disabled=true);classBtn.textContent='접수 중…';classMessage.textContent='';
+    try{
+      const res=await CFG.service(payload);
+      if(!res.ok||!res.id){
+        if(res.code==='LIMIT'){classMessage.textContent='접수가 많아 잠시 후 다시 시도하거나 전화로 문의해 주세요.';return}
+        if(res.code==='INVALID'){classMessage.textContent='기관명, 담당자 이름, 휴대폰과 이메일 형식을 확인해 주세요.';return}
+        throw Error();
+      }
+      completed.set(category,res.id);classForm.reset();savedRequests.clear();
+      showRequest(category,categoryButtons.find(b=>b.dataset.category===category).textContent);$('qSuccess').focus();
+    }catch(_){classMessage.textContent='접수 여부를 확인하지 못했습니다. 입력을 유지한 채 다시 제출하거나 전화로 문의해 주세요.'}
+    finally{submitting=false;disabled.forEach(x=>x.disabled=false);classBtn.textContent='신청서 제출하기'}
+  };
+
   function selectCategory(key){
     const selected=categoryButtons.find(b=>b.dataset.category===key);
     if(!selected||paying)return;
+    if(submitting)return;
+    if(category!==key)$('qConsent').checked=false;
     category=key;
+    showRequest(key,selected.textContent);
     categoryButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===selected)));
     const consult=consulting();
     $('consult').hidden=!consult;

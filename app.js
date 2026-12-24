@@ -1,5 +1,5 @@
 import {studentPreset as registeredPreset,storedPreset,savePreset} from './student-preset.js';
-import { initAuth, signIn, signOut } from './auth.js?v=parallel-20260911';
+import { getIdToken, initAuth, signIn, signOut } from './auth.js?v=parallel-20260911';
 import { call, config } from './api.js';
 import { coreMetricSummary } from './core-metrics.js?v=core-summary-20260910';
 
@@ -185,7 +185,7 @@ function render() {
   if (S.page === 'studio') { renderStudio(); return; }
   const renderers = { hq: renderHQ, approvals: renderApprovals, database: renderDatabase, coaches: renderCoaches, notifications: renderNotifications, revenue: renderRevenue, issues: renderIssues, today: renderToday, calendar: renderCalendar, students: renderStudents, attendance: renderAttendance, payments: renderPayments, team: renderTeam, settings: renderSettings };
   $('#mainContent').innerHTML = renderers[S.page]();
-  if(S.page==='payments'&&admin())mountTossDesk($('#tossDesk'));
+  if(S.page==='payments'&&admin()){mountTossDesk($('#tossDesk'));if(owner()&&$('#classDesk'))mountClasses($('#classDesk'))}
   if (S.page === 'notifications') window.dispatchEvent(new CustomEvent('tv:notifications-open', { detail: { container: $('#notificationsMount'), branchId: S.branchId, session: S.session } }));
 }
 function summaryCard(label, value, unit, note, symbol) { return `<div class="stat-card"><div class="stat-top">${e(label)}${icon(symbol)}</div><div class="stat-value ${String(value).length > 7 ? 'compact-value' : ''}">${e(value)}<span>${e(unit)}</span></div><div class="stat-note">${e(note)}</div></div>`; }
@@ -430,7 +430,8 @@ function renderPayments() {
           <button type="submit" class="button primary">${currency(p.amount)} 납부 확인</button>
         </form>`:''}`;
   }else panel='<p>왼쪽 목록에서 조회할 결제를 선택하세요.</p>';
-  return `${heading('BRANCH PAYMENTS','결제 · 관리','토스 수강 결제와 기존 지점 결제 요청을 확인합니다.', '<a class="button primary" href="./lesson.html?v=programs1#apply" target="_blank" rel="noopener noreferrer">토스 수강 결제</a><a class="button secondary" href="https://dashboard.tosspayments.com/" target="_blank" rel="noopener noreferrer">토스 거래 조회 ↗</a>')}
+  return `${heading('BRANCH PAYMENTS','결제 · 관리','강의 신청과 견적, 토스 수강 결제, 지점별 결제 요청을 관리합니다.', '<a class="button primary" href="./lesson.html?v=classes1#apply" target="_blank" rel="noopener noreferrer">토스 수강 결제</a><a class="button secondary" href="https://dashboard.tosspayments.com/" target="_blank" rel="noopener noreferrer">토스 거래 조회 ↗</a>')}
+    ${owner()?'<section id="classDesk" class="panel" aria-label="단체 강의 신청과 견적"></section>':''}
     ${admin()?'<section id="tossDesk" class="panel" aria-label="토스 입금 및 환불"></section>':''}
     <h2>기존 지점 결제 요청</h2><section id="billing"><div class="bill-stats">
       <div>납부 대기 · ${pending.length}건<strong>${sum(pending)}</strong></div>
@@ -988,4 +989,87 @@ function mountTossDesk(root){
   finally{busy=false;b.disabled=false;if(valid())void sync()}
  });
  void sync();
+}
+
+function mountClasses(root){
+ const uid=S.session.staff.uid;
+ const valid=()=>root.isConnected&&S.page==='payments'&&owner()&&S.session?.staff?.uid===uid;
+ const labels={teacher:'선생님 연수',group:'기관 단체레슨',seminar:'발성세미나'};
+ const states={NEW:'신규 접수',QUOTED:'견적 발급',REVOKED:'링크 취소',EXPIRED:'기한 만료',DONE:'입금 완료',PENDING:'승인 확인 중',WAITING_FOR_DEPOSIT:'입금 대기',CANCELED:'전액 환불',PARTIAL_CANCELED:'부분 환불'};
+ const stamp=x=>new Date(x).toLocaleString('ko-KR',{timeZone:TZ,dateStyle:'short',timeStyle:'short'});
+ let data=[],filter='all',busy=false,opened='',last='',timer;
+ root.innerHTML='<div class="toss-top"><h2>단체 강의 신청 · 견적</h2><span role="status">조회 중…</span><button class="button secondary small" data-load>새로고침</button></div><div class="qBody"></div>';
+ const msg=root.querySelector('[role=status]'),body=root.querySelector('.qBody');
+ const groups={all:['전체',()=>true],fresh:['신규',x=>!x.revision],issued:['견적·대기',x=>x.revision&&!x.order],paid:['결제·환불',x=>!!x.order]};
+ const link=x=>'https://touchingvoice.app/quote.html#'+x.token;
+ function actions(x){
+  if(!x.token)return '';
+  const text='[터칭보이스] '+labels[x.kind]+' 견적 '+money(x.amount)+'\n결제 기한 '+dayKey(x.until)+'까지 (한국 시간)\n'+link(x);
+  const mail='mailto:'+x.email+'?subject='+encodeURIComponent('[터칭보이스] '+labels[x.kind]+' 견적 및 결제 안내')+'&body='+encodeURIComponent(text);
+  const sms='sms:'+x.phone+(/iPhone|iPad/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(text);
+  return '<div class="qSend"><strong>'+money(x.amount)+' · '+dayKey(x.until)+'까지</strong><p>'+e(x.detail)+'</p><div class="qBtns"><button type="button" class="button primary small" data-copy>결제 링크 복사</button><a class="button secondary small" href="'+e(sms)+'">문자 작성</a>'+(x.email?'<a class="button secondary small" href="'+e(mail)+'">이메일 작성</a>':'')+'<button type="button" class="button secondary small" data-revoke>링크 취소</button></div><small>문자·메일 앱에서 확인 후 전송하세요. 링크를 받은 사람은 누구나 견적 내용을 볼 수 있습니다.</small><input hidden readonly aria-label="결제 링크"></div>'
+ }
+ function inner(x){
+  if(x.order){
+   const o=x.order;
+   return '<p>주문번호 '+e(o.id)+'</p><p>'+e(o.method)+' · '+stamp(o.at)+' · '+states[x.status]+'</p><p>'+e(x.detail)+'</p>'+
+   (o.paidAt?'<p>입금 '+money(x.amount)+' · 환불 후 잔액 '+Number(o.balance).toLocaleString('ko-KR')+'원</p>':'')+
+   o.refunds.map(([at,n])=>'<p>'+stamp(at)+' 환불 '+money(n)+'</p>').join('');
+  }
+  return actions(x)+'<form class="qEdit"><label>최종 견적 금액 (원)<input type="number" name="amount" required min="1" max="999999999" step="1" inputmode="numeric" value="'+(x.amount||'')+'"></label><label>결제 기한 (한국 시간)<input name="until" type="date" min="'+today()+'" required value="'+(x.until?dayKey(x.until):'')+'"></label><label>신청자에게 보일 견적 내용<textarea name="detail" required maxlength="350" placeholder="일정, 시간, 구성과 포함 비용을 적어 주세요. 연락처 등 개인정보는 제외하세요.">'+e(x.detail)+'</textarea></label><button class="button primary" type="submit">'+(x.token?'견적 수정 · 링크 재발급':'견적 저장 · 결제 링크 만들기')+'</button></form>';
+ }
+ function draw(){
+  const list=data.filter(groups[filter][1]);
+  body.innerHTML='<div class="toss-filters">'+Object.entries(groups).map(([k,[title,show]])=>'<button class="button small '+(filter===k?'primary':'secondary')+'" data-qf="'+k+'">'+title+' '+data.filter(show).length+'</button>').join('')+'</div>'+
+  (list.length?'<div class="toss-rows">'+list.map(x=>'<details data-qid="'+e(x.id)+'" '+(opened===x.id?'open':'')+'><summary><strong>'+e(x.org)+'</strong><span>'+e(labels[x.kind])+' · '+x.people+'명</span>'+badge(states[x.status]||'확인 중',x.status==='DONE'?'green':x.status==='NEW'?'amber':'purple')+'<b>'+(x.amount?money(x.amount):'견적 대기')+'</b><span>'+stamp(x.at)+'</span></summary><div class="toss-detail"><p>'+e(x.id)+' · '+e(x.name)+' · '+e(x.phone)+' '+e(x.email)+'</p><p>희망 일정 '+e(x.when)+' · '+e(x.place)+'</p><p>'+e(x.note||'별도 요청 없음')+'</p>'+inner(x)+'</div></details>').join('')+'</div>':'<p class="toss-empty">해당 신청이 없습니다.</p>');
+ }
+ async function load(payload={action:'q.list'},auto=false){
+  if(!valid()||busy)return;
+  clearTimeout(timer);busy=true;
+  const write=payload.action!=='q.list';
+  if(write)root.querySelectorAll('button,input,textarea').forEach(el=>el.disabled=true);
+  if(!auto)msg.textContent=write?'견적 처리 중…':'신청 조회 중…';
+  try{
+   const idToken=await getIdToken();
+   if(!valid())return;
+   const result=await window.TV_PAY.service({...payload,idToken});
+   if(!valid())return;
+   if(!result.ok){
+    if(result.code==='FORBIDDEN'){data=[];body.replaceChildren();last='';throw Error('본사 관리자 로그인을 확인해 주세요.')}
+    if(result.code==='CONFLICT')throw Error('견적 또는 결제 상태가 바뀌었습니다. 새로고침해 주세요.');
+    throw Error('금액, 내용과 기한을 확인해 주세요.');
+   }
+   if(write){
+    data=data.map(x=>x.id===result.item.id?result.item:x);opened=result.item.id;filter='all';draw();last=JSON.stringify(data);
+    body.querySelector('details[open]')?.scrollIntoView({block:'nearest'});
+    toast(result.item.token?'링크를 만들었습니다. 확인 후 전달하세요.':'기존 결제 링크를 취소했습니다.');
+   }else if(last!==JSON.stringify(result.items)&&!(auto&&body.querySelector('details[open]'))){
+    opened=body.querySelector('details[open]')?.dataset.qid||'';data=result.items;last=JSON.stringify(data);draw();
+   }
+   msg.textContent=time(Date.now())+' 확인 · 본사 전용';
+  }catch(err){if(valid()){msg.textContent=err.name==='Error'?err.message:'응답을 확인하지 못했습니다. 새로고침해 주세요.';if(write)toast(msg.textContent,true)}}
+  finally{
+   busy=false;if(write)root.querySelectorAll('button,input,textarea').forEach(el=>el.disabled=false);
+   if(valid())timer=setTimeout(function tick(){if(!valid())return;if(document.hidden||body.querySelector('details[open]'))timer=setTimeout(tick,30000);else void load(undefined,true)},30000);
+  }
+ }
+ const item=el=>data.find(x=>x.id===el.closest('details')?.dataset.qid);
+ root.addEventListener('submit',ev=>{
+  ev.preventDefault();if(!valid()||busy)return;
+  const x=item(ev.target),f=new FormData(ev.target),amount=Number(f.get('amount')),detail=f.get('detail').trim(),until=f.get('until');
+  if(!x||!detail)return toast('견적 내용을 적어 주세요.',true);
+  if(confirm(x.org+' · '+labels[x.kind]+'\n'+money(amount)+' · '+until+'까지\n'+detail+'\n'+(x.token?'이전 링크가 무효가 됩니다. ':'')+'이 내용으로 결제 링크를 만들까요?'))void load({action:'q.issue',id:x.id,revision:x.revision,amount,detail,until});
+ });
+ root.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button');if(!b||!valid()||busy)return;
+  if(b.hasAttribute('data-load'))return load();
+  if(b.dataset.qf){filter=b.dataset.qf;opened='';draw();return}
+  const x=item(b);if(!x?.token)return;
+  if(b.hasAttribute('data-revoke')&&confirm(x.org+'의 결제 링크를 취소할까요?'))return load({action:'q.revoke',id:x.id,revision:x.revision});
+  if(b.hasAttribute('data-copy')){
+   try{await navigator.clipboard.writeText(link(x));toast('결제 링크를 복사했습니다.')}
+   catch{const i=b.closest('.qSend').querySelector('input');i.hidden=false;i.value=link(x);i.select();toast('선택된 주소를 복사해 주세요.')}
+  }
+ });
+ void load();
 }
