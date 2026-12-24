@@ -1,4 +1,4 @@
-#profileSelect,#profileName,#newProfileBtn,#duplicateProfileBtn,#importBtn,#importFile,#addClientBtn,#headerNewClientBtn,#editClientBtn,#clientDialog,#examNextParticipant,#driveDialog,#demoBtn,.client-directory{display:none!important}.client-layout{grid-template-columns:minmax(0,1fr)!important}.profile-manager .form-row{display:none}.franchise-intake{padding:20px}.franchise-person{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.franchise-person h2{font-size:21px;margin:0 0 5px;line-height:1.4;overflow-wrap:anywhere}.franchise-person p{font-size:12px;color:#b5a6c8;margin:0;line-height:1.6}.franchise-identity{margin-left:auto;color:#cfb3ff;border:1px solid #6b4898;padding:7px 12px;border-radius:99px;font-size:12px}.franchise-intake .intake-examination{margin-bottom:18px}.franchise-intake summary{cursor:pointer;padding:12px 0}.franchise-intake .intake-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.franchise-intake .intake-grid label{display:grid;gap:8px;font-size:12px;color:#b4a5c7}.franchise-intake .intake-grid input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #4a365f;background:#10091b;border-radius:8px;color:#eee1ff}.franchise-save-state{color:#cfb3ff;line-height:1.7}.franchise-save-button{margin-top:10px}.franchise-save-button:disabled{opacity:.5}.pro-brand{pointer-events:none}@media(max-width:750px){.franchise-intake .intake-grid{grid-template-columns:1fr}.franchise-intake{padding:14px}.franchise-identity{margin-left:0}}
+#profileSelect,#profileName,#newProfileBtn,#duplicateProfileBtn,#importBtn,#importFile,#addClientBtn,#headerNewClientBtn,#editClientBtn,#clientDialog,#examNextParticipant,#driveDialog,.client-directory{display:none!important}.client-layout{grid-template-columns:minmax(0,1fr)!important}.profile-manager .form-row{display:none}.franchise-intake{padding:20px}.franchise-person{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.franchise-person h2{font-size:21px;margin:0 0 5px;line-height:1.4;overflow-wrap:anywhere}.franchise-person p{font-size:12px;color:#b5a6c8;margin:0;line-height:1.6}.franchise-identity{margin-left:auto;color:#cfb3ff;border:1px solid #6b4898;padding:7px 12px;border-radius:99px;font-size:12px}.franchise-intake .intake-examination{margin-bottom:18px}.franchise-intake summary{cursor:pointer;padding:12px 0}.franchise-intake .intake-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.franchise-intake .intake-grid label{display:grid;gap:8px;font-size:12px;color:#b4a5c7}.franchise-intake .intake-grid input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #4a365f;background:#10091b;border-radius:8px;color:#eee1ff}.franchise-save-state{color:#cfb3ff;line-height:1.7}.franchise-save-button{margin-top:10px}.franchise-save-button:disabled{opacity:.5}.pro-brand{pointer-events:none}@media(max-width:750px){.franchise-intake .intake-grid{grid-template-columns:1fr}.franchise-intake{padding:14px}.franchise-identity{margin-left:0}}
 
 .franchise-profile-name{display:block;font-size:14px;color:#e7d4ff;line-height:1.6;overflow-wrap:anywhere}.franchise-preview-label{font-size:10px;color:#d4b5ff;line-height:1.6;padding:0 22px;margin:8px 0 0}
 
@@ -6,3 +6,51 @@ body[data-tab=training]:not(.rhythm-expanded) #trainingPanel{min-height:0;overfl
 body[data-tab=training]:not(.rhythm-expanded) #rhythmWorkspace{min-height:420px}
 
 .voice-preset-choice{pointer-events:auto;display:flex;align-items:center;gap:9px;color:#d2bd9a;font-size:12px}.voice-preset-choice select,.franchise-intake #participantGender{pointer-events:auto;cursor:pointer;min-height:44px;font:inherit;padding:9px 12px;background:#130a23;color:#F5EEE0;border:1px solid #81619f;border-radius:7px}.voice-preset-choice select:focus-visible,.franchise-intake #participantGender:focus-visible{outline:2px solid #A8925A;outline-offset:3px}
+
+body[data-tab=studio] .stage-top #demoBtn{display:block;pointer-events:auto;border:1px solid #ad93cc77;background:#2e194b;color:#efdcff;white-space:nowrap;padding:8px 12px;border-radius:10px;font-size:12px}
+body[data-tab=studio] .stage-top{flex-wrap:wrap;gap:12px}
+body[data-tab=studio] .stage-top .section-overline{letter-spacing:.03em;font-size:11px}
+
+body[data-tab=studio] .demo-notice{display:none}
+@media(max-width:760px){
+ .rail .franchise-preview-label{display:none}
+ .rail .rail-item{min-width:0;flex:1;white-space:nowrap;padding-inline:1px;letter-spacing:-.04em}
+ body[data-tab=studio] .page-heading{display:none}
+ body[data-tab=studio] .stage-top{left:14px;top:15px;gap:8px;align-items:center;max-width:calc(100% - 108px)}
+ body[data-tab=studio] .stage-top .section-overline{font-size:10px}
+ body[data-tab=studio] .stage-top #demoBtn{padding:7px 10px}
+ body[data-tab=studio] .stage-top h2{font-size:18px}
+ body[data-tab=studio] .stage-legend{top:125px}
+ body[data-tab=studio] #anatomyViewport{top:76px;bottom:69px;left:52px}
+}
+
+/* One WebGL surface, below the transparent score. Keep the player iframe mounted. */
+body[data-tab=training] #rhythmWorkspace{position:relative;isolation:isolate;background:radial-gradient(ellipse at 56% 49%,#392449,#110b1c 72%);overflow:hidden}
+body[data-tab=training] #rhythmFrame{position:relative;z-index:2;background:transparent}
+body[data-tab=training] #rhythmWorkspace>#anatomyViewport{display:block;position:absolute;inset:6% 5% 9% 19%;min-width:0;min-height:0;pointer-events:none;opacity:var(--anatomy-alpha,.48);z-index:1;transition:opacity .15s}
+body[data-tab=training][data-model-off] #rhythmWorkspace>#anatomyViewport{opacity:0}
+body[data-tab=training] .training-tabs{display:flex;align-items:center;gap:14px;padding:9px 15px;background:#1f122f;flex-wrap:wrap}
+.training-tabs strong{font-size:14px}
+.training-tabs .model-switch,.training-tabs .model-alpha{margin:0;display:inline-flex;align-items:center;gap:7px;color:#f5eee0;font-size:12px;cursor:pointer}
+.model-switch input{appearance:auto;width:15px;height:15px;margin:0;accent-color:#a47bde}
+.model-alpha input{width:92px;margin:0;min-height:15px;height:15px;padding:0;accent-color:#dab878}
+.model-alpha output{width:32px;color:#ebcd94;font-size:12px;font-variant-numeric:tabular-nums}
+#trainingSource{font-size:11px;color:#99e8d1}
+#rhythmStatus{max-width:205px}
+@media(max-width:1250px){#rhythmStatus{display:none}}
+@media(max-width:810px){body[data-tab=training] .training-tabs{padding:8px 10px;gap:8px}.training-tabs strong{display:none}.model-alpha input{width:66px}}
+body[data-tab=training] #rhythmFrame{color-scheme:dark}
+body[data-tab=training][data-playing-roll] #audioDock{display:none!important}
+.training-tabs #focusFold{font-size:11px;border:1px solid #ad88dc6b;background:#301f45;color:#f5eee0;padding:5px 9px;min-height:29px}
+.training-tabs #focusFold[aria-pressed=true]{background:#70509b;border-color:#cca8f6}
+.training-tabs #focusFold:disabled{opacity:.45}
+@media(max-width:1220px){.training-tabs #rhythmStatus{display:none}}
+@media(min-width:1000px){
+ body[data-tab=training][data-playing-roll] main{grid-template-rows:auto minmax(0,1fr)}
+}
+@media(max-width:999px){
+ body[data-tab=training] .topbar,body[data-tab=training] .page-heading,body[data-tab=training] #audioDock{display:none!important}
+ body[data-tab=training] main{padding:5px 6px 76px}
+ body[data-tab=training]:not(.rhythm-expanded) #trainingPanel{display:flex;flex-direction:column;height:calc(100dvh - 86px);min-height:448px}
+ body[data-tab=training]:not(.rhythm-expanded) #rhythmWorkspace{min-height:0;height:auto;flex:1}
+}

@@ -1,19 +1,26 @@
-import { initAuth, signIn, signOut } from './auth.js?v=redirect-20260919';
-import { call, config } from './api.js?v=parallel-20260911';
+import {studentPreset as registeredPreset,storedPreset,savePreset} from './student-preset.js';
+import { initAuth, signIn, signOut } from './auth.js?v=parallel-20260911';
+import { call, config } from './api.js';
 import { coreMetricSummary } from './core-metrics.js?v=core-summary-20260910';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const e = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+const studentPreset=student=>registeredPreset(student)||storedPreset(S.session?.staff?.uid,student);
 const TZ = 'Asia/Seoul';
-const dateParts = value => Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(value)).filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
+const dtFmt0 = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+const dtFmt1 = new Intl.DateTimeFormat('ko-KR', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false });
+const dtFmt2 = new Intl.DateTimeFormat('ko-KR', { timeZone: TZ, month: 'long', day: 'numeric' });
+const dtFmt3 = new Intl.DateTimeFormat('ko-KR', { timeZone: TZ, year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
+const dtFmt4 = new Intl.DateTimeFormat('ko-KR', { weekday: 'short', timeZone: TZ });
+const dateParts = value => Object.fromEntries(dtFmt0.formatToParts(new Date(value)).filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
 const dayKey = value => { const p = dateParts(value); return `${p.year}-${p.month}-${p.day}`; };
 const today = () => dayKey(Date.now());
 const addDays = (key, amount) => { const date = new Date(`${key}T12:00:00Z`); date.setUTCDate(date.getUTCDate() + amount); return date.toISOString().slice(0, 10); };
-const time = value => value ? new Intl.DateTimeFormat('ko-KR', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value)) : '—';
-const date = value => value ? new Intl.DateTimeFormat('ko-KR', { timeZone: TZ, month: 'long', day: 'numeric' }).format(new Date(value)) : '—';
-const fullDate = value => value ? new Intl.DateTimeFormat('ko-KR', { timeZone: TZ, year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(new Date(value)) : '—';
+const time = value => value ? dtFmt1.format(new Date(value)) : '—';
+const date = value => value ? dtFmt2.format(new Date(value)) : '—';
+const fullDate = value => value ? dtFmt3.format(new Date(value)) : '—';
 const money = value => Number.isFinite(Number(value)) && Number(value) > 0 ? `${Number(value).toLocaleString('ko-KR')}원` : '금액 미설정';
-const preview = config.preview === true && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && /\/preview\.html$/.test(location.pathname);
+const preview = config.preview === true && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && /\/(?:preview\.html|portal\.html)?$/.test(location.pathname);
 const roles = { owner: '본사 관리자', manager: '지점 관리자', instructor: '강사' };
 const icons = {
   today: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
@@ -28,9 +35,9 @@ const icons = {
 };
 const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.today}</svg>`;
 const hqPages = [['hq', '본사 현황'], ['approvals', '계정·지점 승인'], ['database', '통합 데이터'], ['coaches', '발성심리지도사'], ['revenue', '매출·플랜'], ['issues', '장애·문의']];
-const pages = [...hqPages, ['today', '오늘의 운영'], ['calendar', '수업 캘린더'], ['students', '학생'], ['attendance', '출석·수강권'], ['payments', '결제 요청'], ['notifications', '자동 알림'], ['studio', '코칭 스튜디오'], ['team', '지점·강사']];
+const pages = [...hqPages, ['today', '오늘의 운영'], ['calendar', '수업 캘린더'], ['students', '학생'], ['attendance', '출석·수강권'], ['payments', '결제 · 관리'], ['notifications', '자동 알림'], ['studio', '코칭 스튜디오'], ['team', '지점·강사']];
 Object.assign(icons, { coaches: icons.students, notifications: icons.clock, hq: icons.today, approvals: icons.lock, database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>', revenue: icons.payments, issues: icons.info });
-const S = { studentExams: [], user: null, session: null, data: null, hq: null, branchId: '', page: 'today', requestEpoch: 0, search: '', instructorFilter: '', calendarDate: today(), calendarMode: 'month', calendarDensity: 'overview', databaseBranch: '', databaseInstructor: '', coachBranch: '', coachSearch: '', approvalMode: 'accounts', calendarTrail: [], modalStack: [], modalRoute: null, restoringModal: false, pageState: {}, studioReturn: null, attendanceMode: 'packs', paymentFilter: 'open', databaseMode: 'voice', modalEpoch: 0, busy: false };
+const S = { studentExams: [], user: null, session: null, data: null, hq: null, branchId: '', page: 'today', requestEpoch: 0, search: '', instructorFilter: '', calendarDate: today(), calendarMode: 'month', calendarDensity: 'overview', databaseBranch: '', databaseInstructor: '', coachBranch: '', coachSearch: '', approvalMode: 'accounts', calendarTrail: [], modalStack: [], modalRoute: null, restoringModal: false, pageState: {}, studioReturn: null, attendanceMode: 'packs', paymentFilter: 'all', billId:'', databaseMode: 'voice', modalEpoch: 0, busy: false };
 let calendarDrag = null, calendarClickSuppressedUntil = 0;
 const admin = () => ['owner', 'manager'].includes(S.session?.staff?.role);
 const owner = () => S.session?.staff?.role === 'owner';
@@ -83,31 +90,17 @@ function showScreen(name) { for (const id of ['bootState', 'loginScreen', 'pendi
 function loginError(error) { $('#loginError').textContent = errorMessage(error); $('#loginError').hidden = false; }
 const BOOT_CACHE_KEY = 'tv:boot:display:v1';
 function clearBootCache() { try { sessionStorage.removeItem(BOOT_CACHE_KEY); } catch {} }
-function readBootCache(uid) {
-  try {
-    const record = JSON.parse(sessionStorage.getItem(BOOT_CACHE_KEY) || 'null');
-    if (!record || record.uid !== uid || record.boot?.session?.staff?.uid !== uid || !Array.isArray(record.boot.session.branches) || !Number.isFinite(record.at) || Date.now() < record.at || Date.now() - record.at > 30 * 60 * 1000) { clearBootCache(); return null; }
-    return record.boot;
-  } catch { clearBootCache(); return null; }
-}
-function writeBootCache(boot) {
-  try { sessionStorage.setItem(BOOT_CACHE_KEY, JSON.stringify({uid:S.user.uid, at:Date.now(), boot})); } catch { clearBootCache(); }
-}
-function showCachedBoot(boot) {
-  // Display only: no tv:session event, studio initialization, or interactive controls.
-  S.session = boot.session; S.data = boot.dashboard; S.hq = boot.hq;
-  S.branchId = boot.session.activeBranchId || boot.session.branches[0]?.id || '';
-  S.page = owner() ? 'hq' : 'today';
-  try { renderNav(); render(); $('#portal').inert = true; $('#lastSynced').textContent = '이전 기록 · 현재 권한과 최신 정보 확인 중'; }
-  catch { clearBootCache(); showConnectionShell(); }
-  finally { S.session = null; S.data = null; S.hq = null; S.studentExams = []; S.branchId = ''; }
-}
-function clearPrivateState({ preserveCache = false } = {}) { if (!preserveCache) clearBootCache(); S.requestEpoch++; S.user = null; S.session = null; S.data = null; S.hq = null; S.studentExams = []; S.branchId = ''; S.studentReturn = null; resetHistory(); $('#branchApplicationStatus').replaceChildren(); $('#branchApplyForm').reset(); $('#applyForm').reset(); $('#pendingError').hidden = true; $('#mainContent').replaceChildren(); $('#studioMount').replaceChildren(); $('#studioStudent').replaceChildren(); $('#branchSelect').replaceChildren(); $('#staffName').textContent = ''; $('#staffRole').textContent = ''; $('#staffAvatar').textContent = ''; closeModal(); document.title = '터칭보이스 · 로그인'; window.dispatchEvent(new CustomEvent('tv:session', { detail: null })); }
+function clearPrivateState() { delete window.takePracticeContext; clearBootCache(); S.requestEpoch++; S.user = null; S.session = null; S.data = null; S.hq = null; S.studentExams = []; S.branchId = ''; S.studentReturn = null; resetHistory(); $('#branchApplicationStatus').replaceChildren(); $('#branchApplyForm').reset(); $('#applyForm').reset(); $('#pendingError').hidden = true; $('#mainContent').replaceChildren(); $('#studioMount').replaceChildren(); $('#studioStudent').replaceChildren(); $('#branchSelect').replaceChildren(); $('#staffName').textContent = ''; $('#staffRole').textContent = ''; $('#staffAvatar').textContent = ''; closeModal(); document.title = '터칭보이스 · 로그인'; window.dispatchEvent(new CustomEvent('tv:session', { detail: null })); }
 async function onAuth(user) {
-  const preserveCache = Boolean(user && !S.user);
-  clearPrivateState({ preserveCache }); S.user = user;
+  clearPrivateState(); S.user = user;
   if (!user) { showScreen('loginScreen'); return; }
-  showConnectionShell(); const cached = readBootCache(user.uid); if (cached) showCachedBoot(cached); await establishSession();
+  showConnectionShell();
+  if(!navigator.connection?.saveData&&!document.getElementById('warmStudio')){
+    const link=document.createElement('link');
+    link.id='warmStudio';link.rel='preload';link.as='script';link.crossOrigin='anonymous';
+    link.href='./studio/src/studio.1224.js';link.fetchPriority='low';document.head.append(link);
+  }
+  await establishSession();
 }
 function showConnectionShell() {
   // No cached student, financial or permission data is exposed before approval.
@@ -124,12 +117,14 @@ async function establishSession() {
     const session = boot.session;
     if (epoch !== S.requestEpoch) return;
     if (session?.staff?.uid !== S.user.uid || !Array.isArray(session.branches)) throw new Error('이 계정의 운영 권한을 확인할 수 없습니다. 관리자에게 문의해 주세요.');
-    writeBootCache(boot);
+    
     S.session = session; S.branchId = session.activeBranchId || session.branches[0]?.id || ''; S.page = owner() ? 'hq' : 'today';
     $('#branchSelect').innerHTML = session.branches.map(branch => `<option value="${e(branch.id)}">${e(branch.name)}</option>`).join(''); $('#branchSelect').value = S.branchId;
     $('#staffName').textContent = session.staff.name || session.staff.email; $('#staffRole').textContent = roles[session.staff.role] || '승인된 구성원'; $('#staffAvatar').textContent = (session.staff.name || session.staff.email || 'T').slice(0, 1);
-    $('#previewNotice').hidden = !preview; $('#previewRole').value = session.staff.role; S.data = boot.dashboard; S.hq = boot.hq; $('#lastSynced').title = `초기 데이터 연결 ${((Date.now() - startedAt) / 1000).toFixed(2)}초`; $('#portal').inert = false; showScreen('portal'); $('#lastSynced').textContent = `${time(Date.now())} 서버에서 동기화`; renderNav(); render(); window.dispatchEvent(new CustomEvent('tv:session', { detail: session }));
-    if (!preview && owner() && S.session === session && S.data) { navigate('studio'); }
+    $('#previewNotice').hidden = !preview; $('#previewRole').value = session.staff.role; S.data = boot.dashboard; S.hq = boot.hq; $('#lastSynced').title = `초기 데이터 연결 ${((Date.now() - startedAt) / 1000).toFixed(2)}초`; $('#portal').inert = false; showScreen('portal'); $('#lastSynced').textContent = `${time(Date.now())} 서버에서 동기화`; window.dispatchEvent(new CustomEvent('tv:session', { detail: session }));
+    if (owner() && S.data) {
+      navigate('studio');
+    } else {renderNav();render();}
   } catch (error) {
     if (epoch !== S.requestEpoch) return;
     clearBootCache(); S.session = null; S.data = null; S.hq = null; S.studentExams = []; $('#mainContent').replaceChildren(); $('#portal').inert = false; $('#pendingEmail').textContent = S.user?.email || '로그인된 계정'; $('#pendingMessage').textContent = errorMessage(error); showScreen('pendingScreen'); loadBranchApplications();
@@ -143,7 +138,12 @@ async function refresh({ quiet = false } = {}) {
     const boot = await call('boot', {}, S.branchId); if (epoch !== S.requestEpoch) return;
     if (boot.session?.staff?.uid !== S.user?.uid) throw new Error('현재 로그인 계정의 권한을 다시 확인해 주세요.');
     if (boot.session.staff.role !== S.session.staff.role || JSON.stringify(boot.session.branches.map(b => b.id)) !== JSON.stringify(S.session.branches.map(b => b.id))) { await onAuth(S.user); return; }
-    writeBootCache(boot); S.session = boot.session; S.data = boot.dashboard; S.hq = boot.hq; $('#lastSynced').textContent = `${time(Date.now())} 서버에서 동기화`; renderNav(); render();
+     const activeStudent=S.page==='studio'?$('#studioStudent').value:'';
+    const previousPreset=studentPreset(studentBy(activeStudent));
+    S.session = boot.session; S.data = boot.dashboard; S.hq = boot.hq; $('#lastSynced').textContent = `${time(Date.now())} 서버에서 동기화`; renderNav(); render();
+    if(activeStudent && (studentPreset(studentBy(activeStudent))!==previousPreset || $('#studioStudent').value!==activeStudent)){
+      await launchStudio($('#studioStudent').value,{reload:true});
+    }
   } catch (error) {
     if (epoch !== S.requestEpoch) return;
     if (['UNAUTHENTICATED','FORBIDDEN','STAFF_APPROVAL_REQUIRED','EMAIL_VERIFICATION_REQUIRED'].includes(error.code)) { await onAuth(S.user); return; }
@@ -270,8 +270,14 @@ function renderStudents() {
   return `${heading('STUDENT MANAGEMENT', '학생', '이름이 같아도 별도 학생으로 관리하며, 검사·수업·결제 이력을 연결합니다.', button(`${icon('plus')}학생 등록`, 'student-new', '', 'primary'))}<div class="toolbar"><div class="toolbar-group"><div class="search-field">${icon('search')}<input id="studentSearch" type="search" placeholder="학생 이름 또는 연락처 검색" aria-label="학생 검색" value="${e(S.search)}"></div><select id="instructorFilter" class="filter-select" aria-label="강사 필터">${instructorOptions(S.instructorFilter, true)}</select></div><span class="list-count">총 ${students().length}명</span></div><section class="panel"><div id="studentTable">${studentTable()}</div></section>`;
 }
 function studentTable() {
+  const latest=new Map(),packIndex=new Map();
+  for(const l of lessons())if(l.status==='completed'&&(!latest.has(l.studentId)||new Date(l.startAt)>new Date(latest.get(l.studentId).startAt)))latest.set(l.studentId,l);
+  for(const p of packs()){
+    const prev=packIndex.get(p.studentId);
+    if(!prev||((p.status==='active')!==(prev.status==='active')?p.status==='active':Number(p.cycle)>Number(prev.cycle)))packIndex.set(p.studentId,p);
+  }
   const query = S.search.trim().toLocaleLowerCase(); const list = students().filter(student => (!query || `${student.name} ${student.phone || ''} ${student.guardianPhone || ''}`.toLocaleLowerCase().includes(query)) && (!S.instructorFilter || student.instructorUid === S.instructorFilter));
-  return table(['학생 · 담당', '연락처', '이번 수강권', '최근 수업', '동의', '관리'], list.map(student => { const last = lessons().filter(lesson => lesson.studentId === student.id && lesson.status === 'completed').sort((a, b) => new Date(b.startAt) - new Date(a.startAt))[0]; return `<tr class="member-row"><td>${studentCell(student)}${student.active === false ? `<small class="secondary-line">비활성 학생</small>` : ''}</td><td>${e(student.phone || '미입력')}${student.guardianPhone ? `<small class="secondary-line">보호자 ${e(student.guardianPhone)}</small>` : ''}</td><td>${packProgress(currentPack(student.id))}</td><td>${last ? `${e(date(last.startAt))}<small class="secondary-line">${e(time(last.startAt))}</small>` : '<span class="muted">수업 이력 없음</span>'}</td><td>${badge(student.consent?.voice ? '음성 활용 동의' : '음성 동의 없음', student.consent?.voice ? 'green' : 'gray')}</td><td><div class="table-actions">${button('상세', 'student-detail', student.id, 'small ghost')}${student.active !== false ? button(`${icon('qr')}QR`, 'qr-issue', student.id, 'small secondary') : ''}</div></td></tr>`; }), query ? '검색 조건에 맞는 학생이 없습니다.' : '아직 등록된 학생이 없습니다. 학생 등록으로 시작하세요.');
+  return table(['학생 · 담당', '연락처', '이번 수강권', '최근 수업', '동의', '관리'], list.map(student => { const last = latest.get(student.id); return `<tr class="member-row"><td>${studentCell(student)}${student.active === false ? `<small class="secondary-line">비활성 학생</small>` : ''}</td><td>${e(student.phone || '미입력')}${student.guardianPhone ? `<small class="secondary-line">보호자 ${e(student.guardianPhone)}</small>` : ''}</td><td>${packProgress(packIndex.get(student.id))}</td><td>${last ? `${e(date(last.startAt))}<small class="secondary-line">${e(time(last.startAt))}</small>` : '<span class="muted">수업 이력 없음</span>'}</td><td>${badge(student.consent?.voice ? '음성 활용 동의' : '음성 동의 없음', student.consent?.voice ? 'green' : 'gray')}</td><td><div class="table-actions">${button('상세', 'student-detail', student.id, 'small ghost')}${student.active !== false ? button(`${icon('qr')}QR`, 'qr-issue', student.id, 'small secondary') : ''}</div></td></tr>`; }), query ? '검색 조건에 맞는 학생이 없습니다.' : '아직 등록된 학생이 없습니다. 학생 등록으로 시작하세요.');
 }
 function rescheduleBlockedReason(lesson) {
   if (!lesson || lesson.status !== 'scheduled') return '수업 예정 상태에서만 일정을 변경할 수 있습니다.';
@@ -384,20 +390,98 @@ function weekCalendar(days, list) {
     for (const event of events) { if (group.length && event.start >= until) finish(); group.push(event); until = Math.max(group.length === 1 ? 0 : until, event.start + event.duration); } finish();
     return `<div data-calendar-date="${key}" data-calendar-drop="week" class="calendar-day ${key === today() ? 'is-today' : ''}" aria-label="${e(fullDate(`${key}T12:00:00+09:00`))}">${events.map(({ lesson, start, duration, lane, count }) => `<button class="calendar-event ${e(lesson.status)} ${canRescheduleLesson(lesson) ? 'is-movable' : ''}" draggable="${canRescheduleLesson(lesson)}" data-reschedule-id="${e(lesson.id)}" data-action="lesson-detail" data-id="${e(lesson.id)}" style="top:${(start - 540) / 60 * 70}px;height:${Math.max(32, Math.min(duration, 1380 - start) / 60 * 70 - 4)}px;left:calc(${lane / count * 100}% + 4px);right:calc(${(count - lane - 1) / count * 100}% + 4px)" aria-label="${e(`${time(lesson.startAt)} ${studentName(lesson.studentId)} ${lesson.title || '수업'}`)}"><strong>${e(studentName(lesson.studentId))}</strong><small>${e(time(lesson.startAt))} · ${e(instructorName(lesson.instructorUid))}</small><small>${e(lesson.title || '보컬 코칭')}</small></button>`).join('')}</div>`;
   }).join('');
-  return `<div class="calendar-shell"><div class="week-header"><div></div>${days.map(key => `<div class="${key === today() ? 'is-today' : ''}"><button class="text-button" data-action="calendar-select-day" data-id="${key}" aria-label="${e(fullDate(`${key}T12:00:00+09:00`))} 일간 보기">${e(new Intl.DateTimeFormat('ko-KR', { weekday: 'short', timeZone: TZ }).format(new Date(`${key}T12:00:00+09:00`)))}<b>${Number(key.slice(-2))}</b></button></div>`).join('')}</div><div class="week-body"><div class="time-axis">${Array.from({ length: 14 }, (_, index) => `<div>${String(9 + index).padStart(2, '0')}:00</div>`).join('')}</div>${columns}</div>${outside ? `<div class="calendar-outside">오전 9시 이전 또는 오후 11시 이후 수업 ${outside}건은 일간 보기에서 확인할 수 있습니다.</div>` : ''}</div>`;
+  return `<div class="calendar-shell"><div class="week-header"><div></div>${days.map(key => `<div class="${key === today() ? 'is-today' : ''}"><button class="text-button" data-action="calendar-select-day" data-id="${key}" aria-label="${e(fullDate(`${key}T12:00:00+09:00`))} 일간 보기">${e(dtFmt4.format(new Date(`${key}T12:00:00+09:00`)))}<b>${Number(key.slice(-2))}</b></button></div>`).join('')}</div><div class="week-body"><div class="time-axis">${Array.from({ length: 14 }, (_, index) => `<div>${String(9 + index).padStart(2, '0')}:00</div>`).join('')}</div>${columns}</div>${outside ? `<div class="calendar-outside">오전 9시 이전 또는 오후 11시 이후 수업 ${outside}건은 일간 보기에서 확인할 수 있습니다.</div>` : ''}</div>`;
 }
 function renderAttendance() {
   return `${heading('ATTENDANCE & CLASS PASS', '출석·수강권', '출석 확인 후 강사가 수업을 완료하면 4회 수강권에서 1회 차감됩니다.', button(`${icon('calendar')}수업 예약`, 'lesson-new', '', 'primary'))}<div class="toolbar"><div class="segmented"><button data-action="attendance-packs" class="${S.attendanceMode === 'packs' ? 'active' : ''}">수강권 현황</button><button data-action="attendance-checkins" class="${S.attendanceMode === 'checkins' ? 'active' : ''}">출석 이력</button></div><span class="list-count">진행 중 수강권 ${packs().filter(pack => pack.status === 'active').length}개</span></div>${notice('네 번째 수업 완료 시 다음 수강권 결제 요청이 한 번 생성됩니다. 납부 확인 후 새로운 4회 수강권이 발급됩니다.')}<section class="panel">${S.attendanceMode === 'packs' ? table(['학생', '수강권', '수업 완료', '상태', '관리'], packs().slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).map(pack => `<tr><td><button class="text-button" data-action="student-detail" data-id="${e(pack.studentId)}">${e(studentName(pack.studentId))}</button></td><td>${Number(pack.cycle || 1)}차 4회권<small class="secondary-line">${e(date(pack.createdAt))} 등록</small></td><td>${packProgress(pack)}</td><td>${badge(pack.status === 'active' ? '수강 중' : '4회 완료', pack.status === 'active' ? 'purple' : 'green')}</td><td>${button('학생 보기', 'student-detail', pack.studentId, 'small ghost')}</td></tr>`), '수강권이 없습니다. 학생 등록 시 첫 4회 수강권을 함께 등록할 수 있습니다.') : table(['출석 일시', '학생', '확인 방식', '상태', '관리'], attendances().slice().sort((a, b) => new Date(b.checkedAt) - new Date(a.checkedAt)).map(attendance => `<tr><td class="time-cell">${e(date(attendance.checkedAt))}<small>${e(time(attendance.checkedAt))}</small></td><td>${e(studentName(attendance.studentId))}</td><td>${attendance.method === 'qr' ? '학생 QR' : '강사 확인'}</td><td>${badge(({ checked_in: '출석 확인', completed: '수업 완료', void: '무효 처리' })[attendance.status] || attendance.status, attendance.status === 'completed' ? 'green' : attendance.status === 'void' ? 'gray' : 'purple')}</td><td><div class="table-actions">${button('수업 보기', 'lesson-detail', attendance.lessonId, 'small ghost')}${admin() && attendance.status !== 'void' ? button('무효 처리', 'attendance-void', attendance.id, 'small ghost') : ''}</div></td></tr>`), '출석 이력이 없습니다. QR 출석 또는 수업의 출석 확인을 사용하세요.')}</section>`;
 }
 function renderPayments() {
-  const list = payments().filter(payment => S.paymentFilter === 'all' || (S.paymentFilter === 'paid' ? payment.status === 'paid' : !['paid', 'cancelled'].includes(payment.status))).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  return `${heading('RENEWAL PAYMENTS', '결제 요청', '4회 수강이 끝난 학생의 재결제를 관리합니다.')}<div class="toolbar"><div class="segmented">${[['open', '진행 중'], ['paid', '납부 완료'], ['all', '전체']].map(([key, label]) => `<button data-action="payment-filter" data-id="${key}" class="${S.paymentFilter === key ? 'active' : ''}">${label}</button>`).join('')}</div><span class="list-count">${list.length}건</span></div>${notice('결제·알림 연동 전에는 요청이 ‘연결 준비’로 남습니다. 결제 링크를 등록해도 메시지가 자동 발송되거나 납부 완료 처리되지는 않습니다.', 'amber')}<section class="panel">${table(['요청일', '학생', '결제 금액', '진행 상태', '알림 상태', '관리'], list.map(payment => `<tr><td>${e(date(payment.createdAt))}</td><td><button class="text-button" data-action="student-detail" data-id="${e(payment.studentId)}">${e(studentName(payment.studentId))}</button></td><td class="amount">${money(payment.amount)}</td><td>${paymentBadge(payment)}</td><td><span class="secondary-line">${e(messageLabel(payment.messageStatus))}</span></td><td>${button('요청 관리', 'payment-detail', payment.id, 'small secondary')}</td></tr>`), '해당하는 결제 요청이 없습니다.')}</section>`;
+  const all=payments().slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const list=all.filter(p=>S.paymentFilter==='all'||(S.paymentFilter==='paid'?p.status==='paid':!['paid','cancelled'].includes(p.status)));
+  const sum=items=>items.reduce((n,x)=>n+Number(x.amount||0),0).toLocaleString('ko-KR')+'원';
+  const paid=all.filter(p=>p.status==='paid'),pending=openPayments();
+  const selected=list.find(p=>p.id===S.billId);
+  const currency=n=>Number(n).toLocaleString('ko-KR')+'원';
+  const selectedTitle=selected?.kind==='single'?'일반 결제':'4회권 갱신';
+  const listItem=p=>`<button type="button" data-action="bill-pick" data-id="${e(p.id)}" class="bill-item ${selected?.id===p.id?'current':''}" aria-pressed="${selected?.id===p.id}">
+    <span><strong>${e(studentName(p.studentId))}</strong><small>${e(date(p.createdAt))} · ${e(p.kind==='single'?p.label:'4회권 갱신')}</small></span>
+    <span>${paymentBadge(p)}<small>${e(messageLabel(p.messageStatus))}</small></span><b>${currency(p.amount)}</b></button>`;
+  const amount=(v='')=>`<label>금액 (원)<input name="amount" type="number" min="1" max="100000000" required step="1" placeholder="예시 금액" value="${e(v)}"></label>`;
+  const link=(v='')=>`<label>FirstPay 결제 링크<input name="paymentUrl" type="url" placeholder="https://pay.firstpay.co.kr/…" maxlength="2000" value="${e(v)}" ${selected?'required':''}></label>`;
+  const confirmFields=`<label>납부 확인 근거<input name="reference" required maxlength="200" pattern=".*\\S.*" placeholder="예시 입금일 또는 거래번호"></label>
+    <label class="bill-check"><input type="checkbox" required name="confirmed">학생과 납부 금액을 확인했습니다.</label>`;
+  let panel='';
+  if(!selected&&admin()){
+    panel='<h2>결제 관리</h2><p>4회권 갱신 요청을 선택하면 여기서 금액과 링크를 등록하고 직접 납부를 확인할 수 있습니다.</p>';
+  }else if(selected){
+    const p=selected,closed=['paid','cancelled'].includes(p.status),url=safeUrl(p.paymentUrl);
+    panel=`<div class="bill-caption"><h2>${e(studentName(p.studentId))}</h2>${paymentBadge(p)}</div>
+      <p class="bill-meta">${e(fullDate(p.createdAt))} · ${e(selectedTitle)} · ${e(messageLabel(p.messageStatus))}</p>
+      <div class="bill-total"><span>${e(p.label||'4회권 재결제')}</span><b>${currency(p.amount)}</b></div>
+      ${url&&(!admin()||closed||['sent','uncertain'].includes(p.status))?`<label>등록된 결제 링크<input readonly aria-label="등록된 결제 링크" value="${e(url)}"></label>`:''}
+      ${p.status==='uncertain'?notice('발송 결과 확인이 필요합니다. 중복 납부를 확인하세요.','amber'):''}
+      ${p.status==='paid'?`<div class="bill-receipt"><strong>납부 내역</strong><p>${e(fullDate(p.paidAt||p.createdAt))} · ${p.paidMethod==='offline'?'직접 납부':'납부 확인'}</p><p>${e(p.paymentReference||'')}</p><p>${p.kind==='single'?'수강권 변동 없음':'다음 4회 수강권 발급 완료'}</p></div>`:''}
+      ${admin()&&!closed?`
+        ${!['sent','uncertain'].includes(p.status)?`<form class="bill-form" data-bill="payment.link" data-id="${e(p.id)}">${amount(p.amount)}${link(url)}<button class="button secondary" type="submit">금액과 링크 저장</button></form>`:''}
+        <form data-bill="payment.confirmOffline" class="bill-form bill-confirm" data-id="${e(p.id)}">
+          <h3>직접 납부 확인</h3>${confirmFields}
+          <small>${p.kind==='single'?'일반 결제 · 수강권 변동 없음':'납부를 확인하면 다음 4회 수강권이 발급됩니다.'}</small>
+          <button type="submit" class="button primary">${currency(p.amount)} 납부 확인</button>
+        </form>`:''}`;
+  }else panel='<p>왼쪽 목록에서 조회할 결제를 선택하세요.</p>';
+  return `${heading('BRANCH PAYMENTS','결제 · 관리','현재 지점의 결제 요청과 납부 내역을 함께 확인합니다.')}
+    <section id="billing"><div class="bill-stats">
+      <div>납부 대기 · ${pending.length}건<strong>${sum(pending)}</strong></div>
+      <div>납부 완료 · ${paid.length}건<strong>${sum(paid)}</strong></div>
+      <div>전체 요청<strong>${all.length}건</strong></div></div>
+    <div class="bill-layout"><section class="panel bill-ledger">
+      <div class="bill-caption"><h2>결제 내역</h2></div>
+      <div class="toolbar"><div class="segmented">${[['all','전체'],['open','진행 중'],['paid','납부 완료']].map(([k,v])=>`<button type="button" data-action="payment-filter" data-id="${k}" class="${S.paymentFilter===k?'active':''}">${v}</button>`).join('')}</div><span class="list-count">${list.length}건</span></div>
+      <div class="bill-items">${list.map(listItem).join('')||'<p class="bill-meta">이 조건의 결제 내역이 없습니다.</p>'}</div>
+      </section><section class="panel bill-editor" id="billEditor">${panel}<p class="bill-error" role="alert"></p></section></div>
+      <p class="bill-meta">직접 납부 확인은 실제 수강권을 발급합니다. 입금과 금액을 먼저 확인해 주세요.</p>
+    </section>`;
 }
+$('#mainContent').addEventListener('change',event=>{
+  if(event.target.id!=='billKind')return;
+  const paid=event.target.value==='paid';
+  $('#billUrl').disabled=$('#billUrl').hidden=paid;$('#billPaid').disabled=$('#billPaid').hidden=!paid;
+  event.target.form.querySelector('[type=submit]').textContent=paid?'직접 납부 등록':'결제 요청 등록';
+});
+$('#mainContent').addEventListener('submit',async event=>{
+  const form=event.target,action=form.dataset.bill;if(!action)return;
+  event.preventDefault();if(S.busy||S.page!=='payments'||!admin()||!form.reportValidity())return;
+  const data=Object.fromEntries(new FormData(form)),id=form.dataset.id;
+  const branch=S.branchId,uid=S.session.staff.uid,sendButton=form.querySelector('[type=submit]');
+  const error=$('#billing .bill-error');error.textContent='';
+  S.busy=true;sendButton.disabled=true;
+  try{
+    let payload;
+    if(action==='payment.confirmOffline'){
+      const p=payments().find(p=>p.id===id),edit=$('form[data-bill="payment.link"]');
+      if(edit&&(Number(edit.elements.amount.value)!==p.amount||edit.elements.paymentUrl.value.trim()!==(p.paymentUrl||'')))throw Error('수정 중인 금액과 링크를 먼저 저장하거나 원래 값으로 되돌리세요.');
+      payload={id,reference:data.reference.trim()};
+    }else{
+      const paymentUrl=(data.paymentUrl||'').trim(),amount=Number(data.amount);
+      if(paymentUrl){
+        const u=new URL(paymentUrl);
+        if(u.protocol!=='https:'||u.port||u.username||u.password||!config.firstpayAllowedHosts.includes(u.hostname))throw Error('허용된 FirstPay HTTPS 주소를 입력해 주세요.');
+      }
+      payload=action==='payment.link'?{id,paymentUrl,amount}:{studentId:data.studentId,label:data.label.trim(),amount,paymentUrl,paid:data.kind==='paid',reference:data.reference?.trim()||'',confirmed:data.confirmed==='on'};
+    }
+    if(!['payment.link','payment.confirmOffline'].includes(action))return;
+    const result=await call(action,payload,branch);
+    if(S.branchId!==branch||S.session?.staff?.uid!==uid)return;
+    if(S.page==='payments'){S.billId=result?.id||id;S.paymentFilter='all';}
+    await refresh({quiet:true});toast(action==='payment.confirmOffline'?'납부 확인을 기록했습니다.':'결제 요청을 저장했습니다.');
+  }catch(e){if(error.isConnected)error.textContent=e.message;else toast(errorMessage(e),true);}
+  finally{S.busy=false;sendButton.disabled=false;}
+});
 function messageLabel(status) { return ({ sent: '발송 확인됨', delivered: '전달 확인됨', queued: '발송 대기', pending_setup: '발송 연동 준비', not_configured: '발송 연동 준비', uncertain: '확인 필요', failed: '발송 실패', cancelled: '발송 취소', not_sent: '미발송', consent_required: '알림 동의 없음' })[status] || '미발송'; }
 function renderTeam() {
   return `${heading('BRANCH & INSTRUCTORS', '지점·강사', '승인된 구성원의 담당 지점과 역할을 확인합니다.', owner() ? button(`${icon('plus')}지점 추가`, 'branch-new') + button(`${icon('plus')}강사 초대`, 'staff-invite', '', 'primary') : '')}<div class="settings-grid"><section class="panel"><div class="panel-header"><h2>소속 구성원 <span>${staffList().length}</span></h2></div>${table(['이름', '이메일', '권한'], staffList().map(person => `<tr><td>${owner() || person.uid === S.session.staff.uid ? button(e(person.name || '이름 미입력'), 'staff-profile', person.uid, 'small ghost') : e(person.name || '이름 미입력')}</td><td>${e(person.email)}</td><td>${badge(roles[person.role] || '강사', person.role === 'owner' ? 'amber' : 'purple')}</td></tr>`))}</section><section class="panel"><div class="panel-header"><h2>접근 가능한 지점</h2></div><div class="panel-body"><ul class="plain-list">${S.session.branches.map(branch => `<li><span>${e(branch.name)}</span>${branch.id === S.branchId ? badge('현재 지점', 'green') : button('전환', 'branch-switch', branch.id, 'small ghost')}</li>`).join('')}</ul></div></section></div>${notice('학생은 로그인 계정을 만들지 않습니다. 강사·지점 관리자 계정의 초대와 승인은 본사에서 진행합니다.')}<section class="panel"><div class="panel-header"><h2>최근 운영 기록</h2></div><div class="audit-list">${(S.data.audit || []).slice(-8).reverse().map(item => `<div class="audit-entry"><span class="audit-action">${e(auditLabel(item.action))}</span><time>${e(date(item.createdAt || item.at))} ${e(time(item.createdAt || item.at))}</time></div>`).join('') || '<div class="empty-state"><p>표시할 운영 기록이 없습니다.</p></div>'}</div></section>`;
 }
-function auditLabel(action) { return ({ 'student.create': '학생 등록', 'student.update': '학생 정보 변경', 'lesson.create': '수업 예약', 'lesson.cancel': '수업 취소', 'lesson.reschedule': '수업 일정 변경', 'lesson.complete': '수업 완료', 'attendance.mark': '강사 출석 확인', 'attendance.void': '출석 무효 처리', 'qr.issue': '출석 QR 발급', 'qr.checkin': 'QR 출석 확인', 'payment.link': '결제 링크 등록', 'payment.confirmOffline': '관리자 납부 확인', 'staff.invite': '구성원 초대', 'invite.claim': '초대 수락', 'branch.create': '지점 생성', 'exam.save': '음성 검사 저장', 'pack.issueInitial': '첫 수강권 발급', 'pack.adjust': '수강 횟수 보정', 'staff.profile.update': '지도사 개인정보 변경', 'staff.settlement.record': '정산 지급 내역 기록', 'staff.settlement.void': '정산 기록 정정' })[action] || '운영 정보 변경'; }
+function auditLabel(action) { return ({ 'student.create': '학생 등록', 'student.update': '학생 정보 변경', 'lesson.create': '수업 예약', 'lesson.cancel': '수업 취소', 'lesson.reschedule': '수업 일정 변경', 'lesson.complete': '수업 완료', 'attendance.mark': '강사 출석 확인', 'attendance.void': '출석 무효 처리', 'qr.issue': '출석 QR 발급', 'qr.checkin': 'QR 출석 확인', 'payment.create':'일반 결제 등록', 'payment.link': '결제 링크 등록', 'payment.confirmOffline': '관리자 납부 확인', 'staff.invite': '구성원 초대', 'invite.claim': '초대 수락', 'branch.create': '지점 생성', 'exam.save': '음성 검사 저장', 'pack.issueInitial': '첫 수강권 발급', 'pack.adjust': '수강 횟수 보정', 'staff.profile.update': '지도사 개인정보 변경', 'staff.settlement.record': '정산 지급 내역 기록', 'staff.settlement.void': '정산 기록 정정' })[action] || '운영 정보 변경'; }
 function renderSettings() {
   return `${heading('WORKSPACE SETTINGS', '설정', '계정 권한과 서비스 연결 상태를 확인합니다.')}<div class="settings-grid"><section class="panel"><div class="panel-header"><h2>내 계정</h2>${icon('lock')}</div><div class="panel-body"><div class="detail-grid">${detailItem('이름', S.session.staff.name)}${detailItem('역할', roles[S.session.staff.role])}${detailItem('로그인 이메일', S.session.staff.email)}${detailItem('현재 지점', S.data.branch?.name)}</div><div class="card-actions">${button('내 개인정보·정산', 'staff-profile', S.session.staff.uid)}${button('로그아웃', 'logout', '', 'secondary')}</div></div></section><section class="panel"><div class="panel-header"><h2>연결 상태</h2></div><div class="panel-body"><div class="setting-row"><div><strong>운영 데이터 서버</strong><p>지점별 권한으로 학생과 수업을 불러옵니다.</p></div>${badge(preview ? '로컬 미리보기' : '연결됨', preview ? 'amber' : 'green')}</div><div class="setting-row"><div><strong>Google 로그인</strong><p>승인된 초대 계정만 서비스에 접근합니다.</p></div>${badge(config.providers?.google === false ? '연결 준비' : '사용 가능', config.providers?.google === false ? 'amber' : 'green')}</div><div class="setting-row"><div><strong>Apple 로그인</strong><p>Apple 계정 연결 설정이 필요합니다.</p></div>${badge(config.providers?.apple ? '사용 가능' : '연결 준비', config.providers?.apple ? 'green' : 'amber')}</div><div class="setting-row"><div><strong>FirstPay 결제·알림</strong><p>요청별 발송 상태와 실제 납부 상태를 구분합니다.</p></div>${badge('결제 요청에서 확인', 'purple')}</div></div></section><section class="panel"><div class="panel-header"><h2>학생 정보와 동의</h2></div><div class="panel-body"><div class="setting-row"><div><strong>학생별 이용 동의</strong><p>서비스 이용, 음성 활용, 알림, 보호자 동의를 구분해 기록합니다.</p></div></div><div class="setting-row"><div><strong>기록 연결</strong><p>동명이인은 별도 학생으로 관리합니다. 검사 전에 선택한 학생을 확인해 주세요.</p></div></div><div class="setting-row"><div><strong>권한 분리</strong><p>강사는 담당 학생과 수업을 관리하며, 지점 관리자는 배정된 지점을 관리합니다.</p></div></div></div></section><section class="panel"><div class="panel-header"><h2>수업과 결제 운영 기준</h2></div><div class="panel-body"><ul class="plain-list"><li>QR 출석 확인<small>횟수 차감 없음</small></li><li>강사의 수업 완료<small>수강권 1회 차감</small></li><li>4회 수업 완료<small>다음 결제 요청 생성</small></li><li>실제 납부 확인<small>다음 4회권 발급</small></li></ul></div></section></div>`;
 }
@@ -426,7 +510,7 @@ async function launchStudio(studentId, { reload = false } = {}) {
     closeModal(); if (student?.branchId && student.branchId !== S.branchId) await changeBranch(student.branchId);
     S.studioReturn = returnTo;
   }
-  navigate('studio', { openStudio: false }); $('#studioStudent').value = student?.id || '';
+  if(S.page!=='studio')navigate('studio', { openStudio: false }); $('#studioStudent').value = student?.id || '';
   window.dispatchEvent(new CustomEvent('tv:open-studio', { detail: { student, branchId: student?.branchId || S.branchId, reload } }));
 }
 async function returnFromStudio() {
@@ -485,12 +569,12 @@ function packAdjustForm(id) {
 }
 function studentForm(id = '') {
   const student = studentBy(id) || {}; const consent = student.consent || {}; const editing = Boolean(student.id);
-  openModal(editing ? '학생 정보 수정' : '새 학생 등록', `<form id="studentForm" data-id="${e(id)}" data-branch-id="${e(student.branchId || S.branchId)}"><div class="form-grid"><div><label for="studentName">이름 <span class="required">*</span></label><input id="studentName" name="name" value="${e(student.name)}" required maxlength="80" autocomplete="off" placeholder="학생 이름"></div><div><label for="studentInstructor">담당 강사 <span class="required">*</span></label><select id="studentInstructor" name="instructorUid" required>${instructorOptions(student.instructorUid || S.session.staff.uid, false, student.branchId || S.branchId)}</select></div><div><label for="studentPhone">학생 연락처</label><input id="studentPhone" name="phone" type="tel" value="${e(student.phone)}" maxlength="24" placeholder="010-0000-0000" autocomplete="off"></div><div><label for="guardianPhone">보호자 연락처</label><input id="guardianPhone" name="guardianPhone" type="tel" value="${e(student.guardianPhone)}" maxlength="24" placeholder="미성년 학생인 경우 입력" autocomplete="off"></div><div><label for="studentBirthDate">생년월일</label><input id="studentBirthDate" name="birthDate" type="date" max="${today()}" value="${e(student.birthDate)}"></div><div><label for="studentEmail">이메일</label><input id="studentEmail" name="email" type="email" maxlength="160" value="${e(student.email)}"></div><div class="span-2"><label for="studentAddress">주소</label><input id="studentAddress" name="address" maxlength="240" value="${e(student.address)}"></div><div><label for="studentBirthYear">출생 연도 · 생년월일 미입력 시</label><input id="studentBirthYear" name="birthYear" type="number" min="1900" max="${new Date().getFullYear()}" value="${e(student.birthYear)}" placeholder="예: 2000"></div>${editing && admin() ? `<div><label for="studentActive">학생 상태</label><select id="studentActive" name="active"><option value="true" ${student.active !== false ? 'selected' : ''}>활성</option><option value="false" ${student.active === false ? 'selected' : ''}>비활성</option></select></div>` : ''}<div class="span-2"><label for="studentNote">코칭 메모</label><textarea id="studentNote" name="note" maxlength="1500" placeholder="목표, 수업 시 참고할 내용을 입력하세요.">${e(student.note)}</textarea></div></div><details class="personality-fields"><summary>성격 점수 입력 <span>선택 · 검사 결과를 직접 입력</span></summary><div class="form-grid">${[['E','외향성'],['C','성실성'],['A','우호성'],['N','정서 민감성'],['O','개방성'],['V','보컬 특성']].map(([key,label]) => `<div><label for="score${key}">${label} ${key}</label><input id="score${key}" name="score${key}" type="number" min="0" max="100" step="0.1" placeholder="0–100" value="${e(student.personality?.[key])}"></div>`).join('')}</div><p class="field-help">입력된 점수만 저장합니다. 음성만으로 성격을 추정하지 않습니다.</p></details>${editing && admin() ? '<label class="checkbox-label"><input name="reassignScheduled" type="checkbox" checked><span>담당 강사 변경 시 예정 수업도 함께 배정합니다. 완료 수업의 담당 기록은 유지됩니다.</span></label>' : ''}<p class="section-caption">이용 동의 · 학생에게 내용을 안내하고 확인하세요</p><div class="consent-list"><label class="checkbox-label"><input name="service" type="checkbox" ${consent.service ? 'checked' : ''} ${editing ? '' : 'required'}><span><strong>[필수] 개인정보 수집·이용 및 서비스 이용 동의</strong><small>학생 정보·수업·출석·결제 기록을 수업 운영에 사용합니다.</small></span></label><label class="checkbox-label"><input name="voice" type="checkbox" ${consent.voice ? 'checked' : ''}><span><strong>[선택] 음성 녹음·분석 및 검사 기록 저장 동의</strong><small>코칭 스튜디오에서 녹음과 음성 분석을 사용하기 위해 필요합니다.</small></span></label><label class="checkbox-label"><input name="reminders" type="checkbox" ${consent.reminders ? 'checked' : ''}><span>수업·출석·재결제 안내 수신 동의</span></label><label class="checkbox-label"><input name="guardian" type="checkbox" ${consent.guardian ? 'checked' : ''}><span>보호자에게 내용을 안내하고 동의를 확인했습니다.</span></label></div>${!editing ? `<p class="section-caption">첫 수강권</p><label class="checkbox-label"><input name="initialPack" type="checkbox"><span><strong>첫 4회 수강권을 함께 등록합니다.</strong><small>첫 수강료 납부 또는 등록 근거를 확인한 경우 선택하세요.</small></span></label>` : '<p class="form-note">필수 서비스 동의를 철회하면 학생이 비활성화되고 기존 출석 QR이 폐기됩니다.</p>'}<div class="form-footer"><button type="button" class="button ghost" data-action="modal-close">취소</button><button type="submit" class="button primary">${editing ? '변경 저장' : '학생 등록'}</button></div></form>`, editing ? 'STUDENT PROFILE' : 'NEW STUDENT');
+  openModal(editing ? '학생 정보 수정' : '새 학생 등록', `<form id="studentForm" data-id="${e(id)}" data-branch-id="${e(student.branchId || S.branchId)}"><div class="form-grid"><div><label for="studentName">이름 <span class="required">*</span></label><input id="studentName" name="name" value="${e(student.name)}" required maxlength="80" autocomplete="off" placeholder="학생 이름"></div><div><label for="studentInstructor">담당 강사 <span class="required">*</span></label><select id="studentInstructor" name="instructorUid" required>${instructorOptions(student.instructorUid || S.session.staff.uid, false, student.branchId || S.branchId)}</select></div><div><label for="studentGender">음성 기준 · 이 브라우저에 저장</label><select id="studentGender" name="gender"><option value="">미입력</option><option value="male" ${studentPreset(student)==='male'?'selected':''}>남자</option><option value="female" ${studentPreset(student)==='female'?'selected':''}>여자</option></select></div><div><label for="studentPhone">학생 연락처</label><input id="studentPhone" name="phone" type="tel" value="${e(student.phone)}" maxlength="24" placeholder="010-0000-0000" autocomplete="off"></div><div><label for="guardianPhone">보호자 연락처</label><input id="guardianPhone" name="guardianPhone" type="tel" value="${e(student.guardianPhone)}" maxlength="24" placeholder="미성년 학생인 경우 입력" autocomplete="off"></div><div><label for="studentBirthDate">생년월일</label><input id="studentBirthDate" name="birthDate" type="date" max="${today()}" value="${e(student.birthDate)}"></div><div><label for="studentEmail">이메일</label><input id="studentEmail" name="email" type="email" maxlength="160" value="${e(student.email)}"></div><div class="span-2"><label for="studentAddress">주소</label><input id="studentAddress" name="address" maxlength="240" value="${e(student.address)}"></div><div><label for="studentBirthYear">출생 연도 · 생년월일 미입력 시</label><input id="studentBirthYear" name="birthYear" type="number" min="1900" max="${new Date().getFullYear()}" value="${e(student.birthYear)}" placeholder="예: 2000"></div>${editing && admin() ? `<div><label for="studentActive">학생 상태</label><select id="studentActive" name="active"><option value="true" ${student.active !== false ? 'selected' : ''}>활성</option><option value="false" ${student.active === false ? 'selected' : ''}>비활성</option></select></div>` : ''}<div class="span-2"><label for="studentNote">코칭 메모</label><textarea id="studentNote" name="note" maxlength="1500" placeholder="목표, 수업 시 참고할 내용을 입력하세요.">${e(student.note)}</textarea></div></div><details class="personality-fields"><summary>성격 점수 입력 <span>선택 · 검사 결과를 직접 입력</span></summary><div class="form-grid">${[['E','외향성'],['C','성실성'],['A','우호성'],['N','정서 민감성'],['O','개방성'],['V','보컬 특성']].map(([key,label]) => `<div><label for="score${key}">${label} ${key}</label><input id="score${key}" name="score${key}" type="number" min="0" max="100" step="0.1" placeholder="0–100" value="${e(student.personality?.[key])}"></div>`).join('')}</div><p class="field-help">입력된 점수만 저장합니다. 음성만으로 성격을 추정하지 않습니다.</p></details>${editing && admin() ? '<label class="checkbox-label"><input name="reassignScheduled" type="checkbox" checked><span>담당 강사 변경 시 예정 수업도 함께 배정합니다. 완료 수업의 담당 기록은 유지됩니다.</span></label>' : ''}<p class="section-caption">이용 동의 · 학생에게 내용을 안내하고 확인하세요</p><div class="consent-list"><label class="checkbox-label"><input name="service" type="checkbox" ${consent.service ? 'checked' : ''} ${editing ? '' : 'required'}><span><strong>[필수] 개인정보 수집·이용 및 서비스 이용 동의</strong><small>학생 정보·수업·출석·결제 기록을 수업 운영에 사용합니다.</small></span></label><label class="checkbox-label"><input name="voice" type="checkbox" ${consent.voice ? 'checked' : ''}><span><strong>[선택] 음성 녹음·분석 및 검사 기록 저장 동의</strong><small>코칭 스튜디오에서 녹음과 음성 분석을 사용하기 위해 필요합니다.</small></span></label><label class="checkbox-label"><input name="reminders" type="checkbox" ${consent.reminders ? 'checked' : ''}><span>수업·출석·재결제 안내 수신 동의</span></label><label class="checkbox-label"><input name="guardian" type="checkbox" ${consent.guardian ? 'checked' : ''}><span>보호자에게 내용을 안내하고 동의를 확인했습니다.</span></label></div>${!editing ? `<p class="section-caption">첫 수강권</p><label class="checkbox-label"><input name="initialPack" type="checkbox"><span><strong>첫 4회 수강권을 함께 등록합니다.</strong><small>첫 수강료 납부 또는 등록 근거를 확인한 경우 선택하세요.</small></span></label>` : '<p class="form-note">필수 서비스 동의를 철회하면 학생이 비활성화되고 기존 출석 QR이 폐기됩니다.</p>'}<div class="form-footer"><button type="button" class="button ghost" data-action="modal-close">취소</button><button type="submit" class="button primary">${editing ? '변경 저장' : '학생 등록'}</button></div></form>`, editing ? 'STUDENT PROFILE' : 'NEW STUDENT');
 }
 function studentDetail(id) {
   const student = studentBy(id); if (!student) return;
   const pack = currentPack(id); const history = lessons().filter(lesson => lesson.studentId === id).sort((a, b) => new Date(b.startAt) - new Date(a.startAt)).slice(0, 6);
-  openModal(student.name, `<div class="detail-grid">${detailItem('담당 강사', instructorName(student.instructorUid))}${detailItem('학생 상태', student.active === false ? '비활성' : '활성')}${detailItem('학생 연락처', student.phone)}${detailItem('보호자 연락처', student.guardianPhone)}${detailItem('생년월일 · 출생 연도', student.birthDate || student.birthYear)}${detailItem('이메일', student.email)}${detailItem('주소', student.address)}${detailItem('등록일', fullDate(student.createdAt))}</div><div class="detail-section"><div class="completion-box"><div class="progress-label"><span>${pack ? `${Number(pack.cycle || 1)}차 수강권` : '수강권'}</span><span>${pack?.status === 'complete' ? '4회 완료' : pack ? '수강 중' : '미등록'}</span></div>${packProgress(pack)}</div></div><p class="section-caption">확인된 동의</p><div class="person-pills">${badge(student.consent?.service ? '서비스 동의' : '서비스 미동의', student.consent?.service ? 'green' : 'gray')}${badge(student.consent?.voice ? '음성 활용 동의' : '음성 동의 없음', student.consent?.voice ? 'green' : 'gray')}${badge(student.consent?.reminders ? '안내 수신 동의' : '안내 수신 미동의', student.consent?.reminders ? 'green' : 'gray')}</div>${student.note ? `<p class="section-caption">코칭 메모</p><p class="help" style="white-space:pre-wrap">${e(student.note)}</p>` : ''}<div class="detail-actions">${S.studentReturn?.id === id ? button('← 본사 학생 기록', 'student-operation-back', id, 'ghost') : ''}${button('정보 수정', 'student-edit', id)}${button('누적 검사 기록', 'student-exams', id, 'primary')}${admin() && pack ? button('수강 횟수 보정', 'pack-adjust', pack.id) : ''}${admin() && !packs().some(item => item.studentId === id) && student.active !== false ? button('첫 4회권 등록', 'initial-pack', id, 'secondary') : ''}${student.active !== false ? button(`${icon('qr')}출석 QR`, 'qr-issue', id) + button('수업 예약', 'lesson-new', id) + button(`${icon('studio')}음성 검사`, 'studio-student', id, 'primary') : ''}</div><p class="section-caption">수강 횟수 보정 이력</p>${table(['보정 일시','사용 횟수','사유'], (S.data.packAdjustments || []).filter(row => row.studentId === id).slice().reverse().map(row => `<tr><td>${e(date(row.createdAt))}</td><td>${Number(row.beforeUsed)} → ${Number(row.afterUsed)}회</td><td>${e(row.reason)}</td></tr>`), '보정 내역이 없습니다.')}<p class="section-caption">최근 수업</p>${table(['일시', '수업', '상태'], history.map(lesson => `<tr><td>${e(date(lesson.startAt))} ${e(time(lesson.startAt))}</td><td><button class="text-button" data-action="lesson-detail" data-id="${e(lesson.id)}">${e(lesson.title || '보컬 코칭')}</button></td><td>${lessonBadge(lesson)}</td></tr>`), '아직 등록된 수업이 없습니다.')}`, 'STUDENT PROFILE'); S.modalRoute = { type: 'student', id };
+  openModal(student.name, `<div class="detail-grid">${detailItem('담당 강사', instructorName(student.instructorUid))}${detailItem('학생 상태', student.active === false ? '비활성' : '활성')}${detailItem('음성 기준', {male:'남자',female:'여자'}[studentPreset(student)])}${detailItem('학생 연락처', student.phone)}${detailItem('보호자 연락처', student.guardianPhone)}${detailItem('생년월일 · 출생 연도', student.birthDate || student.birthYear)}${detailItem('이메일', student.email)}${detailItem('주소', student.address)}${detailItem('등록일', fullDate(student.createdAt))}</div><div class="detail-section"><div class="completion-box"><div class="progress-label"><span>${pack ? `${Number(pack.cycle || 1)}차 수강권` : '수강권'}</span><span>${pack?.status === 'complete' ? '4회 완료' : pack ? '수강 중' : '미등록'}</span></div>${packProgress(pack)}</div></div><p class="section-caption">확인된 동의</p><div class="person-pills">${badge(student.consent?.service ? '서비스 동의' : '서비스 미동의', student.consent?.service ? 'green' : 'gray')}${badge(student.consent?.voice ? '음성 활용 동의' : '음성 동의 없음', student.consent?.voice ? 'green' : 'gray')}${badge(student.consent?.reminders ? '안내 수신 동의' : '안내 수신 미동의', student.consent?.reminders ? 'green' : 'gray')}</div>${student.note ? `<p class="section-caption">코칭 메모</p><p class="help" style="white-space:pre-wrap">${e(student.note)}</p>` : ''}<div class="detail-actions">${S.studentReturn?.id === id ? button('← 본사 학생 기록', 'student-operation-back', id, 'ghost') : ''}${button('정보 수정', 'student-edit', id)}${button('누적 검사 기록', 'student-exams', id, 'primary')}${admin() && pack ? button('수강 횟수 보정', 'pack-adjust', pack.id) : ''}${admin() && !packs().some(item => item.studentId === id) && student.active !== false ? button('첫 4회권 등록', 'initial-pack', id, 'secondary') : ''}${student.active !== false ? button(`${icon('qr')}출석 QR`, 'qr-issue', id) + button('수업 예약', 'lesson-new', id) + button(`${icon('studio')}음성 검사`, 'studio-student', id, 'primary') : ''}</div><p class="section-caption">수강 횟수 보정 이력</p>${table(['보정 일시','사용 횟수','사유'], (S.data.packAdjustments || []).filter(row => row.studentId === id).slice().reverse().map(row => `<tr><td>${e(date(row.createdAt))}</td><td>${Number(row.beforeUsed)} → ${Number(row.afterUsed)}회</td><td>${e(row.reason)}</td></tr>`), '보정 내역이 없습니다.')}<p class="section-caption">최근 수업</p>${table(['일시', '수업', '상태'], history.map(lesson => `<tr><td>${e(date(lesson.startAt))} ${e(time(lesson.startAt))}</td><td><button class="text-button" data-action="lesson-detail" data-id="${e(lesson.id)}">${e(lesson.title || '보컬 코칭')}</button></td><td>${lessonBadge(lesson)}</td></tr>`), '아직 등록된 수업이 없습니다.')}`, 'STUDENT PROFILE'); S.modalRoute = { type: 'student', id };
 }
 function lessonForm(studentId = '') {
   if (!students().some(student => student.active !== false)) { toast('학생을 먼저 등록해 주세요.', true); studentForm(); return; }
@@ -567,7 +651,7 @@ function examDetail(id) {
 function hqStudentDetail(id) {
   if (!owner()) return; const student = hqStudent(id); if (!student) return toast('학생 정보를 찾을 수 없습니다.', true);
   const exams = (S.hq?.exams || []).filter(exam => exam.studentId === id).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)); const scores = personality(student) || {};
-  openModal(`${student.name} · 통합 학생 기록`, `<div class="detail-grid">${detailItem('소속 지점', hqBranch(student.branchId)?.name)}<div class="detail-item"><small>담당 발성심리지도사</small><p>${coachLink(student.instructorUid)}</p></div>${detailItem('학생 연락처', student.phone)}${detailItem('보호자 연락처', student.guardianPhone)}${detailItem('생년월일 · 출생 연도', student.birthDate || student.birthYear)}${detailItem('이메일', student.email)}${detailItem('주소', student.address)}${detailItem('등록일', fullDate(student.createdAt))}</div><div class="detail-actions">${badge(student.active === false ? '비활성 학생' : '활성 학생', student.active === false ? 'gray' : 'green')}${badge(student.consent?.voice ? '음성 활용 동의' : '음성 동의 없음', student.consent?.voice ? 'green' : 'gray')}</div>${student.note ? `<p class="section-caption">코칭 메모</p><p class="help" style="white-space:pre-wrap">${e(student.note)}</p>` : ''}<div class="detail-actions">${button('학생 정보 수정', 'student-edit', id)}${button('수업·출석·횟수 관리', 'student-operate', id, 'secondary')}${student.active !== false ? button(`${icon('qr')}출석 QR`, 'qr-issue', id) + button(`${icon('studio')}음성 검사`, 'studio-student', id, 'primary') : ''}</div><p class="section-caption">직접 입력된 성격 점수</p><div class="personality-score-grid">${[['E','외향성'],['C','성실성'],['A','우호성'],['N','정서 민감성'],['O','개방성'],['V','보컬 특성']].map(([key,label]) => `<div><small>${label} ${key}</small><strong>${scores[key] !== undefined && scores[key] !== null && scores[key] !== '' ? e(scores[key]) : '—'}</strong></div>`).join('')}</div><p class="section-caption">누적 음성 검사 · ${exams.length}건</p>${table(['검사 일시', '기본 주파수', 'HNR', '기록'], exams.map(exam => `<tr><td>${e(date(exam.createdAt))} ${e(time(exam.createdAt))}</td><td>${metric(exam, 'f0')} Hz</td><td>${metric(exam, 'hnr')} dB</td><td>${button('상세 지표', 'exam-detail', exam.id, 'small ghost')}</td></tr>`), '아직 저장된 음성 검사 기록이 없습니다.')}`, 'HEADQUARTERS STUDENT RECORD'); S.modalRoute = { type: 'hq-student', id };
+  openModal(`${student.name} · 통합 학생 기록`, `<div class="detail-grid">${detailItem('소속 지점', hqBranch(student.branchId)?.name)}<div class="detail-item"><small>담당 발성심리지도사</small><p>${coachLink(student.instructorUid)}</p></div>${detailItem('음성 기준', {male:'남자',female:'여자'}[studentPreset(student)])}${detailItem('학생 연락처', student.phone)}${detailItem('보호자 연락처', student.guardianPhone)}${detailItem('생년월일 · 출생 연도', student.birthDate || student.birthYear)}${detailItem('이메일', student.email)}${detailItem('주소', student.address)}${detailItem('등록일', fullDate(student.createdAt))}</div><div class="detail-actions">${badge(student.active === false ? '비활성 학생' : '활성 학생', student.active === false ? 'gray' : 'green')}${badge(student.consent?.voice ? '음성 활용 동의' : '음성 동의 없음', student.consent?.voice ? 'green' : 'gray')}</div>${student.note ? `<p class="section-caption">코칭 메모</p><p class="help" style="white-space:pre-wrap">${e(student.note)}</p>` : ''}<div class="detail-actions">${button('학생 정보 수정', 'student-edit', id)}${button('수업·출석·횟수 관리', 'student-operate', id, 'secondary')}${student.active !== false ? button(`${icon('qr')}출석 QR`, 'qr-issue', id) + button(`${icon('studio')}음성 검사`, 'studio-student', id, 'primary') : ''}</div><p class="section-caption">직접 입력된 성격 점수</p><div class="personality-score-grid">${[['E','외향성'],['C','성실성'],['A','우호성'],['N','정서 민감성'],['O','개방성'],['V','보컬 특성']].map(([key,label]) => `<div><small>${label} ${key}</small><strong>${scores[key] !== undefined && scores[key] !== null && scores[key] !== '' ? e(scores[key]) : '—'}</strong></div>`).join('')}</div><p class="section-caption">누적 음성 검사 · ${exams.length}건</p>${table(['검사 일시', '기본 주파수', 'HNR', '기록'], exams.map(exam => `<tr><td>${e(date(exam.createdAt))} ${e(time(exam.createdAt))}</td><td>${metric(exam, 'f0')} Hz</td><td>${metric(exam, 'hnr')} dB</td><td>${button('상세 지표', 'exam-detail', exam.id, 'small ghost')}</td></tr>`), '아직 저장된 음성 검사 기록이 없습니다.')}`, 'HEADQUARTERS STUDENT RECORD'); S.modalRoute = { type: 'hq-student', id };
 }
 function coachDetail(uid) {
   if (!owner()) return; const person = (S.hq?.staff || []).find(item => item.uid === uid); if (!person) return;
@@ -610,7 +694,14 @@ async function submitModal(event) {
       const payload = { name: values.name.trim(), instructorUid: values.instructorUid, phone: values.phone.trim(), guardianPhone: values.guardianPhone.trim(), birthYear: values.birthYear ? Number(values.birthYear) : '', birthDate: values.birthDate || '', email: (values.email || '').trim(), address: (values.address || '').trim(), reassignScheduled: fields.has('reassignScheduled'), note: values.note.trim(), consent, active: id ? values.active === 'true' : true };
       payload.personality = Object.fromEntries(['E','C','A','N','O','V'].filter(key => values[`score${key}`] !== '').map(key => [key, Number(values[`score${key}`])]));
       if (id) { payload.id = id; if (!admin()) { delete payload.instructorUid; delete payload.active; } } else payload.initialPack = fields.has('initialPack');
-      await mutate(id ? 'student.update' : 'student.create', payload, id ? '학생 정보를 저장했습니다.' : '학생을 등록했습니다.', { targetBranch: form.dataset.branchId || S.branchId });
+      const uid=S.session.staff.uid,branchId=form.dataset.branchId||S.branchId;
+      const saved=await mutate(id ? 'student.update' : 'student.create', payload, id ? '학생 정보를 저장했습니다.' : '학생을 등록했습니다.', { targetBranch: form.dataset.branchId || S.branchId });
+      if(uid===S.session?.staff?.uid&&(id||saved?.id)){
+        const key=id||saved.id;
+        try{savePreset(uid,{branchId,id:key},consent.voice&&consent.service?values.gender:'')}
+        catch{toast('학생 정보는 저장됐지만 기기에 음성 기준을 저장하지 못했습니다.',true)}
+        if(S.page==='studio'&&$('#studioStudent').value===key)await launchStudio(key,{reload:true});
+      }
     } else if (form.id === 'staffProfileForm') {
       const payload = { uid:id, expectedRevision:Number(form.dataset.revision), name:values.name.trim(), phone:values.phone.trim(), birthDate:values.birthDate || '', bank:{name:values.bankName.trim(),account:values.bankAccount.trim(),holder:values.bankHolder.trim()}, reason:(values.reason || '').trim() };
       if (owner() && form.querySelector('[name=branchIds]')) payload.branchIds = fields.getAll('branchIds');
@@ -635,7 +726,7 @@ async function submitModal(event) {
     else if (form.id === 'voidAttendanceForm') await mutate('attendance.void', { id, reason: values.reason.trim() }, '출석을 무효 처리했습니다.');
     else if (form.id === 'offlineForm') await mutate('payment.confirmOffline', { id, reference: values.reason.trim() }, '납부 확인을 기록하고 다음 수강권을 발급했습니다.');
     else if (form.id === 'paymentLinkForm') {
-      const url = new URL(values.paymentUrl); const hosts = config.firstpayAllowedHosts || ['pm.firstpay.co.kr'];
+      const url = new URL(values.paymentUrl); const hosts = config.firstpayAllowedHosts || ['pay.firstpay.co.kr'];
       if (url.protocol !== 'https:' || !hosts.includes(url.hostname) || url.username || url.password) throw new Error('허용된 FirstPay 주소의 HTTPS 결제 링크를 입력해 주세요.');
       await mutate('payment.link', { id, paymentUrl: url.href, amount: Number(values.amount) }, '결제 링크를 저장했습니다. 발송 상태는 별도로 확인해 주세요.');
     } else if (form.id === 'branchForm') {
@@ -703,7 +794,13 @@ async function handleAction(action, id, source) {
   }
   if (action === 'lesson-cancel') return confirmationForm('수업 취소', '수업을 취소하면 수강 횟수는 차감되지 않습니다. 취소 사유가 운영 기록에 남습니다.', 'cancelLessonForm', id, '수업 취소', { reason: true, danger: true });
   if (action === 'attendance-void' && admin()) return confirmationForm('출석 무효 처리', '잘못된 출석을 무효 처리합니다. 이미 차감된 수업은 수강권을 복원하며, 발송 또는 결제 완료된 요청과 충돌하면 처리할 수 없습니다.', 'voidAttendanceForm', id, '출석 무효 처리', { reason: true, danger: true });
-  if (action === 'payment-detail') return paymentDetail(id);
+  if (action === 'bill-pick' || action === 'bill-new' || action === 'payment-detail') {
+    if(S.busy)return;
+    if($('#modal').open)closeModal();
+    S.billId=action==='bill-new'?'':id;
+    if(S.page!=='payments'){navigate('payments');S.paymentFilter='all';}
+    render();if(matchMedia('(max-width:1050px)').matches)$('#billEditor')?.scrollIntoView({block:'start'});return;
+  }
   if (action === 'payment-offline' && admin()) { const payment = payments().find(item => item.id === id); return confirmationForm('직접 납부 확인', `${studentName(payment?.studentId)} 학생의 ${money(payment?.amount)} 납부를 실제로 확인한 경우에만 진행하세요. 처리하면 다음 4회 수강권이 발급되고 확인 근거가 운영 기록에 남습니다.`, 'offlineForm', id, '납부 확인 · 4회권 발급', { reason: true, confirm: true }); }
   if (action === 'staff-invite') return inviteForm();
   if (action === 'branch-new') return branchForm();
@@ -730,7 +827,7 @@ async function handleAction(action, id, source) {
   if (action === 'calendar-select-day') { S.calendarTrail.push({ date: S.calendarDate, mode: S.calendarMode, scrollY: window.scrollY }); S.calendarDate = id; S.calendarMode = 'day'; render(); window.scrollTo({ top: 0, behavior: 'instant' }); return; }
   if (action === 'calendar-back') { const previous = S.calendarTrail.pop(); if (previous) { S.calendarDate = previous.date; S.calendarMode = previous.mode; render(); window.scrollTo({ top: previous.scrollY, behavior: 'instant' }); } return; }
   if (action === 'attendance-packs' || action === 'attendance-checkins') { S.attendanceMode = action === 'attendance-packs' ? 'packs' : 'checkins'; return render(); }
-  if (action === 'payment-filter') { S.paymentFilter = id; return render(); }
+  if (action === 'payment-filter') { S.paymentFilter = id; S.billId='';return render(); }
   if (action === 'copy-qr' || action === 'copy-invite') {
     const value = action === 'copy-qr' ? $('#qrUrl')?.value : $('#invitationResult')?.textContent; if (!value) return;
     try { await navigator.clipboard.writeText(value); toast(action === 'copy-qr' ? '출석 링크를 복사했습니다.' : '초대 코드를 복사했습니다.'); } catch { if (action === 'copy-qr') $('#qrUrl')?.select(); toast('표시된 내용을 선택해 복사해 주세요.', true); } return;
@@ -757,8 +854,8 @@ $('#refreshButton').innerHTML = icon('refresh'); $('#refreshButton').addEventLis
 $('#pendingRetry').addEventListener('click', establishSession);
 function setPendingMode(mode) { document.querySelectorAll('[data-pending-mode]').forEach(button => button.classList.toggle('active', button.dataset.pendingMode === mode)); $('#applyForm').hidden = mode === 'branch'; $('#branchApplyForm').hidden = mode !== 'branch'; }
 document.querySelectorAll('[data-pending-mode]').forEach(button => button.addEventListener('click', () => setPendingMode(button.dataset.pendingMode)));
-$('#previewApplicant').addEventListener('click', async () => { if (!preview) return; setPendingMode('branch'); const { setPreviewRole } = await import('./auth.js?v=redirect-20260919'); await setPreviewRole('applicant'); });
-$('#pendingPreviewBack').addEventListener('click', async () => { if (!preview) return; const { setPreviewRole } = await import('./auth.js?v=redirect-20260919'); await setPreviewRole('owner'); });
+$('#previewApplicant').addEventListener('click', async () => { if (!preview) return; setPendingMode('branch'); const { setPreviewRole } = await import('./auth.js?v=parallel-20260911'); await setPreviewRole('applicant'); });
+$('#pendingPreviewBack').addEventListener('click', async () => { if (!preview) return; const { setPreviewRole } = await import('./auth.js?v=parallel-20260911'); await setPreviewRole('owner'); });
 $('#studioLaunch').addEventListener('click', () => launchStudio($('#studioStudent').value, { reload: true }).catch(error => toast(errorMessage(error), true)));
 window.addEventListener('tv:studio-select', event => { void launchStudio(event.detail?.studentId || '').catch(error => toast(errorMessage(error), true)); });
 window.addEventListener('tv:data-refresh', () => { if (S.session) refresh({ quiet: true }); });
@@ -777,7 +874,15 @@ $('#modalBody').addEventListener('change', event => {
     const proposal = readRescheduleProposal(form); $('#rescheduleSummary').textContent = rescheduleSummary(proposal.startAt, proposal.endAt);
   } catch { $('#rescheduleSummary').textContent = '변경할 날짜와 시간을 입력해 주세요.'; }
 });
-$('#mainContent').addEventListener('input', event => { if (event.target.id === 'studentSearch') { S.search = event.target.value; $('#studentTable').innerHTML = studentTable(); } else if (event.target.id === 'databaseSearch') { S.search = event.target.value; $('#databaseTable').innerHTML = databaseTable(); } else if (event.target.id === 'coachSearch') { S.coachSearch = event.target.value; $('#coachTable').innerHTML = coachTable(); } });
+let searchFrame;
+$('#mainContent').addEventListener('input',event=>{
+ const field=event.target,handlers={studentSearch:['search','#studentTable',studentTable],databaseSearch:['search','#databaseTable',databaseTable],coachSearch:['coachSearch','#coachTable',coachTable]};
+ if(!Object.hasOwn(handlers,field.id))return;
+ const [key,selector,draw]=handlers[field.id];S[key]=field.value;
+ cancelAnimationFrame(searchFrame);searchFrame=requestAnimationFrame(()=>{
+   const dst=$(selector);if(field.isConnected&&dst&&S.session)dst.innerHTML=draw();
+ });
+});
 $('#mainContent').addEventListener('change', event => { if (event.target.id === 'instructorFilter') { S.instructorFilter = event.target.value; render(); } else if (event.target.id === 'databaseBranch') { S.databaseBranch = event.target.value; if (!hqFilterStaff().some(person => person.uid === S.databaseInstructor)) S.databaseInstructor = ''; render(); } else if (event.target.id === 'databaseInstructor') { S.databaseInstructor = event.target.value; $('#databaseTable').innerHTML = databaseTable(); } else if (event.target.id === 'coachBranch') { S.coachBranch = event.target.value; render(); } });
 $('#modalBody').addEventListener('change', event => { if (event.target.id === 'lessonStudent') { const student = studentBy(event.target.value); if (student) $('#lessonInstructor').value = student.instructorUid; } });
 $('#claimForm').addEventListener('submit', async event => {
@@ -798,7 +903,7 @@ $('#branchApplyForm').addEventListener('submit', async event => {
 });
 $('#previewRole').addEventListener('change', async event => {
   if (!preview) return; const select = event.target; select.disabled = true;
-  try { const { setPreviewRole } = await import('./auth.js?v=redirect-20260919'); await setPreviewRole(select.value); } catch (error) { toast(errorMessage(error), true); } finally { select.disabled = false; }
+  try { const { setPreviewRole } = await import('./auth.js?v=parallel-20260911'); await setPreviewRole(select.value); } catch (error) { toast(errorMessage(error), true); } finally { select.disabled = false; }
 });
 document.querySelectorAll('[data-provider]').forEach(button => {
   button.addEventListener('click', async () => {
@@ -809,10 +914,10 @@ document.querySelectorAll('[data-provider]').forEach(button => {
 $('#todayDate').textContent = fullDate(Date.now());
 if (preview) {
   $('#previewApplicant').hidden = false; $('#pendingPreviewBack').hidden = false; $('#pendingPreviewNotice').hidden = false;
-  document.querySelector('[data-provider="google"]').textContent = '운영자 미리보기'; document.querySelector('[data-provider="apple"]').hidden = true;
-  $('#loginTitle').textContent = '운영 흐름 미리보기'; $('.login-description').textContent = '실제 로그인·발송이 아닌 로컬 기능 검증 화면입니다.';
+  document.querySelector('[data-provider="google"]').textContent = '테스트 스튜디오 열기'; document.querySelector('[data-provider="apple"]').hidden = true;
+  $('#loginTitle').textContent = '코칭 스튜디오 테스트'; $('.login-description').textContent = '예시 계정으로 3D 발성체크를 엽니다. 운영 데이터와 분리되어 있습니다.';
   $('.secure-label').textContent = '운영 흐름 미리보기 · 실제 로그인·발송 아님';
 }
 const branchDeepLink = new URLSearchParams(location.search).get('apply') === 'branch';
 if (branchDeepLink) setPendingMode('branch');
-try { if (preview && branchDeepLink) { const { setPreviewRole } = await import('./auth.js?v=redirect-20260919'); await setPreviewRole('applicant'); } await initAuth(onAuth); } catch (error) { clearPrivateState(); showScreen('loginScreen'); loginError(error); }
+try { if (preview && branchDeepLink) { const { setPreviewRole } = await import('./auth.js?v=parallel-20260911'); await setPreviewRole('applicant'); } await initAuth(onAuth); } catch (error) { clearPrivateState(); showScreen('loginScreen'); loginError(error); }

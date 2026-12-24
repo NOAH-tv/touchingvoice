@@ -1,5 +1,5 @@
 import { initAuth } from '../auth.js?v=parallel-20260911';
-import { call, config } from '../api.js?v=parallel-20260911';
+import { call, config } from '../api.js';
 import { establishContext, authorizedStudent, isParentMessage, postParent } from './context.js';
 
 let shutdown = null, appModule=null, authorizedContext=null, closed=false,suspended=false,resumeEpoch=0,suspendPromise=Promise.resolve();
@@ -81,14 +81,16 @@ async function authenticated() {
 }
 try {
   // Public shell only; protected assets and application execution remain gated.
-  const shellResponse = fetch('./app-shell.html?v=exam-spectrum-20261117').then(async response => {
+  const shellResponse = fetch('./app-shell.html?v=tv-1224').then(async response => {
     if (!response.ok) throw new Error('코칭 화면을 불러오지 못했습니다.');
     return response.text();
   });
   shellResponse.catch(() => {});
   
   const [user,selected]=await Promise.all([authenticated(),selection()]);
-  const context=await call('studio.context',{studentId:selected.studentId},selected.branchId);
+  let request;
+  if(parent!==window&&document.referrer.startsWith(location.origin+'/'))request=parent.takeOpeningContext?.(window,selected.branchId,selected.studentId);
+  const context=await (request||call('studio.context',{studentId:selected.studentId},selected.branchId));
   if (!context?.staff || context.staff.uid!==user.uid) throw new Error('승인된 강사 계정이 필요합니다.');
   const student=validateSelection(context,selected);
   if (closed) throw new Error('코칭 연결이 종료되었습니다.');
@@ -102,9 +104,9 @@ try {
     if(node.tagName==='SCRIPT') {if(document.querySelector('script[type="importmap"]'))continue;const map=document.createElement('script');map.type='importmap';map.textContent=node.textContent;document.head.append(map);}
     else document.head.append(document.importNode(node,true));
   }
-  const css=document.createElement('link');css.rel='stylesheet';css.href='./franchise.css?v=gender-click-20260913';document.head.append(css);
+  const css=document.createElement('link');css.rel='stylesheet';css.href='./franchise.css?v=tv-1224';document.head.append(css);
   document.body.replaceChildren(...Array.from(parsed.body.childNodes, node=>document.importNode(node,true)));
-  const app=await import('./src/app.js?v=exam-spectrum-20261117');appModule=app;shutdown=app.shutdownStudio;
+  const app=await import('./src/studio.1224.js');appModule=app;shutdown=app.shutdownStudio;
   if(closed){await shutdown?.();throw new Error('코칭 연결이 종료되었습니다.');}
   if(suspended)await suspend();
   document.documentElement.style.visibility=suspended?'hidden':'';document.title='터칭보이스 · 코칭 스튜디오';

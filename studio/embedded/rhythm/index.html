@@ -232,7 +232,7 @@ body[data-screen="play"] #playScreen .game-hud,body[data-screen="play"] .zone-hu
 body[data-screen="play"] .zone-segment.active{box-shadow:none}
 body[data-screen="play"] .zone-segment.active b{color:var(--zone);text-shadow:none}
 </style>
-<link rel="stylesheet" href="embed.css?v=practice-20260911">
+<link rel="stylesheet" href="embed.css?v=tv-1224">
 </head>
 <body data-screen="library">
 <div id="app">
@@ -380,7 +380,7 @@ body[data-screen="play"] .zone-segment.active b{color:var(--zone);text-shadow:no
       <div class="score-hud">
         <div class="time-block" id="hudTime">0:00 / 0:00</div>
         <div class="score-block"><b id="hudScore">000,000</b><span>SCORE</span></div>
-        <button class="window-mode-button" id="windowModeButton" type="button" aria-label="일시정지하고 창으로 돌아가기">창으로 ↙</button>
+        
         <button class="icon-button" id="guideButton" aria-label="가이드 음 켜기 또는 끄기">♪</button>
       </div>
     </div>
@@ -455,8 +455,8 @@ body[data-screen="play"] .zone-segment.active b{color:var(--zone);text-shadow:no
 </div>
 
 <script src="access.js"></script>
-<script src="host-bridge.js?v=monitor-fix-20260913"></script>
-<script src="presentation.js"></script>
+<script src="host-bridge.js?v=tv-1224"></script>
+<script src="presentation.js?v=tv-1224"></script>
 <script>
 'use strict';
 if(!rhythmAccess.canBoot)throw new Error('코칭 스튜디오 로그인이 필요합니다.');
@@ -1068,7 +1068,9 @@ function fmtTime(sec){sec=Math.max(0,Number(sec)||0);return Math.floor(sec/60)+'
 function noteName(midi,withSolfege=false){if(!Number.isFinite(midi))return '—';const m=Math.round(midi),oct=Math.floor(m/12)-1,name=NOTE_NAMES[(m%12+12)%12]+oct;return withSolfege?name+' · '+SOLFEGE[(m%12+12)%12]:name}
 function midiHz(m){return 440*Math.pow(2,(m-69)/12)}
 function showToast(message){const el=$('toast');el.textContent=message;el.classList.add('on');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove('on'),3200)}
-function showScreen(id){if(id!=='playScreen')rhythmPresentation.collapse();document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('on',el.id===id));document.body.dataset.screen=id.replace('Screen','');menuArtwork.dirty=true}
+function showScreen(id){if(id!=='playScreen')rhythmPresentation.collapse();document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('on',el.id===id));document.body.dataset.screen=id.replace('Screen','');
+ if(parent!==window)parent.postMessage({type:'tv-roll-visible',playing:id==='playScreen'&&!state.session?.challenge},location.origin);
+ menuArtwork.dirty=true}
 function setSwitch(el,on){el.classList.toggle('on',on);el.setAttribute('aria-checked',String(on))}
 
 async function initCatalog(){
@@ -1077,7 +1079,7 @@ async function initCatalog(){
   await hostBridge.waitForProfile();
   let tracks;
   try{
-    const response=await fetch(TRACK_ROOT+'tracks-manifest.json',{cache:'no-cache'});if(!response.ok)throw new Error('manifest');
+    const response=await fetch(TRACK_ROOT+'tracks-manifest.json?v=tv-1224');if(!response.ok)throw new Error('manifest');
     const manifest=await response.json();if(!Array.isArray(manifest.tracks)||!manifest.tracks.length)throw new Error('empty manifest');
     tracks=manifest.tracks.map(item=>{const meta=FALLBACK_TRACKS.find(x=>x.id===item.id)||{};return Object.assign({},meta,item,{source:'url',base:manifest.base||TRACK_BASE})});state.catalogName='트랙테스트 · 자동 연결';
   }catch(error){tracks=FALLBACK_TRACKS.map(item=>Object.assign({},item,{source:'url',base:TRACK_BASE}));state.catalogName=location.protocol==='file:'?'내장 목록 · 폴더 연결 필요':'내장 목록'}
@@ -1127,6 +1129,7 @@ async function getArrayBuffer(track,kind,file){
   const response=await fetch(trackFileUrl(track,file));if(!response.ok)throw new Error(file+' 파일을 읽을 수 없습니다.');return response.arrayBuffer();
 }
 async function getTrackInfo(track){
+  if(track.details)return track.details;
   if(track.source==='file'){if(!track.infoFile)return {};try{return JSON.parse(await track.infoFile.text())}catch(e){return {}}}
   try{const response=await fetch(trackFileUrl(track,track.info||'트랙정보.json'),{cache:'no-cache'});return response.ok?await response.json():{}}catch(e){return {}}
 }
@@ -1176,7 +1179,8 @@ function warmNextTrack(track){
   clearTimeout(nextTrackWarmTimer);
   const epoch=trackCacheEpoch;
   nextTrackWarmTimer=setTimeout(()=>{
-    if(epoch!==trackCacheEpoch||document.hidden||!hostBridge.authorized)return;
+    if(epoch!==trackCacheEpoch||document.hidden||!hostBridge.authorized||navigator.connection?.saveData||
+       (window.frameElement && !window.frameElement.getClientRects().length))return;
     const visible=visibleTracks();
     const next=visible[visible.indexOf(track)+1];
     if(!next||next.source==='file')return;
@@ -1254,19 +1258,51 @@ async function startMicrophone(startToken){
   const source=ensureAudioContext().createMediaStreamSource(state.micStream),highpass=state.audioCtx.createBiquadFilter();highpass.type='highpass';highpass.frequency.value=70;const boost=state.audioCtx.createGain();boost.gain.value=4;state.micAnalyser=state.audioCtx.createAnalyser();state.micAnalyser.fftSize=4096;state.micAnalyser.smoothingTimeConstant=.12;state.micBuffer=new Float32Array(state.micAnalyser.fftSize);source.connect(highpass).connect(boost).connect(state.micAnalyser);state.micNodes=[source,highpass,boost];state.pitchHistory=[];
 }
 function stopMicrophone(){if(state.micStream)state.micStream.getTracks().forEach(track=>track.stop());state.micStream=null;state.micAnalyser=null;state.micBuffer=null;state.pitchHistory=[];for(const node of state.micNodes||[])try{node.disconnect()}catch{}state.micNodes=[]}
+let studentPitch=null;
+function liveLesson(){return hostBridge.embedded&&['connected','recording'].includes(window.top.document.body.dataset.call);}
+function showLessonInput(){
+  const on=liveLesson(),button=document.querySelector('.mode-button[data-mode=voice] span');
+  if(button)button.textContent=on?'학생 목소리로 훈련':'내 목소리로 도전';
+  if(on){
+    $('setupNote').textContent='화상 레슨 · 학생 마이크 기준 · 통신 지연에 따라 점수가 달라질 수 있어요.';
+    $('cameraButton').disabled=true;$('challengePanel').hidden=true;
+  }else if(!state.session&&!state.starting){
+    $('cameraButton').disabled=false;refreshChallengeUI();setMode(state.mode);
+  }
+}
+if(hostBridge.embedded){
+  const watchLesson=new MutationObserver(showLessonInput);
+  watchLesson.observe(window.top.document.body,{attributes:true,attributeFilter:['data-call']});
+  window.addEventListener('pagehide',()=>watchLesson.disconnect(),{once:true});
+  if(liveLesson())queueMicrotask(showLessonInput);
+}
+window.addEventListener('message',e=>{
+  if(e.origin!==location.origin||(e.source!==parent&&e.source!==window.top))return;
+  const m=e.data;
+  if(m?.type==='tv-student-pitch'&&Number.isFinite(m.hz)&&Number.isFinite(m.rms)&&Number.isFinite(m.confidence)){
+    studentPitch={hz:m.hz,rms:m.rms,confidence:m.confidence,at:performance.now()};
+  }
+  if(m?.type==='tv-lesson-ended'&&state.session?.remoteLesson){
+    studentPitch=null;void hostBridge.stop('call-ended');
+  }
+});
 function detectPitch(){
+  if(state.session?.remoteLesson){
+    const latest=studentPitch&&performance.now()-studentPitch.at<500?studentPitch:{hz:0,rms:0,confidence:0};
+    state.lastRms=latest.rms;return latest;
+  }
   const analyser=state.micAnalyser,buffer=state.micBuffer;if(!analyser||!buffer)return {hz:0,confidence:0,rms:0};analyser.getFloatTimeDomainData(buffer);const n=buffer.length;let rms=0;for(let i=0;i<n;i++)rms+=buffer[i]*buffer[i];rms=Math.sqrt(rms/n);state.lastRms=rms;if(rms<.0015)return {hz:0,confidence:0,rms};
   const sampleRate=state.audioCtx.sampleRate,settings=hostBridge.pitchSettings,detector=state.session?.hostRun?.detectPitch;if(detector){const p=detector(buffer,sampleRate,settings);return {hz:p.clarity>=.7&&p.f0>=settings.pitchFloor&&p.f0<=settings.pitchCeiling?p.f0:0,confidence:p.clarity,rms:p.rms};}const minLag=Math.max(2,Math.floor(sampleRate/settings.pitchCeiling)),maxLag=Math.min(Math.floor(sampleRate/settings.pitchFloor),n/2);let bestLag=0,best=-1;
   for(let lag=minLag;lag<=maxLag;lag++){let corr=0,e0=0,e1=0;for(let i=0;i<n-lag;i+=2){const a=buffer[i],b=buffer[i+lag];corr+=a*b;e0+=a*a;e1+=b*b}const value=corr/Math.sqrt(e0*e1+1e-12);if(value>best){best=value;bestLag=lag}}
   if(best<.36||!bestLag)return {hz:0,confidence:best,rms};let hz=sampleRate/bestLag;state.pitchHistory.push(hz);if(state.pitchHistory.length>3)state.pitchHistory.shift();const sorted=[...state.pitchHistory].sort((a,b)=>a-b);hz=sorted[Math.floor(sorted.length/2)];return {hz,confidence:best,rms};
 }
 
-function setMode(mode){if(state.starting||state.session||state.finalizing)return;if(mode!=='voice'&&mode!=='demo')return;state.mode=mode;if(mode==='demo')stopChallengeCamera(true);document.querySelectorAll('.mode-button').forEach(x=>x.classList.toggle('active',x.dataset.mode===mode));setStartReady(Boolean(state.asset));$('setupNote').textContent=isStageChallenge()?'이어폰을 끼면 반주와 목소리가 더 깨끗하게 녹음됩니다.':mode==='voice'?'유선 이어폰을 사용하면 음정 판정이 가장 정확합니다.':'마이크 없이 실제 MIDI 피아노롤과 오디오 싱크를 확인합니다.'}
+function setMode(mode){if(state.starting||state.session||state.finalizing)return;if(mode!=='voice'&&mode!=='demo')return;state.mode=mode;if(mode==='demo')stopChallengeCamera(true);document.querySelectorAll('.mode-button').forEach(x=>x.classList.toggle('active',x.dataset.mode===mode));setStartReady(Boolean(state.asset));$('setupNote').textContent=isStageChallenge()?'이어폰을 끼면 반주와 목소리가 더 깨끗하게 녹음됩니다.':mode==='voice'?(liveLesson()?'학생 마이크 기준 · 통신 지연에 따라 점수가 달라질 수 있어요.':'유선 이어폰을 사용하면 음정 판정이 가장 정확합니다.'):'마이크 없이 실제 MIDI 피아노롤과 오디오 싱크를 확인합니다.'}
 
-function isStageChallenge(){return Boolean(state.mode==='voice'&&challenge.enabled&&state.selected&&state.selected.category==='Stage Mission')}
+function isStageChallenge(){return Boolean(!liveLesson()&&state.mode==='voice'&&challenge.enabled&&state.selected&&state.selected.category==='Stage Mission')}
 function refreshChallengeUI(){
   const stage=state.selected&&state.selected.category==='Stage Mission',live=challenge.stream&&challenge.stream.getVideoTracks().some(t=>t.readyState==='live');
-  $('challengePanel').hidden=!stage;$('cameraPreview').hidden=!live;$('cameraButton').classList.toggle('on',Boolean(live));$('cameraButton').textContent=challenge.requesting?'권한 요청 중 · 취소':live?'카메라 켜짐 · 끄기':'카메라 켜고 챌린지 준비';
+  $('challengePanel').hidden=!stage||liveLesson();$('cameraPreview').hidden=!live;$('cameraButton').classList.toggle('on',Boolean(live));$('cameraButton').textContent=challenge.requesting?'권한 요청 중 · 취소':live?'카메라 켜짐 · 끄기':'카메라 켜고 챌린지 준비';
   $('cameraStatus').textContent=challenge.requesting?'브라우저의 카메라 접근을 허용해 주세요.':live?'얼굴 위치를 확인한 뒤 시작하세요. 녹화에는 반주와 목소리가 함께 담깁니다.':'카메라를 켠 뒤 시작하면 녹화됩니다. 카메라 없이도 연습할 수 있어요.';setStartReady(Boolean(state.asset));
 }
 function mediaErrorMessage(error){return ({NotAllowedError:'카메라·마이크 권한을 허용해 주세요. 주소창의 사이트 권한에서 변경할 수 있어요.',NotFoundError:'연결된 카메라 또는 마이크를 찾지 못했습니다.',NotReadableError:'카메라·마이크를 다른 앱에서 사용 중인지 확인해 주세요.',OverconstrainedError:'이 카메라에서는 요청한 영상 설정을 사용할 수 없습니다.'})[error&&error.name]||(error&&error.message)||'카메라 연결을 확인해 주세요.'}
@@ -1360,11 +1396,19 @@ function makeGameNotes(asset,mode){
   if(mode==='voice'){for(let i=0;i<notes.length-1;i++){const a=notes[i],b=notes[i+1],overlap=a.end-b.t;if(overlap>0&&overlap<.18&&b.t>a.t){a.end=b.t-.01;a.dur=Math.max(.06,a.end-a.t)}}}return notes;
 }
 async function startGame(){
-  if(!state.asset||state.session||state.starting||state.finalizing||hostBridge.stopping||challenge.requesting)return;rhythmPresentation.enter();state.starting=true;const token=state.startToken=(state.startToken||0)+1,button=$('startButton');button.disabled=true;$('startLabel').textContent='무대 준비 중';$('cancelStart').hidden=false;const withCamera=isStageChallenge(),hostRun=hostBridge.snapshot(state.mode);$('clipPreview').pause();
+  if(hostBridge.embedded&&window.top.document.body.dataset.call==='connecting'){showToast('학생이 레슨에 입장한 뒤 시작하세요.');return;}
+  if(!state.asset||state.session||state.starting||state.finalizing||hostBridge.stopping||challenge.requesting)return;state.starting=true;const token=state.startToken=(state.startToken||0)+1,button=$('startButton');button.disabled=true;$('startLabel').textContent='무대 준비 중';$('cancelStart').hidden=false;const remoteLesson=liveLesson(),withCamera=!remoteLesson&&isStageChallenge(),hostRun=hostBridge.snapshot(state.mode);
+  hostRun.remoteLesson=remoteLesson;$('clipPreview').pause();
   try{
-    const audioCtx=ensureAudioContext();const resumePromise=audioCtx.resume();await hostBridge.requestStart(hostRun);if(token!==state.startToken)return;await resumePromise;await hostBridge.prepareMetrics(hostRun);if(token!==state.startToken)return;if(withCamera&&!await openChallengeCamera())return;if(state.mode==='voice'||withCamera)await startMicrophone(token);if(token!==state.startToken)return;if(withCamera&&(!challenge.stream||!challenge.stream.getVideoTracks().some(t=>t.readyState==='live')))throw new Error('카메라 연결이 끊겼습니다. 다시 켜고 시작해 주세요.');const notes=makeGameNotes(state.asset,state.mode),master=audioCtx.createGain(),compressor=audioCtx.createDynamicsCompressor();master.gain.value=.9;compressor.threshold.value=-8;compressor.knee.value=16;compressor.ratio.value=4;master.connect(compressor).connect(audioCtx.destination);
+    const audioCtx=ensureAudioContext();const resumePromise=audioCtx.resume();await hostBridge.requestStart(hostRun);if(token!==state.startToken)return;await resumePromise;await hostBridge.prepareMetrics(hostRun);if(token!==state.startToken)return;if(withCamera&&!await openChallengeCamera())return;if(remoteLesson&&!liveLesson())throw Error('레슨이 종료됐습니다.');
+    if(!remoteLesson&&(state.mode==='voice'||withCamera))await startMicrophone(token);if(token!==state.startToken)return;if(withCamera&&(!challenge.stream||!challenge.stream.getVideoTracks().some(t=>t.readyState==='live')))throw new Error('카메라 연결이 끊겼습니다. 다시 켜고 시작해 주세요.');const notes=makeGameNotes(state.asset,state.mode),master=audioCtx.createGain(),compressor=audioCtx.createDynamicsCompressor();master.gain.value=.9;compressor.threshold.value=-8;compressor.knee.value=16;compressor.ratio.value=4;master.connect(compressor).connect(audioCtx.destination);
     const startAt=audioCtx.currentTime+2.4,sources=[];state.asset.audioBuffers.forEach(item=>{const source=audioCtx.createBufferSource();source.buffer=item.buffer;source.connect(master);sources.push(source)});const totalDuration=Math.max(state.asset.duration,...state.asset.audioBuffers.map(x=>x.buffer.duration));
     state.session={status:'starting',mode:state.mode,notes,master,compressor,sources,guideNodes:[],guideGain:null,startAt,totalDuration,minMidi:state.asset.minMidi,maxMidi:state.asset.maxMidi,bpm:state.asset.bpm,track:state.selected,score:0,perfect:0,great:0,good:0,miss:0,combo:0,maxCombo:0,accuracyPoints:0,judged:0,currentPitch:0,currentMidi:null,displayMidi:null,currentCents:0,pitchConfidence:0,lastHud:0,lastTarget:null,zoneSignature:'',pitchTrail:[],particles:[],laneFlash:[0,0,0,0],shake:0,flash:0};
+    state.session.remoteLesson=remoteLesson;
+    if(remoteLesson){
+      const send=audioCtx.createMediaStreamDestination();compressor.connect(send);state.session.backing=send.stream;
+      window.top.dispatchEvent(new CustomEvent('tv:backing',{detail:{window,stream:send.stream}}));
+    }
     state.session.challenge=withCamera;state.session.hostRun=hostRun;await hostBridge.attachMicrophone(state.session);if(token!==state.startToken){await hostBridge.stopRaw(state.session);cleanupSession();return;}
     // Begin the full countdown only after lossless input acknowledges readiness.
     state.session.startAt=audioCtx.currentTime+2.4;hostRun.startedAt=new Date(Date.now()+2400).toISOString();state.session.status='playing';for(const source of sources)source.start(state.session.startAt);
@@ -1443,8 +1487,10 @@ function updateParticles(s){
 }
 
 async function pauseGame(automatic=false){const s=state.session;if(!s||s.status!=='playing')return;s.status='paused';hostBridge.pause(s);if(challenge.recorder&&challenge.recorder.state==='recording'&&!challenge.recorder.pause()){challenge.error='일시정지 오류로 여기까지의 녹화를 종료했습니다.';challenge.recorder.stop().catch(()=>{});showToast(challenge.error)}$('recordingLabel').textContent='PAUSED';await state.audioCtx.suspend();if(state.session!==s||s.status!=='paused')return;$('pauseMessage').innerHTML=automatic?'화면을 벗어나 음악과 녹화를 멈췄습니다.<br>버튼을 눌러 같은 지점에서 이어가세요.':s.challenge?'음악과 영상 녹화가 함께 멈췄습니다.<br>쉬는 시간은 영상에 포함되지 않아요.':'음악과 게임 시간이 함께 멈췄습니다.<br>준비되면 같은 지점에서 이어갈 수 있어요.';$('pauseOverlay').classList.add('on')}
-async function resumeGame(){const s=state.session;if(!s||s.status!=='paused')return;const micReady=state.micStream&&state.micStream.getAudioTracks().some(t=>t.readyState==='live'&&!t.muted),cameraReady=challenge.stream&&challenge.stream.getVideoTracks().some(t=>t.readyState==='live'&&!t.muted);if((s.challenge&&(!cameraReady||!micReady))||(s.mode==='voice'&&!micReady)){showToast(s.challenge?'카메라·마이크가 끊겼습니다. 여기까지 영상을 저장한 뒤 다시 시작해 주세요.':'마이크 연결이 끊겼습니다. 트랙 선택으로 나간 뒤 다시 시작해 주세요.');return}rhythmPresentation.enter();try{await state.audioCtx.resume()}catch(error){rhythmPresentation.collapse();showToast('음악을 다시 시작하지 못했습니다. 이어하기를 다시 눌러 주세요.');return}if(state.session!==s||s.status!=='paused')return;if(challenge.recorder&&challenge.recorder.state==='paused'&&!challenge.recorder.resume()){await state.audioCtx.suspend();showToast('녹화를 재개하지 못했습니다. 여기까지 영상을 저장해 주세요.');return}$('recordingLabel').textContent=challenge.recorder&&challenge.recorder.state==='stopped'?'녹화 종료':'REC';s.status='playing';hostBridge.resume(s);$('pauseOverlay').classList.remove('on')}
-function cleanupSession(){const s=state.session;if(s){s.sources.forEach(node=>{try{node.stop();node.disconnect()}catch(e){}});s.guideNodes.forEach(node=>{try{node.stop();node.disconnect()}catch(e){}});try{s.master.disconnect();s.compressor.disconnect();if(s.recordingDelay)s.recordingDelay.disconnect();if(s.guideGain)s.guideGain.disconnect()}catch(e){}}stopMicrophone();stopChallengeCamera();state.session=null;setGlassMode(false);$('pauseOverlay').classList.remove('on')}
+async function resumeGame(){const s=state.session;if(!s||s.status!=='paused')return;const micReady=(s.remoteLesson&&liveLesson())||state.micStream&&state.micStream.getAudioTracks().some(t=>t.readyState==='live'&&!t.muted),cameraReady=challenge.stream&&challenge.stream.getVideoTracks().some(t=>t.readyState==='live'&&!t.muted);if((s.challenge&&(!cameraReady||!micReady))||(s.mode==='voice'&&!micReady)){showToast(s.challenge?'카메라·마이크가 끊겼습니다. 여기까지 영상을 저장한 뒤 다시 시작해 주세요.':'마이크 연결이 끊겼습니다. 트랙 선택으로 나간 뒤 다시 시작해 주세요.');return}try{await state.audioCtx.resume()}catch(error){rhythmPresentation.collapse();showToast('음악을 다시 시작하지 못했습니다. 이어하기를 다시 눌러 주세요.');return}if(state.session!==s||s.status!=='paused')return;if(challenge.recorder&&challenge.recorder.state==='paused'&&!challenge.recorder.resume()){await state.audioCtx.suspend();showToast('녹화를 재개하지 못했습니다. 여기까지 영상을 저장해 주세요.');return}$('recordingLabel').textContent=challenge.recorder&&challenge.recorder.state==='stopped'?'녹화 종료':'REC';s.status='playing';hostBridge.resume(s);$('pauseOverlay').classList.remove('on')}
+function cleanupSession(){const s=state.session;if(s){
+ if(s.backing){window.top.dispatchEvent(new CustomEvent('tv:backing',{detail:{window,stream:null}}));s.backing.getTracks().forEach(t=>t.stop());}
+ s.sources.forEach(node=>{try{node.stop();node.disconnect()}catch(e){}});s.guideNodes.forEach(node=>{try{node.stop();node.disconnect()}catch(e){}});try{s.master.disconnect();s.compressor.disconnect();if(s.recordingDelay)s.recordingDelay.disconnect();if(s.guideGain)s.guideGain.disconnect()}catch(e){}}stopMicrophone();stopChallengeCamera();state.session=null;setGlassMode(false);$('pauseOverlay').classList.remove('on')}
 async function quitGame(){
   rhythmPresentation.collapse();
   if(state.session){await finishGame(true,{returnToLibrary:!state.session.challenge});return}
@@ -1485,7 +1531,7 @@ function showResult(result){
   let isBest=false;if(result.mode!=='demo'&&!result.partial&&!result.fromHistory){const key='tvRhythmBest:'+(result.profileId||'local')+':'+result.track.id,old=readNumber(key,0,0,1e12);if(result.score>old){save(key,result.score);isBest=true}}$('newBest').classList.toggle('on',isBest);showScreen('resultScreen');
 }
 
-const canvas=$('gameCanvas'),gfx=canvas.getContext('2d',{alpha:false});let CW=0,CH=0,DPR=1,stars=[];
+const canvas=$('gameCanvas'),gfx=canvas.getContext('2d',{alpha:true});let CW=0,CH=0,DPR=1,stars=[];
 function resizeCanvas(){DPR=Math.min(window.devicePixelRatio||1,2);const glass=document.body.classList.contains('glass-mode');CW=glass?Math.min(window.innerWidth,window.innerHeight*9/16):window.innerWidth;CH=glass?CW*16/9:window.innerHeight;document.body.style.setProperty('--stage-width',CW+'px');document.body.style.setProperty('--stage-height',CH+'px');document.body.style.setProperty('--stage-top',Math.max(0,(window.innerHeight-CH)/2)+'px');canvas.width=Math.round(CW*DPR);canvas.height=Math.round(CH*DPR);canvas.style.width=CW+'px';canvas.style.height=CH+'px';gfx.setTransform(DPR,0,0,DPR,0,0);const count=REDUCED_MOTION?30:Math.min(95,Math.round(CW*CH/14000));stars=Array.from({length:count},()=>({x:Math.random(),y:Math.random()*.58,size:.4+Math.random()*1.5,speed:.25+Math.random(),phase:Math.random()*6.28}))}
 function rollGeometry(session){
   const mobile=CW<680,glass=session&&session.challenge,top=glass?CH*.38:Math.max(mobile?132:100,CH*(mobile?.16:.14)),bottom=glass?CH*.79:Math.max(top+72,CH-(session&&session.mode==='voice'?(mobile?158:174):(mobile?88:94))),keyLeft=mobile?7:18,keyRight=mobile?54:82,judgeX=keyRight+(mobile?27:58),right=CW-(mobile?10:24),low=Math.floor(session&&Number.isFinite(session.minMidi)?session.minMidi:48)-2,high=Math.ceil(session&&Number.isFinite(session.maxMidi)?session.maxMidi:72)+2,rows=high-low+1,rowH=(bottom-top)/rows,look=state.lookAhead||(mobile?5:6.5),speed=(right-judgeX)/look;
@@ -1553,7 +1599,7 @@ function stageDrawNoteSprite(g,sprite,x,y,w,h){
 /* Static piano surface is rasterized only on resize, range, or camera changes. */
 const FLAT_ROLL_CACHE={key:'',surface:null,builds:0};
 function flatRollSurface(session,r){
-  const camera=Boolean(session&&session.challenge),key=[CW,CH,DPR,r.top,r.bottom,r.low,r.high,camera].join('|');
+  const camera=Boolean(session&&(session.challenge||hostBridge.embedded)),key=[CW,CH,DPR,r.top,r.bottom,r.low,r.high,camera].join('|');
   if(FLAT_ROLL_CACHE.key===key&&FLAT_ROLL_CACHE.surface)return FLAT_ROLL_CACHE.surface;
   const surface=document.createElement('canvas');surface.width=canvas.width;surface.height=canvas.height;
   const g=surface.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
@@ -1591,6 +1637,7 @@ function flatRollSurface(session,r){
 }
 function drawBackdrop(time,session){
   const r=rollGeometry(session);
+  gfx.clearRect(0,0,CW,CH);
   if(session&&session.challenge){gfx.fillStyle='#0D0A13';gfx.fillRect(0,0,CW,CH);drawCameraCover(gfx,$('cameraSource'),0,0,CW,CH)}
   gfx.drawImage(flatRollSurface(session,r),0,0,CW,CH);
 }
@@ -1769,7 +1816,7 @@ setSwitch($('guideSwitch'),state.guideOn);setSwitch($('octaveSwitch'),state.octa
 $('guideSwitch').addEventListener('click',()=>{state.guideOn=!state.guideOn;save('tvGuide',state.guideOn);setSwitch($('guideSwitch'),state.guideOn)});
 $('octaveSwitch').addEventListener('click',()=>{state.octaveFree=!state.octaveFree;save('tvOctaveFree',state.octaveFree);setSwitch($('octaveSwitch'),state.octaveFree)});
 $('micSelect').addEventListener('pointerdown',()=>{if($('micSelect').options.length<=1)refreshMicrophones()},{once:true});
-$('windowModeButton').addEventListener('click',()=>rhythmPresentation.leave());
+
 $('hudPause').addEventListener('click',()=>pauseGame(false));$('resumeButton').addEventListener('click',resumeGame);$('quitButton').addEventListener('click',quitGame);
 $('guideButton').addEventListener('click',()=>{
   state.guideOn=!state.guideOn;save('tvGuide',state.guideOn);$('guideButton').style.opacity=state.guideOn?1:.4;setSwitch($('guideSwitch'),state.guideOn);

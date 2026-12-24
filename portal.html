@@ -2,13 +2,23 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
+  <meta name="tv-release" content="studio-1224">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js" crossorigin>
+  <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js" crossorigin>
+  <link rel="modulepreload" href="./app.js?v=tv-1224">
+  <link rel="modulepreload" href="./student-preset.js">
+  <link rel="modulepreload" href="./core-metrics.js?v=core-summary-20260910">
+  
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#120a22">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="noindex, nofollow">
-  <title>터칭보이스 · 로그인</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="modulepreload" href="./auth.js?v=parallel-20260911"><link rel="modulepreload" href="./config.js"><link rel="modulepreload" href="./api.js"><link rel="icon" href="./studio/assets/icon.svg"><title>터칭보이스 · 로그인</title>
+  <link rel="stylesheet" href="./style.css?v=tv-1224">
   <link rel="stylesheet" href="./notifications.css">
+<link rel="stylesheet" href="./lesson.css"><link rel="stylesheet" href="./billing.css">
 </head>
 <body>
   <div id="bootState" class="boot-state" role="status"><img class="brand-logo boot-logo" src="./assets/logo.png" alt="터칭보이스" width="180" height="57"><p>안전하게 연결하고 있습니다.</p><span class="loading-line"></span></div>
@@ -24,8 +34,8 @@
       </div>
       <button id="previewApplicant" class="button ghost full" hidden>미승인 지점 가입 신청 보기</button>
       <p id="loginError" class="inline-error" role="alert" hidden></p>
-      <p class="login-note">처음 방문하셨나요?<br>관리자에게 받은 초대 코드는 로그인 후 입력할 수 있습니다.</p>
-      <a class="home-link" href="./">← 터칭보이스 홈페이지</a>
+      <p class="login-note">처음 방문하셨나요?<br>관리자에게 받은 초대 코드는 로그인 후 입력할 수 있습니다.</p><a class="home-link" href="./">← 터칭보이스 홈페이지</a>
+      
       <div class="secure-label"><span aria-hidden="true">◈</span> 승인된 사용자만 접근할 수 있습니다</div>
     </div><p class="login-copyright">© TOUCHINGVOICE. ALL RIGHTS RESERVED.</p>
   </section>
@@ -34,7 +44,7 @@
       <div class="segmented pending-tabs"><button type="button" data-pending-mode="staff" class="active">강사 계정 신청</button><button type="button" data-pending-mode="branch">지점 가입 신청</button></div>
       <form id="applyForm"><label for="applicantName">가입 신청자 이름</label><input id="applicantName" name="name" required maxlength="80" placeholder="강사 또는 지점 관리자 이름"><button class="button primary full" type="submit">본사에 계정 승인 요청</button></form>
       <form id="branchApplyForm" hidden><div class="form-grid"><div class="span-2"><label for="applyBranchName">지점 이름</label><input id="applyBranchName" name="name" required maxlength="80" placeholder="신청할 지점 이름"></div><div class="span-2"><label for="applyBranchAddress">지점 주소</label><input id="applyBranchAddress" name="address" required maxlength="240" autocomplete="street-address" placeholder="도로명 주소와 상세 주소"></div><div><label for="applyContactName">담당자 이름</label><input id="applyContactName" name="contactName" required maxlength="80" autocomplete="name"></div><div><label for="applyContactPhone">담당자 연락처</label><input id="applyContactPhone" name="contactPhone" type="tel" required maxlength="30" autocomplete="tel" placeholder="010-0000-0000"></div><div class="span-2"><label for="applyBranchApplicant">계정 신청자 이름</label><input id="applyBranchApplicant" name="applicantName" required maxlength="80" placeholder="지점 관리자 계정으로 승인받을 이름"></div></div><p class="form-note">본사가 지점 정보와 담당자를 확인한 후 지점 관리자 계정을 승인합니다. 신청만으로 접근 권한이 생기지 않습니다.</p><p class="form-note">입력한 이름·지점 주소·연락처가 지점 가입 심사와 운영 연락을 위해 본사에 저장됩니다.</p><button class="button primary full" type="submit">정보 저장·지점 신청</button></form>
-      <div id="branchApplicationStatus"></div><details class="invitation-details"><summary>이미 초대 코드를 받았나요?</summary><form id="claimForm"><label for="inviteCode">초대 코드</label><input id="inviteCode" name="code" autocomplete="off" required maxlength="160" placeholder="본사가 발급한 초대 코드"><button class="button secondary full" type="submit">초대 수락</button></form></details><p id="pendingError" class="inline-error" role="alert" hidden></p><button id="pendingRetry" class="button ghost full">승인 상태 다시 확인</button><button class="button text full" data-action="logout">다른 계정으로 로그인</button><a class="home-link" href="./">← 터칭보이스 홈페이지</a><button id="pendingPreviewBack" class="button secondary full" hidden>본사 시안으로 돌아가기</button>
+      <div id="branchApplicationStatus"></div><details class="invitation-details"><summary>이미 초대 코드를 받았나요?</summary><form id="claimForm"><label for="inviteCode">초대 코드</label><input id="inviteCode" name="code" autocomplete="off" required maxlength="160" placeholder="본사가 발급한 초대 코드"><button class="button secondary full" type="submit">초대 수락</button></form></details><p id="pendingError" class="inline-error" role="alert" hidden></p><button id="pendingRetry" class="button ghost full">승인 상태 다시 확인</button><button class="button text full" data-action="logout">다른 계정으로 로그인</button><button id="pendingPreviewBack" class="button secondary full" hidden>본사 시안으로 돌아가기</button>
     </div>
   </section>
   <div id="portal" class="portal" hidden>
@@ -44,12 +54,40 @@
       <nav id="mainNav" aria-label="주 메뉴"></nav>
       <div class="sidebar-bottom"><span class="workspace-signal"><i></i><span id="workspaceStatus">접근 권한 확인됨</span></span><button data-page="settings" class="sidebar-settings" id="settingsNav"></button><div class="staff-card"><span id="staffAvatar" class="avatar"></span><span><strong id="staffName"></strong><small id="staffRole"></small></span><button data-action="logout" class="icon-button" title="로그아웃" aria-label="로그아웃">↗</button></div></div>
     </aside>
-    <div class="portal-body"><div id="previewNotice" class="preview-notice" hidden><span>운영 흐름 미리보기 · 실제 로그인·발송 아님</span><label for="previewRole">화면 역할</label><select id="previewRole"><option value="owner">본사 관리자</option><option value="manager">지점 관리자</option><option value="instructor">강사</option><option value="applicant">지점 가입 신청자</option></select></div><header class="topbar"><div class="breadcrumb">PARTNER WORKSPACE <span>/</span> <strong id="breadcrumbLabel">오늘의 운영</strong></div><div class="topbar-right"><span id="todayDate"></span><button id="refreshButton" class="icon-button" title="최신 정보 불러오기" aria-label="최신 정보 불러오기"></button><span class="topbar-divider"></span><span class="secure-chip">접근 승인됨</span></div></header><main id="mainContent" tabindex="-1"></main><section id="studioView" hidden><div class="studio-toolbar"><button class="button secondary" id="studioBack" data-action="studio-back">← 이전 화면</button><label for="studioStudent">검사 학생</label><select id="studioStudent"></select><button class="button primary" id="studioLaunch">스튜디오 열기</button></div><div id="studioMount"><div class="empty-state"><p>학생을 선택하고 스튜디오를 열어 주세요.</p><small>검사 기록은 선택한 학생과 지점에 연결됩니다.</small></div></div></section><footer class="workspace-footer"><span>TOUCHINGVOICE PARTNER</span><span id="lastSynced">서버 연결 중</span></footer></div>
+    <div class="portal-body"><div id="previewNotice" class="preview-notice" hidden><span>로컬 테스트 · 예시 계정</span><label for="previewRole">화면 역할</label><select id="previewRole"><option value="owner">본사 관리자</option><option value="manager">지점 관리자</option><option value="instructor">강사</option><option value="applicant">지점 가입 신청자</option></select></div><header class="topbar"><div class="breadcrumb">PARTNER WORKSPACE <span>/</span> <strong id="breadcrumbLabel">오늘의 운영</strong></div><div class="topbar-right"><span id="todayDate"></span><button id="refreshButton" class="icon-button" title="최신 정보 불러오기" aria-label="최신 정보 불러오기"></button><span class="topbar-divider"></span><span class="secure-chip">접근 승인됨</span></div></header><main id="mainContent" tabindex="-1"></main><section id="studioView" hidden><div class="studio-toolbar"><button class="button secondary" id="studioBack" data-action="studio-back">← 이전 화면</button><label for="studioStudent">검사 학생</label><select id="studioStudent"></select><button class="button primary" id="studioLaunch">스튜디오 열기</button><button class="button" disabled id="lessonToggle" aria-controls="lessonPanel" aria-expanded="false">Meet 레슨</button></div>
+
+<aside hidden id="lessonPanel" aria-label="실시간 화상 레슨">
+<button id="lessonClose" aria-label="패널 접기">×</button>
+<h2><small>TOUCHINGVOICE</small>Google Meet 레슨</h2>
+<form class="lesson-actions" id="lessonJoin">
+<a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer">새 회의 ↗</a>
+<input type="text" id="lessonCode" placeholder="회의 코드 또는 링크" aria-label="Meet 회의 코드 또는 링크" autocomplete="off" required>
+<button>참여 ↗</button></form>
+<p>Chrome에서 Google 계정으로 Meet에 참여하세요. 회의 링크는 Meet에서 학생에게 전달하세요.</p>
+<hr>
+<label><input type="checkbox" id="lessonAnalyze">참가자 모두에게 탭 화면 공유와 음성 분석 동의를 받았습니다.</label>
+<p>공유 창에서 <b>Chrome 탭 → Meet → 탭 오디오 공유</b>를 선택하세요. 다른 탭은 선택하지 마세요.</p>
+<button id="lessonConnect" class="lesson-primary" disabled>Meet 탭 연결</button>
+<div id="lessonLive" hidden>
+<video id="lessonVideo" autoplay muted playsinline aria-label="공유 중인 탭 미리보기"></video>
+<div class="lesson-meter"><div>기본 주파수<output id="lessonPitch">—</output></div><div>신호 레벨<output id="lessonDb">—</output></div></div>
+<canvas id="lessonWave" width="640" height="100" aria-label="공유한 탭의 오디오 파형"></canvas>
+<p>탭 전체 소리를 분석합니다. 한 사람씩 발성해 주세요. 3D 탭에서 음성 기준을 선택하면 모형도 반응합니다.</p>
+<button id="lessonDisconnect">공유 종료</button>
+<hr>
+<p id="lessonWho"></p>
+<label><input type="checkbox" id="lessonMic">내 마이크도 녹화에 포함</label>
+<label><input type="checkbox" id="lessonConsent">모든 참가자에게 이 탭의 영상·음성과 선택한 마이크의 녹화 및 이 기기 저장에 대한 동의를 받았습니다.</label>
+<button class="lesson-primary" id="lessonRecord" disabled>녹화 시작</button>
+<button id="lessonSave" class="lesson-stop" hidden>녹화 종료 및 저장</button>
+<p class="lesson-note">WebM · 기기에만 저장합니다. 파일 선택 시 약 2GB, 다운로드 방식은 약 256MB에서 자동 종료됩니다. 서버 업로드 없음.</p>
+</div><p role="status" id="lessonStatus"></p></aside>
+<div id="studioMount"><div class="empty-state"><p>학생을 선택하고 스튜디오를 열어 주세요.</p><small>검사 기록은 선택한 학생과 지점에 연결됩니다.</small></div></div></section><footer class="workspace-footer"><span>TOUCHINGVOICE PARTNER</span><span id="lastSynced">서버 연결 중</span></footer></div>
   </div>
   <dialog id="modal" aria-labelledby="modalTitle"><div class="modal-head"><div class="modal-heading"><button id="modalBack" class="button small ghost" type="button" hidden>← 이전 단계</button><div><p id="modalEyebrow" class="eyebrow"></p><h2 id="modalTitle"></h2></div></div><button id="modalClose" class="icon-button" aria-label="창 닫기">✕</button></div><div id="modalBody" class="modal-body"></div></dialog>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="./app.js?v=history-20260916"></script>
-  <script type="module" src="./studio-host.js?v=practice-20260911"></script>
+  <script type="module" src="./app.js?v=tv-1224"></script>
+  <script type="module" src="./studio-host.js?v=tv-1224"></script>
   <script type="module" src="./notifications-host.js"></script>
-</body>
+<script type="module" src="./lesson.js?v=tv-1224"></script></body>
 </html>

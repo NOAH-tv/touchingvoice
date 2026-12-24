@@ -10,9 +10,9 @@
 <meta name="theme-color" content="#160c30">
 <title>터칭보이스 · 운영</title>
 <style>
-  @font-face{font-family:'Paperlogy';src:url('./Paperlogy-4Regular.ttf') format('truetype');font-weight:400;font-display:swap}
-  @font-face{font-family:'Paperlogy';src:url('./Paperlogy-6SemiBold.ttf') format('truetype');font-weight:600;font-display:swap}
-  @font-face{font-family:'Paperlogy';src:url('./Paperlogy-7Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+  @font-face{font-family:'Paperlogy';src:url('./Paperlogy-4Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+  @font-face{font-family:'Paperlogy';src:url('./Paperlogy-6SemiBold.woff2') format('woff2');font-weight:600;font-display:swap}
+  @font-face{font-family:'Paperlogy';src:url('./Paperlogy-7Bold.woff2') format('woff2');font-weight:700;font-display:swap}
   :root{--bg:#160c30;--card:#241452;--card2:#2d1a63;--cream:#f1e7c3;--purple:#7c5cff;--muted:#a996d8;--green:#4ade80;--amber:#fbbf24;--red:#fb7185;--line:rgba(241,231,195,.10)}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{font-family:'Paperlogy',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;background:var(--bg);color:var(--cream);line-height:1.5;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:84px}
@@ -97,7 +97,7 @@
   .login .err{color:var(--red);font-size:13px;text-align:center;min-height:20px;margin-top:6px}
   .login .btn{margin-top:8px;flex:none;width:100%}
 </style>
-</head>
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com"><meta name="tv-release" content="studio-1224"></head>
 <body>
 <div class="wrap" id="app"></div>
 
@@ -123,23 +123,57 @@ var AUTH = null; try{ AUTH = JSON.parse(localStorage.getItem('tv_auth')||'null')
 var state = { screen:'today', students:[], teacher:'전체', calView:'week' };
 
 // ===== 통신 =====
-function jsonp(url, cb){ var name='tvcb'+(jsonp._i=(jsonp._i||0)+1);
-  window[name]=function(d){ cb(d); delete window[name]; s.remove(); };
-  var s=document.createElement('script'); s.src=url+(url.indexOf('?')<0?'?':'&')+'callback='+name;
-  s.onerror=function(){ cb(null); }; document.body.appendChild(s); }
-function apiGet(view, cb){ var u=CONFIG.API_URL+'?token='+encodeURIComponent(AUTH.token)+(view?('&view='+view):'')+(state.teacher&&state.teacher!=='전체'&&AUTH.role==='원장'?('&teacher='+encodeURIComponent(state.teacher)):'');
-  jsonp(u, function(d){ if(d&&d.ok===false&&/로그인/.test(d.error||'')){ logout(); return; } cb(d||{}); }); }
-function post(payload, cb){ payload.token=AUTH?AUTH.token:'';
+function jsonp(url, cb){
+  var name='tvcb'+(jsonp._i=(jsonp._i||0)+1), s=document.createElement('script'),finished=false;
+  function finish(d){if(finished)return;finished=true;clearTimeout(timer);delete window[name];s.remove();cb(d);}
+  var timer=setTimeout(function(){finish(null)},30000);
+  window[name]=finish;s.referrerPolicy='no-referrer';
+  s.src=url+(url.indexOf('?')<0?'?':'&')+'callback='+name;
+  s.onerror=function(){finish(null)};document.body.appendChild(s);
+}
+function apiGet(view, cb){
+  if(!AUTH)return;
+  var key=cacheKey(view), epoch=generation, who=AUTH, filter=state.teacher;
+  var cached=recent.get(key);
+  if(cached&&performance.now()-cached.at<12000){cb(cached.data);return}
+  if(inflight.has(key)){inflight.get(key).push(cb);return}
+  var listeners=[cb];inflight.set(key,listeners);
+  var u=CONFIG.API_URL+'?token='+encodeURIComponent(AUTH.token)+(view?('&view='+view):'')+(filter&&filter!=='전체'&&AUTH.role==='원장'?('&teacher='+encodeURIComponent(filter)):'');
+  jsonp(u,function(d){
+    if(epoch!==generation||who!==AUTH)return;
+    inflight.delete(key);
+    if(d&&d.ok===false&&/로그인/.test(d.error||'')){logout();return}
+    if(filter!==state.teacher)return;
+    if(!d||d.ok===false||!(view?Array.isArray(d[view]):d.stats)){
+      if(state.screen===(view||'today')||state.screen==='lessons'&&view==='students'){
+        if(!cacheGet(state.screen))app().innerHTML='<button class="btn" onclick="go(state.screen)">다시 불러오기</button>';
+        toast('최신 자료를 불러오지 못했습니다. 다시 시도해 주세요.');
+      }
+      return;
+    }
+    recent.set(key,{data:d,at:performance.now()});
+    listeners.forEach(function(run){run(d)});
+  });
+}
+function post(payload, cb){ cacheClear();var writer=AUTH;payload.token=AUTH?AUTH.token:'';
   fetch(CONFIG.API_URL,{method:'POST',body:JSON.stringify(payload),headers:{'Content-Type':'text/plain;charset=utf-8'}})
-    .then(function(r){return r.json();}).then(function(j){ cacheClear(); if(cb)cb(j); }).catch(function(){ if(cb)cb(null); }); }
+    .then(function(r){return r.json();}).then(function(j){ if(AUTH!==writer)return;cacheClear();if(!j||j.ok===false){toast(j?.error||"저장 결과를 확인해 주세요");go(state.screen);return} if(cb)cb(j); }).catch(function(){ if(AUTH!==writer)return;cacheClear();toast('저장 결과를 확인하지 못했습니다');go(state.screen); }); }
 
-// ── 응답 캐시: 화면 전환 시 마지막 데이터를 즉시 보여주고 뒤에서 갱신 (느린 백엔드 체감 개선) ──
-var CACHE={}; try{ CACHE=JSON.parse(localStorage.getItem('tv_cache')||'{}'); }catch(e){}
-function cacheKey(v){ return v+'|'+(AUTH&&AUTH.role==='원장'?(state.teacher||'전체'):'me'); }
-function cacheGet(v){ return CACHE[cacheKey(v)]; }
-function cacheSet(v,d){ CACHE[cacheKey(v)]=d; try{ localStorage.setItem('tv_cache', JSON.stringify(CACHE)); }catch(e){} }
-function cacheClear(){ CACHE={}; try{ localStorage.removeItem('tv_cache'); }catch(e){} }
-
+// Keep responses in the current authenticated page only.
+var CACHE={}, recent=new Map(), inflight=new Map(),generation=0;
+try{localStorage.removeItem('tv_cache')}catch(e){}
+function cacheKey(v){return JSON.stringify([AUTH&&AUTH.id,AUTH&&AUTH.role,state.teacher,v])}
+function cacheGet(v){var hit=CACHE[cacheKey(v)];return hit&&performance.now()-hit.at<60000?hit.data:null}
+function cacheSet(v,d){CACHE[cacheKey(v)]={at:performance.now(),data:d}}
+function cacheClear(){generation++;CACHE={};recent.clear();inflight.clear()}
+function warmViews(){
+  if(!AUTH||document.hidden||navigator.connection?.saveData)return;
+  apiGet('students',function(d){cacheSet('students',d)});
+  apiGet('lessons',function(){});
+}
+window.addEventListener('storage',function(e){
+  if(e.key==='tv_auth'||e.key===null){cacheClear();location.reload()}
+});
 // ===== 로그인 =====
 function renderLogin(err){
   document.getElementById('nav').classList.add('hide');
@@ -149,16 +183,17 @@ function renderLogin(err){
     '<button class="btn yes" onclick="doLogin()">로그인</button><div class="err">'+(err||'')+'</div></div>';
   var pw=document.getElementById('lpw'); if(pw) pw.addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
 }
-function doLogin(){
+function doLogin(){if(document.querySelector('.login .btn')?.disabled)return;
   var id=(document.getElementById('lid')||{}).value, pw=(document.getElementById('lpw')||{}).value;
   if(!id||!pw){ renderLogin('아이디와 비밀번호를 입력하세요'); return; }
+  var btn=document.querySelector('.login .btn');if(btn){btn.disabled=true;btn.textContent='확인 중…'}
   fetch(CONFIG.API_URL,{method:'POST',body:JSON.stringify({action:'login',id:id,pw:pw}),headers:{'Content-Type':'text/plain;charset=utf-8'}})
     .then(function(r){return r.json();}).then(function(j){
-      if(j&&j.ok){ AUTH={token:j.token,name:j.name,role:j.role,id:j.id}; localStorage.setItem('tv_auth',JSON.stringify(AUTH)); go('today'); }
-      else renderLogin((j&&j.error)||'로그인 실패');
+      if(j&&j.ok){ cacheClear();AUTH={token:j.token,name:j.name,role:j.role,id:j.id}; localStorage.setItem('tv_auth',JSON.stringify(AUTH)); go('today'); }
+      else renderLogin(esc(j&&j.error)||'로그인 실패');
     }).catch(function(){ renderLogin('연결 오류'); });
 }
-function logout(){ localStorage.removeItem('tv_auth'); AUTH=null; renderLogin(); }
+function logout(){ cacheClear();state={screen:'today',students:[],teacher:'전체',calView:'week'};document.querySelectorAll('.sheet-wrap').forEach(el=>el.remove()); localStorage.removeItem('tv_auth'); AUTH=null; renderLogin(); }
 
 // ===== 네비 =====
 function go(s){
@@ -176,13 +211,13 @@ function teacherChips(){ if(AUTH.role!=='원장') return '';
   var ts=['전체'].concat(TEACHERS);
   return '<div class="chips">'+ts.map(function(t){ return '<button class="chip'+(state.teacher===t?' on':'')+'" onclick="setTeacher(\''+t+'\')">'+t+'</button>'; }).join('')+'</div>';
 }
-function setTeacher(t){ state.teacher=t; state.selDay=null; if(state.screen==='students') loadStudents(); else renderLessons(); }
+function setTeacher(t){ state.teacher=t; state.selDay=null; if(state.screen==='students') loadStudents(); else loadLessons(); }
 
 // ===== 오늘 =====
 var WDAY=['일','월','화','수','목','금','토'];
 function loadToday(){ var c=cacheGet('today');
   if(c){ renderToday(c); } else { app().innerHTML='<div class="mode">불러오는 중…</div>'; }
-  apiGet('', function(d){ if(d&&d.stats){ cacheSet('today',d); if(state.screen==='today') renderToday(d); } }); }
+  apiGet('', function(d){ if(d&&d.stats){ cacheSet('today',d); if(state.screen==='today'){if(c!==d)renderToday(d);warmViews()} } }); }
 function renderToday(d){
   var dt=new Date((d.today||'')+'T00:00:00');
   var dstr=isNaN(dt)?d.today:((dt.getMonth()+1)+'월 '+dt.getDate()+'일 '+WDAY[dt.getDay()]+'요일');
@@ -220,7 +255,7 @@ function lessonEl(l){ var el=document.createElement('div'); el.className='row'+(
 // ===== 학생 =====
 function loadStudents(){ var c=cacheGet('students');
   if(c){ state.students=c.students||[]; renderStudents(); } else { app().innerHTML='<div class="mode">불러오는 중…</div>'; }
-  apiGet('students', function(d){ if(d){ state.students=(d.students)||[]; cacheSet('students',{students:state.students}); if(state.screen==='students') renderStudents(); } }); }
+  apiGet('students', function(d){ if(d){ state.students=(d.students)||[]; cacheSet('students',{students:state.students}); if(state.screen==='students'&&c?.students!==state.students)renderStudents(); } }); }
 function renderStudents(){
   var h=headHtml('전체 '+state.students.length+'명', '학생 관리')+teacherChips();
   h+='<div class="sec"><div class="sec-h"><b>수강생</b><button class="add" onclick="studentSheet(null)">+ 학생 추가</button></div><div id="list"></div>'+
@@ -263,7 +298,7 @@ function loadLessons(){ var c=cacheGet('lessons');
     state.students=(sd&&sd.students)||[]; state.lessons=(ld&&ld.lessons)||[]; state.today=(ld&&ld.today)||todayISO();
     if(!state.refDate) state.refDate=parseISO(state.today);
     cacheSet('lessons',{students:state.students,lessons:state.lessons,today:state.today});
-    if(state.screen==='lessons') renderLessons(); }
+    if(state.screen==='lessons'&&(c?.students!==state.students||c?.lessons!==state.lessons))renderLessons(); }
   apiGet('students', function(d){ sd=d; fin(); });
   apiGet('lessons', function(d){ ld=d; fin(); }); }
 function setView(v){ state.calView=v; state.selDay=null; renderLessons(); }

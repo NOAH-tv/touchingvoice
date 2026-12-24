@@ -21,7 +21,7 @@ const hostBridge = (() => {
   const accessError = () => new Error('로그인 후 코칭 스튜디오에서 회원을 선택해 주세요.');
   const authorized = () => !production || (embedded && profileReceived && protectedAssets && Boolean(profile.profileId));
   function waitForProfile() {
-    if (!production || authorized()) return Promise.resolve();
+    if (!embedded || (profileReceived && authorized())) return Promise.resolve();
     if (!embedded || profileReceived) return Promise.reject(accessError());
     return new Promise((resolve,reject) => {
       const waiter = {resolve,reject,timer:setTimeout(() => {profileWaiters.delete(waiter);reject(accessError());},10000)};
@@ -77,7 +77,7 @@ const hostBridge = (() => {
     requests.clear();
   }
   async function prepareMetrics(run) {
-    if (run.mode !== 'voice') return;
+    if (run.mode !== 'voice'||run.remoteLesson) return;
     pcmModule ||= import('../../src/pcm-capture.js?v=pcm24-20260910');
     run.pcmModule=await pcmModule;await run.pcmModule.preparePcmCapture(ensureAudioContext());
     try {
@@ -109,11 +109,12 @@ const hostBridge = (() => {
   }
 
   function sample(session,detected,target,timeline,raw) {
-    const run=session.hostRun;if(!run || session.mode!=='voice')return;
+    const run=session.hostRun;if(!run || session.remoteLesson || session.mode!=='voice')return;
     if(run.pitchSamples.length<20000) run.pitchSamples.push({t:Math.max(0,raw),hz:detected.hz||null,rms:detected.rms,confidence:detected.confidence,
       targetMidi:target?.midi ?? null,cents:target&&detected.hz?pitchDifference(detected.hz,target.midi):null});
     if(run.rawAnalyser){try{
       run.rawAnalyser.getFloatTimeDomainData(run.waveform);run.rawAnalyser.getFloatFrequencyData(run.spectrum);
+      if(state.audioCtx.sampleRate===48000)post('tv:lesson-wave',{wave:run.waveform,spectrum:run.spectrum,rate:48000});
       run.accumulator.add({features:run.analyzeFrame(run.waveform,run.spectrum,state.audioCtx.sampleRate,run.profile)});
     }catch(error){if(!run.metricsError)console.warn('음향 프레임 분석 오류',error);run.metricsError=true;}}
   }
@@ -134,7 +135,7 @@ const hostBridge = (() => {
   }
   function publishResult(session,result,audioBlob) {
     const run=session.hostRun;
-    if(!run || session.mode!=='voice' || !run.profileId || result.duration<=0)return;
+    if(!run || session.remoteLesson || session.mode!=='voice' || !run.profileId || result.duration<=0)return;
     if(run.sent)return;run.sent=true;
     const samples=run.pitchSamples || [], voiced=samples.filter(s=>s.hz>0), errors=voiced.filter(s=>Number.isFinite(s.cents));
     const pitchMetrics={totalFrames:samples.length,voicedFrames:voiced.length,

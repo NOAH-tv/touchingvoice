@@ -1,5 +1,9 @@
-import {config} from './api.js';
-let recording=false;
+import {config,call} from './api.js';
+let recording=false, opening;
+window.takeOpeningContext=(source,branch,student)=>{
+  if(!opening||frame?.contentWindow!==source||context?.branchId!==branch||context.studentId!==student)return null;
+  const promise=opening;opening=null;return promise;
+};
 let frame,context,expanded=false,returnScroll=null,suspended=false,waiting=false,loadTimer;
 const view=()=>document.querySelector('#studioView');
 function setWorkspace(next){document.body.classList.toggle('studio-workspace-active',next===true);}
@@ -32,6 +36,7 @@ function recordingNotice(){
   notice.lastChild.textContent=context?.student?'녹음 종료 · 저장':'녹음 종료 · 분석';notice.lastChild.disabled=false;
 }
 function dispose(){
+  opening=null;
   clearTimeout(loadTimer);setExpanded(false);
   if(frame){frame.contentWindow?.postMessage({type:'tv:studio-stop'},location.origin);frame.remove();frame=null;}
   context=null;suspended=false;waiting=false;recording=false;recordingNotice();
@@ -55,8 +60,12 @@ function openStudio(student,branchId,{reload=false}={}){
   context={branchId,studentId,student};waiting=true;
   // The child gate and every server action validate the signed-in instructor independently.
   // Do not repeat the full dashboard download before the child can start loading.
-  const url=new URL(config.studioUrl,location.href);url.searchParams.set('branchId',branchId);url.searchParams.set('studentId',studentId);
+  const url=new URL(config.studioUrl,location.href);url.searchParams.set('v','tv-1224');url.searchParams.set('branchId',branchId);url.searchParams.set('studentId',studentId);
   frame=document.createElement('iframe');frame.title='선택 학생의 3D 발성 체크와 음성 검사';frame.src=url.href;frame.allow='microphone; camera; autoplay; fullscreen';frame.allowFullscreen=true;frame.className='coaching-workspace-frame';
+  // Begin the same server authorization in parallel with the iframe. The child
+  // checks its own Firebase user and validates the exact branch, student and consents.
+  opening=call('studio.context',{studentId},branchId);
+  opening.catch(()=>{});
   mount.append(frame);showStatus('코칭 워크스페이스를 준비하고 있습니다.');watchLoading();
 }
 window.addEventListener('tv:logout',closeWorkspace);

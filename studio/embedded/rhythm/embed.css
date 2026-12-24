@@ -77,3 +77,9 @@ body:not(.glass-mode) #gameCanvas{left:0;top:0;transform:none;max-width:none;max
 .setup-scroll::-webkit-scrollbar{display:block;width:6px}
 .setup-scroll::-webkit-scrollbar-thumb{background:#674885;border-radius:6px}
 .library-console{min-height:0}
+
+html:has(body[data-screen=play]:not(.glass-mode)),
+body[data-screen=play]:not(.glass-mode),body[data-screen=play]:not(.glass-mode) #app,
+body[data-screen=play]:not(.glass-mode) #playScreen{background:transparent!important}
+body[data-screen=play]:not(.glass-mode) .stage-shade{background:linear-gradient(180deg,#160f26a0,transparent 22% 75%,#10071c88)}
+:root{color-scheme:dark}
