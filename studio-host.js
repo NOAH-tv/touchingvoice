@@ -60,7 +60,7 @@ function openStudio(student,branchId,{reload=false}={}){
   context={branchId,studentId,student};waiting=true;
   // The child gate and every server action validate the signed-in instructor independently.
   // Do not repeat the full dashboard download before the child can start loading.
-  const url=new URL(config.studioUrl,location.href);url.searchParams.set('v','monitor2');url.searchParams.set('branchId',branchId);url.searchParams.set('studentId',studentId);
+  const url=new URL(config.studioUrl,location.href);url.searchParams.set('v','track1');url.searchParams.set('branchId',branchId);url.searchParams.set('studentId',studentId);
   frame=document.createElement('iframe');frame.title='선택 학생의 3D 발성 체크와 음성 검사';frame.src=url.href;frame.allow='microphone; camera; autoplay; fullscreen';frame.allowFullscreen=true;frame.className='coaching-workspace-frame';
   // Begin the same server authorization in parallel with the iframe. The child
   // checks its own Firebase user and validates the exact branch, student and consents.

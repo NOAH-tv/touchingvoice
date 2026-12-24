@@ -92,3 +92,44 @@ body:not([data-tab=studio]) #voiceMonitor,body[data-core-active=true] #voiceMoni
  body[data-tab=studio] .app-shell .stage-mic,body[data-tab=studio] .app-shell .stage-controls,body[data-tab=studio] .app-shell .stage-tools{bottom:69px}
  body[data-tab=studio]{--bottom:112px}
 }
+#vtOpen,#vtEditor button,#vtEditor select,#vtEditor input[type=number]{color:#f7f2ff;background:#2d2040;border:1px solid #57446f;border-radius:9px;padding:8px 9px;font:inherit;cursor:pointer;min-height:32px;line-height:1.25}
+#vtOpen{margin-left:auto;color:#e1cbff;font-size:12px}
+#vtOpen[hidden],#vtEditor[hidden],body[data-editing] :is(#monitorRecord,#vtOpen,#demoBtn,.stage-mic,#monitorInfo){display:none!important}
+#vtEditor{position:absolute;right:10px;top:10px;bottom:10px;width:calc(var(--panel) - 16px);background:#1a1129;border:1px solid #503869;border-radius:18px;overflow:auto;padding:15px;color:#e5d9f6;font-size:12px;line-height:1.5;z-index:18;scrollbar-width:thin;overscroll-behavior:contain;font-variant-numeric:tabular-nums}
+#vtEditor header,#vtEditor .vt-row,#vtEditor .vt-pair,#vtEditor .vt-compare{display:flex;gap:7px;justify-content:space-between;align-items:center;margin-bottom:9px;position:static;background:none;height:auto;padding:0;border:0}
+#vtEditor h3{font-size:17px;margin:0;color:#fff2da}
+#vtEditor fieldset{border:none;min-width:0;padding:0;margin:0}
+#vtEditor small{display:block;color:#c1b2d5;font-size:11px;margin:5px 0 11px}
+#vtEditor button:hover:not(:disabled){border-color:#d9a7ff;filter:brightness(1.18)}
+#vtEditor button:disabled,#vtOpen:disabled{opacity:.42;cursor:default}
+#vtEditor button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+#vtEditor select{width:auto;min-width:0;appearance:auto;flex:auto}
+#vtEditor #vtTake,#vtEditor #vtSave{width:100%}
+#vtEditor #vtNote{font-size:12px;color:#ffdda7;min-height:30px;padding:6px 0}
+#vtEditor #vtA,#vtEditor #vtBefore{color:#80f2de}
+#vtEditor #vtB,#vtEditor #vtAfter{color:#ffbe80}
+#vtEditor #vtA,#vtEditor #vtB{flex:1;font-weight:bold}
+#vtEditor #vtPlot{position:relative;background:#100c1d;overflow:hidden;border-radius:9px;margin-bottom:9px}
+#vtPlot canvas{display:block;width:100%;height:78px;touch-action:none;cursor:crosshair}
+#vtPlot i{position:absolute;inset:0 auto 0 0;border-left:2px solid white;pointer-events:none}
+#vtEditor input[type=range]{accent-color:#cda3ff;flex:1;width:80px}
+#vtEditor input[type=number]{width:68px;padding:5px}
+#vtEditor input[type=checkbox]{appearance:auto;accent-color:#bd88f5;width:15px;height:15px;vertical-align:middle}
+#vtEditor #vtList{max-height:74px;overflow:auto}
+#vtEditor #vtList button{padding:4px 7px;margin:0 4px 5px 0;font-size:11px;min-height:23px;color:#ffcf9b}
+#vtEditor #vtSave,#vtEditor #vtAdd{background:#6d41ac;color:white;font-weight:700}
+#vtEditor .vt-memory{background:#271a3c;border-radius:12px;padding:10px;margin-top:7px}
+#vtEditor .vt-memory .vt-row{margin-top:8px;color:#c9abff}
+body[data-tab=studio][data-editing]{--panel:clamp(352px,32vw,410px)!important;--bottom:106px}
+body[data-editing] #voiceMonitor{right:var(--panel)}
+body[data-editing] .app-shell>.settings-nav{display:none}
+@media(max-width:940px){
+ body[data-tab=studio][data-editing]{--panel:0px!important;--bottom:calc(47% + 18px);--side:100px;--top:67px}
+ body[data-tab=studio][data-editing] .app-shell #anatomyViewport{inset:var(--top) 5px var(--bottom) var(--side)}
+ body[data-editing] #vtEditor{width:auto;top:53%;left:5px;right:5px;bottom:4px;padding:11px}
+ body[data-editing] #voiceMonitor{width:max-content;inset:auto 6px 47% auto;padding:4px 8px}
+ body[data-editing] .app-shell :is(.stage-controls,.stage-tools,.visibility-reset,.visibility-button,.region-arrow,.stage-footnote){display:none!important}
+ body[data-tab=studio][data-editing] .app-shell .stage-legend{width:83px;gap:4px;left:6px;top:67px}
+ body[data-tab=studio][data-editing] .app-shell .stage-legend button{min-height:28px;padding:4px;font-size:10px}
+}
+@media(max-width:620px){#voiceMonitor:has(#vtOpen:not([hidden])) #monitorInfo{display:none}#vtOpen{font-size:11px;white-space:nowrap;padding:6px}#voiceMonitor{gap:4px}}

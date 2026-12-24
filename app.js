@@ -98,7 +98,7 @@ async function onAuth(user) {
   if(!navigator.connection?.saveData&&!document.getElementById('warmStudio')){
     const link=document.createElement('link');
     link.id='warmStudio';link.rel='preload';link.as='script';link.crossOrigin='anonymous';
-    link.href='./studio/src/studio.1224.js?v=monitor2';link.fetchPriority='low';document.head.append(link);
+    link.href='./studio/src/studio.1224.js?v=track1';link.fetchPriority='low';document.head.append(link);
   }
   await establishSession();
 }
