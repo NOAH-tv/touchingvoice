@@ -23,7 +23,7 @@ window.TV_ORG = {
       spec: '호흡·공명·발음 실습과 개인별 발성 점검 · 1회 최대 20명',
       unitLabel: '명',
       price: 50000,               // 1인 (부가세 포함)
-      min: 6, max: 200, step: 1, defaultQty: 20,
+      min: 10, max: 200, step: 1, defaultQty: 20,
       onsite: true,
       perVisit: 20                // 20명마다 1회 방문 (출장비 계산용)
     },

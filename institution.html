@@ -241,9 +241,9 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
         <div class="item" data-code="teacher">
           <input type="checkbox" id="c-teacher" aria-label="선생님 목소리 연수 선택">
           <label for="c-teacher" class="nm">선생님 목소리 연수 (4시간 대면 실습)</label>
-          <span class="ds">강사가 학교로 찾아가 호흡·공명·발음을 함께 연습하고 선생님마다 발성을 점검합니다. 6명부터 신청할 수 있고, 1회 최대 20명입니다. 충청권부터는 지역 출장비가 붙습니다.</span>
+          <span class="ds">강사가 학교로 찾아가 호흡·공명·발음을 함께 연습하고 선생님마다 발성을 점검합니다. 10명부터 신청할 수 있고, 1회 최대 20명입니다. 충청권부터는 지역 출장비가 붙습니다.</span>
           <span class="pr">50,000원<small>1인 · 출장비 별도</small></span>
-          <div class="qty"><label for="q-teacher">인원</label><input type="number" id="q-teacher" min="6" max="200" value="20" inputmode="numeric"><label>명</label></div>
+          <div class="qty"><label for="q-teacher">인원</label><input type="number" id="q-teacher" min="10" max="200" value="20" inputmode="numeric"><label>명</label></div>
         </div>
         <p class="grp">추가 구성</p>
         <div class="item" data-code="train99">
@@ -742,7 +742,7 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
   else {
     if ((m = /^#e=([A-Za-z0-9_-]+)/.exec(h)) && T.decode(m[1])) loadIntoForm(T.decode(m[1]));
     else {
-      // 입력한 수량이 최소·최대를 벗어나면 칸에 맞춘 값을 다시 보여 줌 (예: 연수 6명부터)
+      // 입력한 수량이 최소·최대를 벗어나면 칸에 맞춘 값을 다시 보여 줌 (예: 연수 10명부터)
       ORG.paidOrder.forEach(function (c) {
         $('q-' + c).addEventListener('change', function () {
           var it = ORG.items[c], v = parseInt(this.value, 10) || it.min;
