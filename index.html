@@ -72,12 +72,20 @@ body{background-color:#190d2c;background-image:var(--surface-grain),radial-gradi
 @media(max-width:760px){.site-footer .footer-contact{gap:12px 24px;padding-top:18px}.footer-email{font-size:11px}}
 
   </style>
-</head>
+<style>
+.nav-wrap .enroll{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;min-height:44px;padding:0 18px;border-radius:9px;background:var(--cream);color:var(--ink);font-size:14px;font-weight:750;white-space:nowrap}
+.nav-wrap .enroll:hover{background:#fff8ec}
+.nav-wrap .enroll:focus-visible{outline:3px solid #d7adff;outline-offset:4px}
+@media(min-width:761px){.nav-wrap nav{margin-left:auto}.nav-wrap .enroll{order:2;margin-left:0}}
+@media(max-width:930px){.nav-wrap{gap:12px}.nav-wrap .enroll{padding:0 14px;font-size:13px}}
+@media(max-width:380px){.nav-wrap{gap:8px}.nav-wrap .brand,.nav-wrap .brand img{width:100px}.nav-wrap .enroll{padding:0 12px}}
+</style></head>
 <body>
   <a class="skip-link" href="#main">본문으로 이동</a>
   <header class="site-header">
     <div class="nav-wrap wrap">
       <a class="brand" href="#" aria-label="터칭보이스 홈"><img src="/tv_logo_beige.png" width="160" height="51" alt="TouchingVoice"></a>
+      <a class="enroll" href="/lesson.html?v=orders1#apply">수강 신청</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="메뉴 열기"><span></span><span></span></button>
       <nav id="main-nav" aria-label="주 메뉴"><a href="#about">터칭보이스 소개</a><a href="#technology">핵심 기술</a><a href="#instructors">지도사 협회</a><a class="nav-login" data-portal href="/portal.html">운영 공간 로그인 <span aria-hidden="true">↗</span></a></nav>
     </div>
@@ -89,7 +97,7 @@ body{background-color:#190d2c;background-image:var(--surface-grain),radial-gradi
         <p class="eyebrow">TOUCHINGVOICE / VOCAL ANALYSIS TECHNOLOGY</p>
         <h1 id="hero-title">목소리를 4개의 층으로.<br><span>발성의 변화를 데이터로.</span></h1>
         <p class="hero-description">터칭보이스는 목소리를 <strong>4개의 층</strong>으로 구분하고,<br class="desktop-break"> <strong>자체 개발 3D 발성엔진</strong>으로 음성 신호에 나타나는<br class="desktop-break"> 발성 상태의 변화를 실시간 추적·분석·시각화합니다.</p>
-        <div class="hero-actions"><a class="button primary" href="#technology">핵심 기술 살펴보기 <span aria-hidden="true">↓</span></a><a class="text-link" data-portal href="/portal.html">지도사·파트너 로그인 <span aria-hidden="true">↗</span></a></div>
+        <div class="hero-actions"><a class="button primary" href="/lesson.html?v=orders1#apply">수강 신청 · 결제 <span aria-hidden="true">→</span></a><a class="text-link" data-portal href="/portal.html">지도사·파트너 로그인 <span aria-hidden="true">↗</span></a></div>
         <p class="hero-footnote">발성을 이해하는 기준에서, 변화를 기록하는 코칭까지.</p>
       </div>
       <figure class="framework" aria-labelledby="framework-caption">
@@ -148,7 +156,7 @@ body{background-color:#190d2c;background-image:var(--surface-grain),radial-gradi
   <footer class="site-footer wrap">
     <a class="brand" href="#" aria-label="터칭보이스 홈"><img src="/tv_logo_beige.png" width="160" height="51" alt="TouchingVoice" loading="lazy"></a>
     <p>발성을 이해하는 기술. 변화를 기록하는 코칭.<small>© TouchingVoice. All rights reserved.</small></p>
-    <div><a href="https://touchingvoice.app/association.html#home" target="_blank" rel="noopener noreferrer">발성심리지도사 협회 ↗</a><a data-portal href="/portal.html">운영 공간 로그인 ↗</a></div>
+    <div><a href="/lesson.html?v=orders1#apply">수강 신청 · 결제 →</a><a href="https://touchingvoice.app/association.html#home" target="_blank" rel="noopener noreferrer">발성심리지도사 협회 ↗</a><a data-portal href="/portal.html">운영 공간 로그인 ↗</a></div>
     <div class="footer-contact">
       <a class="footer-email" href="mailto:lubere12@touchingvoice.app"><span>문의</span><span>lubere12@touchingvoice.app</span></a>
       <nav class="footer-social" aria-label="터칭보이스 공식 소셜 채널">
