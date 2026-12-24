@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>결제 확인 · 터칭보이스</title>
@@ -52,7 +52,7 @@ dd.big{font-size:22px;color:var(--plum)}
     <p class="help">문의: <a href="tel:01099473682">010-9947-3682</a> · <a href="mailto:lubere12@naver.com">lubere12@naver.com</a></p>
   </section>
 </main>
-<script src="lesson_assets/pay-config.js"></script>
+<script src="lesson_assets/pay-config.js?v=orders1"></script>
 <script>
 (function () {
   'use strict';
@@ -98,7 +98,6 @@ dd.big{font-size:22px;color:var(--plum)}
     }
     rows(list);
     var a = '<a class="btn plum" href="lesson.html">터칭보이스로 돌아가기</a>';
-    if (r.receiptUrl) a = '<a class="btn line" href="' + esc(r.receiptUrl) + '" target="_blank" rel="noopener">영수증 보기</a>' + a;
     actions(a);
   }
 
@@ -106,46 +105,35 @@ dd.big{font-size:22px;color:var(--plum)}
   try { order = JSON.parse(sessionStorage.getItem('tv-pay-pending') || 'null'); } catch (e) {}
   if (order && order.orderId !== orderId) order = null;
 
-  // 같은 주문을 새로고침하면 서버를 다시 부르지 않고 저장해 둔 결과를 보여 준다
-  var doneKey = 'tv-pay-done-' + orderId;
-  try { var saved = JSON.parse(sessionStorage.getItem(doneKey) || 'null'); if (saved) { showDone(saved, order); return; } } catch (e) {}
 
-  if (!paymentKey || !orderId || !amount) { fail('결제 정보가 없습니다', '결제 화면에서 다시 시도해 주세요.'); return; }
-  var pid = (orderId.split('-')[1] || '');
-  var product = CFG.products[pid];
-  if (!product || product.price !== amount) { fail('결제 금액이 주문과 다릅니다', '결제를 승인하지 않았습니다. 처음부터 다시 신청해 주세요.'); return; }
-
-  var orderName = CFG.orderName(pid, order && order.coach);
-
-  if (!CFG.confirmUrl) {
-    // 승인 서버를 연결하기 전(테스트·미리보기)에만 보이는 화면
-    setState('wait-dep', '결제 인증까지 확인했습니다');
-    $('title').textContent = '테스트 결제 확인 화면입니다';
-    $('sub').textContent = '토스 결제창 인증은 통과했습니다. 승인 서버(Apps Script 주소)를 연결하면 이 화면에서 결제가 최종 승인됩니다.';
-    rows([['주문 상품', orderName], ['주문번호', orderId], ['결제 금액', CFG.won(amount), true]]);
-    $('note').innerHTML = '<p class="box">지금은 승인 단계를 건너뛰어서 실제 결제가 이뤄지지 않았습니다. 토스 규칙상 인증 후 10분 안에 승인하지 않으면 이 결제는 자동으로 만료됩니다.</p>';
-    actions('<a class="btn plum" href="lesson.html">처음으로</a>');
-    return;
+  function uncertain(){
+    setState('wait-dep','결제 확인 필요');
+    $('title').textContent='승인 결과를 확인하고 있습니다';
+    $('sub').textContent='다시 결제하지 마세요. 주문번호와 함께 문의하거나 같은 주문의 상태를 확인해 주세요.';
+    rows([['주문번호',orderId]]);
+    actions('<button type="button" class="btn plum" id="checkAgain">승인 결과 확인</button><a class="btn line" href="tel:01099473682">전화 문의</a>');
+    $('checkAgain').onclick=confirmOrder;
   }
-
-  fetch(CFG.confirmUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'confirm', paymentKey: paymentKey, orderId: orderId, amount: amount, coach: order ? order.coach : '', buyer: order ? order.buyer : null })
-  }).then(function (r) { return r.json(); }).then(function (r) {
-    if (r && r.ok) {
-      try { sessionStorage.setItem(doneKey, JSON.stringify(r)); sessionStorage.removeItem('tv-pay-pending'); } catch (e) {}
-      history.replaceState(null, '', 'pay-success.html?orderId=' + encodeURIComponent(orderId) + '&paymentKey=' + encodeURIComponent(paymentKey) + '&amount=' + amount);
-      showDone(r, order);
-    } else {
-      fail('결제를 승인하지 못했습니다', (r && r.message ? r.message + ' ' : '') + '승인되지 않은 결제는 청구되지 않습니다. 다시 시도하거나 문의해 주세요.');
+  async function confirmOrder(){
+    if(!order||!order.proof||!paymentKey||!orderId||!amount||amount!==order.amount||CFG.products[order.product]?.price!==amount){
+      uncertain();$('checkAgain').hidden=true;return;
     }
-  }).catch(function () {
-    setState('bad', '연결이 끊겼습니다');
-    $('title').textContent = '결제 결과를 확인하지 못했습니다';
-    $('sub').textContent = '인터넷 연결을 확인하고 이 화면을 새로고침해 주세요. 같은 결제가 두 번 승인되지는 않습니다.';
-    actions('<button class="btn plum" type="button" onclick="location.reload()">다시 확인하기</button><a class="btn line" href="tel:01099473682">전화 문의</a>');
-  });
+    $('actions').hidden=true;
+    setState('wait','결제를 확인하고 있습니다');
+    try{
+      var r=await CFG.service(Object.assign({},order,{action:'confirm',paymentKey:paymentKey}));
+      if(!r.ok||r.orderId!==orderId||r.totalAmount!==amount||!['WAITING_FOR_DEPOSIT','DONE'].includes(r.status)){uncertain();return}
+      if(r.status==='DONE'){
+        try{sessionStorage.removeItem('tv-pay-pending')}catch(e){}
+        history.replaceState(null,'','pay-success.html?orderId='+encodeURIComponent(orderId));
+      }
+      showDone(r,order);
+      if(r.status==='WAITING_FOR_DEPOSIT'){
+        var button=document.createElement('button');button.className='btn plum';button.textContent='입금 확인';button.onclick=confirmOrder;$('actions').prepend(button);
+      }
+    }catch(e){uncertain()}
+  }
+  confirmOrder();
 })();
 </script>
 </body>

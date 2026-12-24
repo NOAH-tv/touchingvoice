@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>터칭보이스 수강 신청 · 1:1 발성 레슨과 발성심리지도사 과정</title>
 <meta name="description" content="천우경 대표와 터칭보이스 코치의 1:1 발성 레슨(4회), 발성심리지도사 2급 과정(16주) 수강 신청과 결제 페이지입니다.">
@@ -517,7 +517,7 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
 
         <div class="step">
           <h3><span class="n">3</span>결제 수단</h3>
-          <p class="testnote" id="testNote" hidden>지금은 토스페이먼츠 테스트 결제 화면입니다. 결제해도 실제로 돈이 나가지 않습니다.</p>
+          <p class="testnote">실제 결제입니다. 선택한 상품과 결제 금액을 확인해 주세요.</p>
           <div id="payment-method"></div>
           <div id="agreement"></div>
           <p class="pay-msg" id="payMsg">결제창을 불러오고 있습니다…</p>
@@ -595,7 +595,7 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
   </div>
 </footer>
 
-<script src="lesson_assets/pay-config.js"></script>
+<script src="lesson_assets/pay-config.js?v=orders1"></script>
 <script defer src="https://js.tosspayments.com/v2/standard"></script>
 <script>
 (function () {
@@ -606,7 +606,7 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
   var payMsg = document.getElementById('payMsg');
   var formErr = document.getElementById('formErr');
   var coachPick = document.getElementById('coachPick');
-  var widgets = null, widgetReady = false, tossAgreed = true;
+  var widgets = null, widgetReady = false, tossAgreed = false, paying = false, amountReady = false, amountJob = Promise.resolve();
 
   function $(id) { return document.getElementById(id); }
   function pid() { return form.product.value; }
@@ -622,15 +622,19 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
     $('sumDetail').textContent = p.detail;
     $('sumPrice').textContent = CFG.won(p.price);
     payBtn.textContent = CFG.won(p.price) + ' 결제하기';
-    if (widgets && widgetReady) widgets.setAmount({ currency: 'KRW', value: p.price }).catch(function () {});
+    if(widgets&&widgetReady){
+      amountReady=false;
+      var job=amountJob=amountJob.catch(function(){}).then(function(){return widgets.setAmount({currency:'KRW',value:p.price})});
+      job.then(function(){if(job===amountJob){amountReady=true;updateBtn()}}).catch(function(){formErr.textContent='금액을 확인하지 못했습니다. 새로고침해 주세요.'});
+    }
     updateBtn();
   }
-  function updateBtn() { payBtn.disabled = !widgetReady; }
+  function updateBtn() { payBtn.disabled = !widgetReady||paying||!amountReady; }
 
   function pick(id, c) {
     var r = form.querySelector('input[name=product][value="' + id + '"]');
-    if (r) r.checked = true;
-    if (c) { var cr = form.querySelector('input[name=coach][value="' + c + '"]'); if (cr) cr.checked = true; }
+    if(paying)return; if (r) r.checked = true;
+    if (CFG.coaches.includes(c)) { var cr = form.querySelector('input[name=coach][value="' + c + '"]'); if (cr) cr.checked = true; }
     render();
   }
 
@@ -644,11 +648,11 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
 
   // 주소로 상품 미리 고르기: lesson.html?product=coach4&coach=김수종
   var q = new URLSearchParams(location.search);
-  if (q.get('product') && CFG.products[q.get('product')]) pick(q.get('product'), q.get('coach'));
+  if (Object.hasOwn(CFG.products,q.get('product'))) pick(q.get('product'), q.get('coach'));
   // 결제 실패 후 돌아왔을 때 입력값 되살리기
   try {
     var back = JSON.parse(sessionStorage.getItem('tv-pay-pending') || 'null');
-    if (back && q.get('retry')) {
+    if (back && Object.hasOwn(CFG.products,back.product) && q.get('retry')) {
       pick(back.product, back.coach);
       $('buyerName').value = back.buyer.name || ''; $('buyerPhone').value = back.buyer.phone || '';
       $('buyerEmail').value = back.buyer.email || ''; $('buyerMemo').value = back.buyer.memo || '';
@@ -675,13 +679,6 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
     return ok ? { name: name, phone: phone, email: email, memo: $('buyerMemo').value.trim() } : null;
   }
 
-  function newOrderId(id) {
-    var d = new Date(), z = function (n) { return String(n).padStart(2, '0'); };
-    var stamp = String(d.getFullYear()).slice(2) + z(d.getMonth() + 1) + z(d.getDate()) + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds());
-    var rnd = Array.from(crypto.getRandomValues(new Uint8Array(4)), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-    return 'TV-' + id + '-' + stamp + '-' + rnd;
-  }
-
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     formErr.textContent = '';
@@ -690,16 +687,24 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
     if (!$('agreeAll').checked) { formErr.textContent = '환불 규정과 개인정보 수집·이용에 동의해 주세요.'; return; }
     if (!tossAgreed) { formErr.textContent = '결제 수단 아래의 필수 약관에 동의해 주세요.'; return; }
     if (!widgetReady) { formErr.textContent = '결제창이 아직 준비되지 않았습니다.'; return; }
-    var id = pid(), orderId = newOrderId(id);
-    var order = { orderId: orderId, product: id, coach: id === 'coach4' ? coach() : '', amount: price(), orderName: CFG.orderName(id, coach()), buyer: buyer, at: Date.now() };
-    sessionStorage.setItem('tv-pay-pending', JSON.stringify(order));
-    payBtn.disabled = true;
+    if(paying||!amountReady)return;
+    var id=pid(),order={product:id,coach:id==='coach4'?coach():'',amount:price(),buyer:buyer,consent:true};
+    paying=true;updateBtn();payBtn.textContent='주문 확인 중…';
+    var freeze=Array.from(form.querySelectorAll('input:not(:disabled),textarea:not(:disabled)'));
+    freeze.forEach(function(field){field.disabled=true});
     try {
+      var result=await CFG.service(Object.assign({action:'create'},order));
+      if(!result.ok||result.amount!==order.amount||!result.orderId||!result.proof||!result.issued)throw Error('주문 확인 실패');
+      if(pid()!==id||price()!==order.amount||order.coach!==(id==='coach4'?coach():'')||!tossAgreed)throw Error('선택 변경');
+      var orderId=result.orderId;
+      Object.assign(order,{orderId:orderId,issued:result.issued,proof:result.proof,orderName:result.orderName});
+      sessionStorage.setItem('tv-pay-pending',JSON.stringify(order));
+      payBtn.textContent='결제창 연결 중…';
       var params = {
         orderId: orderId,
         orderName: order.orderName,
-        successUrl: new URL('pay-success.html', location.href).href,
-        failUrl: new URL('pay-fail.html', location.href).href,
+        successUrl: new URL('pay-success.html?v=orders1', location.href).href,
+        failUrl: new URL('pay-fail.html?v=orders1', location.href).href,
         customerName: buyer.name,
         customerMobilePhone: buyer.phone
       };
@@ -708,7 +713,7 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
     } catch (err) {
       var code = err && err.code;
       if (code !== 'USER_CANCEL' && code !== 'PAY_PROCESS_CANCELED') formErr.textContent = (err && err.message) || '결제를 시작하지 못했습니다. 다시 시도해 주세요.';
-    } finally { updateBtn(); }
+    } finally { freeze.forEach(function(field){field.disabled=false});paying=false;render(); }
   });
 
   async function initWidget() {
@@ -717,9 +722,11 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
       payMsg.classList.add('bad');
       return;
     }
-    if (/^test_/.test(CFG.clientKey)) $('testNote').hidden = false;
+
     try {
-      var tp = TossPayments(CFG.clientKey);
+      var setup=await CFG.service();
+      if(!setup.ready||setup.version!==1||!/^live_gck_/.test(setup.clientKey))throw Error('실결제 준비 중');
+      var tp=TossPayments(setup.clientKey);
       widgets = tp.widgets({ customerKey: TossPayments.ANONYMOUS });
       await widgets.setAmount({ currency: 'KRW', value: price() });
       var res = await Promise.all([
@@ -730,6 +737,7 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
       if (agreement && typeof agreement.on === 'function') {
         agreement.on('agreementStatusChange', function (s) { tossAgreed = !!(s && s.agreedRequiredTerms); updateBtn(); });
       }
+      if(agreement&&typeof agreement.getAgreementStatus==='function')tossAgreed=!!(await agreement.getAgreementStatus()).agreedRequiredTerms;
       widgetReady = true;
       payMsg.hidden = true;
       render();

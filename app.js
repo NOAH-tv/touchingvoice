@@ -429,7 +429,7 @@ function renderPayments() {
           <button type="submit" class="button primary">${currency(p.amount)} 납부 확인</button>
         </form>`:''}`;
   }else panel='<p>왼쪽 목록에서 조회할 결제를 선택하세요.</p>';
-  return `${heading('BRANCH PAYMENTS','결제 · 관리','현재 지점의 결제 요청과 납부 내역을 함께 확인합니다.')}
+  return `${heading('BRANCH PAYMENTS','결제 · 관리','토스 수강 신청은 별도 원장에 기록됩니다. 아래 지점 수강권과 자동 연결되지 않습니다.', '<a class="button primary" href="./lesson.html?v=orders1#apply" target="_blank" rel="noopener noreferrer">토스 수강 결제</a><a class="button secondary" href="https://dashboard.tosspayments.com/" target="_blank" rel="noopener noreferrer">토스 거래 조회 ↗</a>')}
     <section id="billing"><div class="bill-stats">
       <div>납부 대기 · ${pending.length}건<strong>${sum(pending)}</strong></div>
       <div>납부 완료 · ${paid.length}건<strong>${sum(paid)}</strong></div>

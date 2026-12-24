@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>결제를 마치지 못했습니다 · 터칭보이스</title>
@@ -34,7 +34,7 @@ h1{font-size:27px;line-height:1.35;letter-spacing:-.6px;margin:18px 0 8px}
   <section class="card">
     <span class="mark" id="mark" aria-hidden="true">!</span>
     <h1 id="title">결제를 마치지 못했습니다</h1>
-    <p class="sub" id="sub">돈은 빠져나가지 않았습니다. 다시 시도하거나 다른 결제 수단을 골라 주세요.</p>
+    <p class="sub" id="sub">결제 내역을 먼저 확인해 주세요. 승인이 보이면 다시 결제하지 말고 문의해 주세요.</p>
     <p class="code" id="code" hidden></p>
     <div class="actions">
       <a class="btn plum" href="lesson.html?retry=1#apply">다시 결제하기</a>
@@ -53,7 +53,7 @@ h1{font-size:27px;line-height:1.35;letter-spacing:-.6px;margin:18px 0 8px}
     $('sub').textContent = '언제든 다시 신청할 수 있습니다. 입력한 내용은 그대로 남아 있습니다.';
   } else {
     $('mark').classList.add('bad');
-    if (msg) $('sub').textContent = msg + ' 돈은 빠져나가지 않았습니다.';
+    if (msg) $('sub').textContent = '결제창에서 완료하지 못했습니다. 승인 내역이 있으면 중복 결제하지 말고 문의해 주세요.';
   }
   if (code || orderId) {
     $('code').hidden = false;

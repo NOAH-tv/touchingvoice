@@ -1,16 +1,6 @@
-/* 터칭보이스 수강 결제 설정 (lesson.html · pay-success.html · pay-fail.html 공통)
- *
- * clientKey  토스페이먼츠 '결제위젯 연동 키'의 클라이언트 키.
- *            지금 값은 토스 문서용 공개 테스트 키라서 실제 돈이 나가지 않습니다.
- *            가맹 계약 후 개발자센터 > API 키 > 결제위젯 연동 키에서
- *            test_gck_… 또는 live_gck_… 값으로 바꿔 주세요. (API 개별 연동 키 test_ck_… 는 쓰지 않습니다)
- * confirmUrl 결제 승인용 Google Apps Script 웹 앱 주소(…/exec). 비어 있으면 승인 단계를 건너뛰고
- *            '테스트 화면'으로 안내합니다. 시크릿 키는 여기에 절대 넣지 마세요(Apps Script에만 보관).
- * products   가격을 바꾸면 Apps Script(toss_confirm.gs)의 PRICES도 똑같이 바꿔야 결제 승인이 됩니다.
- */
+// Only the public widget key is returned by the private approval service.
 window.TV_PAY = {
-  clientKey: 'test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm',
-  confirmUrl: '',
+  confirmUrl: 'https://script.google.com/macros/s/AKfycbw38Dp_xJK98u-fcvYX9l0Ezi7mqf-YQ2WlagWVg3fHtCmLgWsudSjaAz4xMIgDRSzC/exec',
   contact: { phone: '010-9947-3682', email: 'lubere12@naver.com' },
   coaches: ['김수종', '방건주', '최전설'],
   products: {
@@ -45,4 +35,14 @@ window.TV_PAY.orderName = function (pid, coach) {
 
 window.TV_PAY.won = function (n) {
   return Number(n).toLocaleString('ko-KR') + '원';
+};
+
+window.TV_PAY.service = async function(body) {
+  const url=window.TV_PAY.confirmUrl;
+  if(!url)throw Error('수강 결제 연결을 준비하고 있습니다.');
+  const resp=await fetch(url,{method:body?'POST':'GET',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
+    headers:body?{'Content-Type':'text/plain;charset=utf-8'}:{},body:body?JSON.stringify(body):undefined,
+    signal:AbortSignal.timeout(body?.action==='confirm'?60000:20000)});
+  if(!resp.ok)throw Error('승인 서버 응답을 확인할 수 없습니다.');
+  return resp.json();
 };
