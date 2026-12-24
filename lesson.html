@@ -498,6 +498,8 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
       var orderId=result.orderId;
       Object.assign(order,{orderId:orderId,issued:result.issued,proof:result.proof,orderName:result.orderName});
       sessionStorage.setItem('tv-pay-pending',JSON.stringify(order));
+      // 뒤로가기로 돌아오면 입력값을 되살리도록 지금 주소에 retry 표시
+      try{var here=new URL(location.href);here.searchParams.set('retry','1');history.replaceState(history.state,'',here.href)}catch(e){}
       payBtn.textContent='결제창 연결 중…';
       var params = {
         orderId: orderId,
@@ -505,7 +507,8 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
         successUrl: new URL('pay-success.html?v=orders1', location.href).href,
         failUrl: new URL('pay-fail.html?v=orders1', location.href).href,
         customerName: buyer.name,
-        customerMobilePhone: buyer.phone
+        customerMobilePhone: buyer.phone,
+        windowTarget: 'self'   // 팝업 대신 같은 탭에서 결제 페이지로 이동 (뒤로가기 가능)
       };
       if (buyer.email) params.customerEmail = buyer.email;
       await widgets.requestPayment(params);
@@ -515,6 +518,8 @@ footer .copy{margin-top:34px;color:#8a7fa3;font-size:13px}
     } finally { freeze.forEach(function(field){field.disabled=false});paying=false;categoryButtons.forEach(b=>b.disabled=false);render(); }
   });
 
+  // 결제 페이지에서 뒤로가기로 돌아왔는데 브라우저가 이전 화면을 그대로 보여 주면 새로 불러와 입력값을 되살림
+  window.addEventListener('pageshow',function(e){if(e.persisted&&paying)location.reload();});
   async function initWidget() {
     if(started||consulting())return;started=true;
     if (typeof window.TossPayments !== 'function') {

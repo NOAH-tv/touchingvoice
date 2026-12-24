@@ -602,8 +602,19 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
     } else if (CARD) {
       initWidget();
     }
-    window.scrollTo(0, 0);
+    var restored = false;
+    try {  // 결제 페이지에서 뒤로가기로 돌아온 경우 결제 담당자 입력값을 되살림
+      var back = JSON.parse(sessionStorage.getItem('tv-pay-pending') || 'null');
+      if (back && back.product === 'org' && back.q && back.q.qn === q.qn && back.buyer) {
+        $('pn').value = back.buyer.name || ''; $('pp').value = back.buyer.phone || ''; $('pe').value = back.buyer.email || '';
+        $('pp').dispatchEvent(new Event('input'));
+        restored = true;
+      }
+    } catch (e) {}
+    if (restored && !$('pmCard').hidden) setTimeout(function () { $('pmCard').scrollIntoView({ block: 'start' }); }, 60);
+    else window.scrollTo(0, 0);
   }
+  window.addEventListener('pageshow', function (e) { if (e.persisted && paying) location.reload(); });
 
   function hideCard() {
     CARD = false;
@@ -702,7 +713,8 @@ footer .copy{margin-top:30px;color:#8a7fa3;font-size:13px}
       Object.assign(order, { orderId: res.orderId, issued: res.issued, proof: res.proof, orderName: res.orderName, q: Q, returnUrl: location.href });
       sessionStorage.setItem('tv-pay-pending', JSON.stringify(order));
       btn.textContent = '결제창 연결 중…';
-      var p = { orderId: res.orderId, orderName: res.orderName, successUrl: new URL('pay-success.html?v=org1', location.href).href, failUrl: new URL('pay-fail.html?v=org1', location.href).href, customerName: name };
+      // 팝업 대신 같은 탭에서 결제 페이지로 이동 (뒤로가기로 이 화면에 돌아옴)
+      var p = { orderId: res.orderId, orderName: res.orderName, successUrl: new URL('pay-success.html?v=org1', location.href).href, failUrl: new URL('pay-fail.html?v=org1', location.href).href, customerName: name, windowTarget: 'self' };
       if (/^01[016789]\d{7,8}$/.test(phone)) p.customerMobilePhone = phone;
       if (email) p.customerEmail = email;
       await widgets.requestPayment(p);
