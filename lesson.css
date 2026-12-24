@@ -25,3 +25,15 @@
 #lessonPanel hr{border:0;border-top:1px solid #a8925a66;margin:14px 0}
 #lessonPanel .lesson-note{color:#bca8d1;font-size:11px}
 @media(max-width:760px){body.studio-workspace-active #studioNewStudent{display:none}body.studio-workspace-active #studioBack{font-size:11px;padding:6px}#lessonToggle{padding:6px;font-size:11px}#lessonPanel{right:8px;top:58px;width:min(375px,calc(100% - 16px))}}
+
+@media(min-width:840px){
+ body.studio-workspace-active #lessonPanel{width:clamp(304px,28vw,375px);padding:14px;right:10px}
+ body.studio-workspace-active #lessonPanel:not([hidden])~#studioMount{width:calc(100% - clamp(304px,28vw,375px) - 20px);align-self:flex-start}
+}
+#lessonPanel:has(#lessonLive:not([hidden]))>:is(form,hr,label,form+p,label+p){display:none}
+#lessonPanel:has(#lessonLive:not([hidden])) h2{font-size:16px;margin:0 0 10px}
+#lessonPanel:has(#lessonLive:not([hidden])) h2 small{display:none}
+#lessonPanel #lessonClose{position:sticky;top:0;z-index:2;min-height:30px;background:#34224d}
+#lessonPanel video{display:block}
+
+body.studio-workspace-active #backgroundRecordingNotice[data-inline=true]{display:none!important}
